@@ -1,0 +1,39 @@
+# Changelog
+
+## 1.0.0
+
+First public release.
+
+### Commands
+
+- `/vibe-to-fde:start`, intake: register a build, one easy question at a time, only the code's location required.
+- `/vibe-to-fde:analyze <build>`, Phase 1: inventories and classifies the build against the pattern taxonomy, maps the orchestration, writes `BREAKDOWN.md`, draws the clickable map, and walks the learner through it with a knowledge check.
+- `/vibe-to-fde:explain <thing>`, explains any single box on the map or any field term, anytime, using the learner's own code plus vetted resources.
+- `/vibe-to-fde:next`, always safe, reports exactly where the learner is and what to run next.
+- `/vibe-to-fde:gaps <build>`, Phase 2: audits harness, loop, evals, observability, safety, and release against `skills/harness-and-evals`, then coaches guided fixes one gap at a time.
+- `/vibe-to-fde:portfolio <build>`, Phase 3: turns an analyzed, gap-audited build into a five-document package (README, ARCHITECTURE with a diagram, DECISIONS, EVALS, DEMO), reviewed line by line and rehearsed against the four answer rules.
+- `/vibe-to-fde:project <system-design | hybrid-rag | capstone>`, Phases 4 through 6: three portfolio-project tracks, each with anchor resources, a design session to a one-page spec, a step-by-step build with checkpoints, and an interview-prep close.
+
+### Coaching and taxonomy
+
+- `COACH.md`, the ten coaching rules injected into every session: ELI5 first, understanding before advancing, their build as the textbook, honesty about what is and is not there, one question at a time, bridging from data science, evidence on every claim, cheap models by default, progress tracked in `.fde/`, and a warm, direct tone.
+- `skills/agent-design-patterns`, eleven composable patterns (P0 through P10, deterministic pipeline through memory-backed agent), each with an ELI5, a field definition, code signatures, what it usually lacks, and a confidence rule.
+- `skills/fde-field-glossary`, `skills/harness-and-evals`, `skills/orchestration-mapping`, and `skills/portfolio-format`, the field references the commands and agents load.
+- `skills/learning-resources/resources.yaml`, a vetted catalog of videos, repos, and articles, each with a verified URL and a checked date.
+
+### Visualizer
+
+- `visualizer/generate.py`, a self-contained, dependency-free clickable HTML map of a build's components and edges.
+- `visualizer/mermaid.py`, the same analysis rendered as a Mermaid flowchart for pasting straight into a README, a pull request, or ARCHITECTURE.md.
+- Guidance for turning a generated map into a public link with GitHub Pages, in both `commands/portfolio.md` and the README, no extra service needed.
+
+### Fixtures and eval suite
+
+- Two worked toy builds under `examples/` (`price-alert-toy`, `speedtest-toy`) with ready-made analyses, used throughout the README and GETTING_STARTED.md.
+- Smaller fixtures under `evals/fixtures/` for eval cases, including a pure `deterministic-pipeline` build with no LLM in it at all.
+- An eval suite runnable with `claude plugin eval . --eval-dir evals`, covering `/analyze` against both a Python and a JavaScript toy, `/explain`, `/next` before any build is registered, honesty behavior on a no-LLM build, and upfront answers during `/start`.
+- `evals/smoke.sh`, a fast, framework-free first pass for contributors: runs the plugin headlessly against the fixtures for a few key cases and greps the output for what the real eval graders check, so most breakage shows up before spending tokens on the full suite.
+
+### Also in this release
+
+- `CONTRIBUTING.md`, explaining the repo layout, the coaching bar every contribution meets, how to run the smoke test and eval suite, and how to propose a new pattern for the taxonomy.

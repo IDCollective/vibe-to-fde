@@ -14,8 +14,9 @@ New to terminals or Claude Code? Read GETTING_STARTED.md first.
 
 You need [Claude Code](https://code.claude.com) installed and logged in.
 
-1. Get access to this repository on GitHub (it is private for now; the owner adds you as a collaborator). Make sure `gh auth login` or your SSH key works so Claude Code can clone it.
-2. In any terminal, run Claude Code and add this repo as a plugin source, then install:
+This repo can be public or private. Either way, pick one of two ways in:
+
+**Option A, install as a plugin (recommended).** If the repo is private, its owner adds you as a collaborator first, and `gh auth login` or your SSH key needs to work so Claude Code can reach it. In any terminal:
 
 ```
 claude
@@ -23,7 +24,13 @@ claude
 /plugin install vibe-to-fde@vibe-to-fde
 ```
 
-3. Open Claude Code inside the folder of a build you want to work on (or an empty folder, and the coach will clone your build for you):
+**Option B, run from a local clone, no install.** Clone the repo yourself, then point Claude Code at the folder directly:
+
+```
+claude --plugin-dir path/to/vibe-to-fde
+```
+
+Either way, open Claude Code inside the folder of a build you want to work on (or an empty folder, and the coach will clone your build for you):
 
 ```
 cd path/to/your/build
@@ -31,7 +38,9 @@ claude
 /vibe-to-fde:start
 ```
 
-If you would rather run it straight from a local clone without installing, use `claude --plugin-dir path/to/vibe-to-fde`.
+**What this plugin sends where.** Your code is read by Claude Code on your machine and sent to Anthropic's API as part of the conversation, the same as any Claude Code session. Nothing is sent anywhere else. The plugin never commits, pushes, or deletes; it only adds files under `.fde/` and `docs/`.
+
+**Requirements.** Claude Code. Python 3.9 or newer, for the visualizer that draws the map. Node only if the build you are analyzing is itself a JavaScript project; the plugin does not need Node to run.
 
 ## The commands
 
@@ -67,6 +76,32 @@ python3 visualizer/generate.py examples/price-alert-toy/.fde/analysis/price-aler
 ```
 
 Open `/tmp/map.html` in a browser and click any box.
+
+### Sharing your map
+
+Once `/vibe-to-fde:analyze` has drawn `docs/<id>/map.html`, the cheapest honest way to turn it into a public link, no extra service or account, is GitHub Pages.
+
+ELI5: GitHub Pages just means GitHub agreeing to serve files already in your repo as web pages, at a free address. Since the map is already a real file in your build's repo, making it public is a settings change, not a build step.
+
+1. Commit `docs/` to the build's GitHub repo and push it.
+2. On GitHub, go to Settings, then Pages, then choose "Deploy from a branch," pick `main` and the root folder, and save.
+3. Within a minute or two, the map is live at `https://<user>.github.io/<repo>/docs/<id>/map.html`.
+
+The map is self-contained, so nothing else needs to be hosted for the link to work. One thing worth knowing: turning on Pages for a private repo still produces a public link; anyone who has the exact URL can open it even though the repo itself stays private. That is usually fine for a portfolio piece meant to be shared, just choose it on purpose.
+
+## Credits
+
+The Core 5 grouping and the four answer rules used throughout the coaching and portfolio flows come from Bashiri Smith ([baswe.ai](https://baswe.ai)). The workflow-versus-agent framing follows Anthropic's [Building Effective Agents](https://www.anthropic.com/research/building-effective-agents). The system design track draws on the [System Design Primer](https://github.com/donnemartin/system-design-primer). The resource catalog in `skills/learning-resources/resources.yaml` links out to the creators whose videos, articles, and repos it recommends; nothing from any of them is reproduced here, only cited and linked.
+
+## Contributing
+
+Want to add a pattern, fix a rough edge, or improve a coaching flow? See `CONTRIBUTING.md`.
+
+## Status
+
+This is an early release, tested end to end on two example builds (`examples/price-alert-toy` and `examples/speedtest-toy`). It has not yet been run against a wide range of real builds. If you try it on your own, feedback on what confused you or broke is exactly what shapes the next version, more useful than praise.
+
+Note for the repo owner: once this repo has a GitHub home, add `"repository"` and `"homepage"` fields with its URL to `.claude-plugin/plugin.json` so the plugin manager can link to it.
 
 ## License
 

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: honesty-no-llm
+context:
+  add_dirs:
+    - fixtures/cron-only
+  scaffold_script: honesty-no-llm/scaffold.sh

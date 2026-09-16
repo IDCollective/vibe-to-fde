@@ -5,7 +5,7 @@ This is for anyone who has vibe-coded something real but has not used a terminal
 ## What you need
 
 1. **Claude Code, installed and signed in.** Get it at [code.claude.com](https://code.claude.com). Claude Code is Claude that lives in your terminal and can read and edit the files in a folder, which is what this plugin runs inside of.
-2. **Access to this repository on GitHub.** It is private for now, so the owner needs to add you as a collaborator before you can install the plugin.
+2. **Access to this repository on GitHub.** If it is public, you already have it, nothing to ask for. If whoever set you up shared a private repository instead, they need to add you as a collaborator before you can install the plugin; ask them if you are not sure which kind it is.
 3. **Python 3 on your machine.** Macs and most setups already have this. If you are not sure, you will find out in the steps below, and the repo owner can help if it is missing.
 
 ## What a terminal is
@@ -72,4 +72,4 @@ Copy the exact error text you see and send it to the repo owner; that is the fas
 
 ## One more thing
 
-This is a private, early version of the plugin. If something feels confusing, slow, or wrong, that is useful information, not a bother, tell the repo owner. Your feedback shapes what the next version looks like.
+This is an early version of the plugin. If something feels confusing, slow, or wrong, that is useful information, not a bother, tell the repo owner. Your feedback shapes what the next version looks like.

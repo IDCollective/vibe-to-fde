@@ -34,6 +34,8 @@ Use the `gap-auditor` subagent, passing it the build's `<root>/.fde/analysis/<id
 
 If `summary.has_llm` was `false` in the analysis, say so plainly before the audit runs: this build only gets the reliability checklist (retries, backoff, idempotency, timeouts, dedup, logging, health check, tests, secrets, config), not the LLM-specific sections, because there's no model in it to audit for those things.
 
+Now that `<root>/.fde/analysis/<id>.gaps.json` exists, update `<root>/.fde/progress.json`: set that build's `phases.gaps` to `"in-progress"`, and bump `updated_at`, so `/vibe-to-fde:next` reports it as underway.
+
 ## 4. Write the gaps doc
 
 Create `<root>/docs/<id>/` if needed. Fill `${CLAUDE_PLUGIN_ROOT}/templates/GAPS.md` from `<root>/.fde/analysis/<id>.gaps.json` and write the result to `<root>/docs/<id>/GAPS.md`.

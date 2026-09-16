@@ -1,0 +1,11 @@
+{
+  "name": "speedtest-toy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "fake offline internet speed test, fixture project",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {}
+}

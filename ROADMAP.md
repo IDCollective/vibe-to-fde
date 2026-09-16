@@ -6,4 +6,4 @@ Milestone 2 (shipped in this release): `/gaps` (harness, evals, loop engineering
 
 Milestone 3 (shipped in this release): `/project system-design`, `/project hybrid-rag`, `/project capstone`. Each: why it matters for FDEs, anchor resources, design session to a one-page spec, step-by-step build with checkpoints, interview-prep close. Skills `system-design-track`, `hybrid-rag-track`, `capstone-track`, and the `project-coach` subagent.
 
-Milestone 4 (remaining): plugin evals (`claude plugin eval`), shareable map link (publish as a Claude artifact), public release.
+Milestone 4 (remaining): plugin evals (`claude plugin eval`), done: GitHub Pages guidance in portfolio and README, public release.

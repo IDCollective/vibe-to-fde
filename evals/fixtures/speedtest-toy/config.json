@@ -1,0 +1,10 @@
+{
+  "targets": [
+    { "name": "fast-cdn", "sizeKB": 64, "delayMs": 5 },
+    { "name": "home-router", "sizeKB": 256, "delayMs": 20 },
+    { "name": "flaky-isp", "sizeKB": 512, "delayMs": 80 }
+  ],
+  "attempts": 8,
+  "timeoutMs": 3000,
+  "slowThresholdMs": 60
+}

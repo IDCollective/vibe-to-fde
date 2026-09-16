@@ -1,0 +1,12 @@
+# price-alert-toy config
+#
+# This is a tiny, deliberately flat config file. It is parsed by a hand-rolled
+# parser in src/main.py (see load_config()) instead of pyyaml, because this
+# toy project has NO third-party dependencies. Keep it flat: "key: value"
+# per line, comments start with #, and list values are comma-separated.
+
+threshold_pct: 5
+db_path: data/prices.db
+outbox_dir: outbox
+data_dir: data
+retailers: retailer-a, retailer-b, retailer-c

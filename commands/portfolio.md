@@ -50,6 +50,8 @@ Capture its output; this is the Mermaid diagram text that goes into ARCHITECTURE
 
 Use the `portfolio-writer` subagent. Give it: the analysis JSON path, the gaps JSON path if `<root>/.fde/analysis/<id>.gaps.json` exists, `<root>/.fde/progress.json`, the build's root, the answers from step 2, and the Mermaid diagram text from step 3. It writes the five documents and reports back what it wrote and how many `<!-- verify -->` comments it left.
 
+Now that the five drafts exist, update `<root>/.fde/progress.json`: set that build's `phases.portfolio` to `"in-progress"`, and bump `updated_at`, so `/vibe-to-fde:next` reports it as underway while the review and rehearsal below are still in progress.
+
 ## 5. Review each document with the learner, one at a time
 
 Go in this order: README, ARCHITECTURE.md, DECISIONS.md, EVALS.md, DEMO.md. For each one:
@@ -73,3 +75,17 @@ Run the portfolio credibility checklist from `${CLAUDE_PLUGIN_ROOT}/skills/portf
 When the checklist passes, update `<root>/.fde/progress.json`: set that build's `phases.portfolio` to `complete`, and bump `updated_at`.
 
 Tell them what's next: another registered build that still needs its own portfolio write-up, if any, or `/vibe-to-fde:project system-design` for Project 1. If `commands/project.md` (or the specific `system-design` flow) is not present in this install yet, say plainly that it ships in a later release, and point at whatever is currently available, such as analyzing or writing up another build, or `/vibe-to-fde:explain <term>` for anything they want to go deeper on.
+
+## Sharing the map as a link
+
+If the learner wants a link they can hand a recruiter or paste into a resume, instead of a file on their own computer, here is the cheapest honest way to get one, no service or account beyond GitHub needed.
+
+ELI5: GitHub Pages is just GitHub agreeing to serve the files already sitting in your repo as web pages, at a free address. Since `docs/<id>/map.html` is a real file already in the build's repo, turning it into a public link is a settings change, not a build step.
+
+1. Commit the `docs/` folder to the build's GitHub repo, same as any other file, and push it.
+2. In the repo on GitHub, go to Settings, then Pages, then under "Build and deployment" choose "Deploy from a branch," pick the `main` branch and the root folder, and save.
+3. Within a minute or two, the map is live at `https://<user>.github.io/<repo>/docs/<id>/map.html`.
+
+The map is self-contained (it has everything it needs baked into the one HTML file), so nothing else needs to be hosted or copied for the link to work.
+
+One thing worth knowing: enabling Pages on a private repo still gives out a public link. Anyone with that exact URL can open it, even though the repo itself stays private. That is usually fine for a portfolio piece meant to be shared, but say it plainly so the learner is choosing that on purpose.

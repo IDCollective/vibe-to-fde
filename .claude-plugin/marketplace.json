@@ -1,11 +1,14 @@
 {
   "name": "vibe-to-fde",
-  "owner": { "name": "Dominique Charlie" },
+  "owner": {
+    "name": "Dominique Charlie"
+  },
   "plugins": [
     {
       "name": "vibe-to-fde",
       "source": "./",
       "description": "Coach that takes a vibe-coding data scientist to Forward Deployed Engineer, one ELI5 step at a time."
     }
-  ]
+  ],
+  "description": "Coaching plugins from Intentional Data. vibe-to-fde takes a vibe-coding data scientist to Forward Deployed Engineer, one ELI5 step at a time."
 }

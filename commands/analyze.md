@@ -38,6 +38,8 @@ Use the `pattern-classifier` subagent, passing it the inventory file and the bui
 
 Use the `orchestration-mapper` subagent, passing it the analysis JSON so far. It adds `edges` and `external_services` to `<root>/.fde/analysis/<id>.json`.
 
+Now that the analysis JSON exists in full, update `<root>/.fde/progress.json`: set that build's `phases.analyze` to `"in-progress"`, and bump `updated_at`. This lets `/vibe-to-fde:next` report the build as underway even before the walkthrough and knowledge check finish it off.
+
 ## 5. Resolve open questions with the learner
 
 Look through the `components` array for any component with `confidence` of `low` or `medium`, or with a non-empty `questions_for_learner`. For each one, ask the learner ONE concrete question per turn (use the question the classifier wrote, or write one in its style if it left the list empty but confidence is still below high). Record their answer into that component's `learner_answers`. If they push back on a classification outright, take it seriously: update the component's `pattern` and set `overridden_by_learner: true` with their `override_reason`, per the agent-design-patterns skill's ground rule 5.

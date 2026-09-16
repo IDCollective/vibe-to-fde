@@ -2,4 +2,5 @@ __pycache__/
 *.pyc
 *.db
 examples/price-alert-toy/outbox/
+examples/speedtest-toy/results/
 .DS_Store

@@ -8,6 +8,66 @@ user-invocable: false
 
 This skill is the field guide the `mapper` agent uses to turn a list of components (produced by the `pattern-classifier`, using `skills/agent-design-patterns`) into the `edges` array of `.fde/analysis/<build>.json`. The schema those edges have to match is `references/analysis-schema.json`, read that file before writing any edges. This skill explains how to find the edges by reading code, and what each `relation` value actually means.
 
+## Orchestration topologies
+
+Once you know a build has real orchestration (more than one component, with the next step chosen at runtime), the next question is what shape that orchestration takes. There are four common shapes. Learn to name the shape out loud, the learner should be able to say "this is centralized" or "this is peer-to-peer" the same way they'd name a design pattern.
+
+### Centralized
+
+ELI5: like a dispatcher at a taxi company who takes every call and assigns every car, no driver talks to another driver, they only talk to dispatch.
+
+Field definition: one orchestrator component holds all the delegation decisions and directly calls every worker. Workers don't call each other; they report back to the one orchestrator and it decides what happens next.
+
+Code signatures: a single `Orchestrator` class or agent whose methods call out to each worker (`self.worker_a.run(...)`, `self.worker_b.run(...)`); workers with no reference to each other, only to a return value or callback; a single event loop or `main()` that owns every dispatch decision.
+
+When it's the right call: a small number of workers (roughly two to six), a task that decomposes cleanly into independent pieces, and a team that wants one place to look when something goes wrong. It's the shape to default to, see Ground rule 6 in `skills/agent-design-patterns/SKILL.md`.
+
+### Hierarchical
+
+ELI5: like a general contractor who doesn't personally manage every electrician and plumber, they manage a foreman for electrical and a foreman for plumbing, and each foreman manages their own crew.
+
+Field definition: a top-level orchestrator delegates whole subtasks to sub-orchestrators, each of which runs its own centralized orchestration underneath. Delegation is nested, not flat.
+
+Code signatures: an orchestrator whose "workers" are themselves orchestrator objects or agents that further dispatch to their own workers; multiple levels of `delegates-to` edges in the map, an orchestrator-of-orchestrators; a project structure with `orchestrator/`, `sub_orchestrators/`, or similarly nested agent directories.
+
+When it's the right call: the task naturally splits into distinct domains (data-gathering versus writing versus fact-checking) each complex enough to deserve its own internal orchestration, and a flat centralized map would have so many workers it stopped being readable.
+
+### Peer-to-peer
+
+ELI5: like a group project where the three teammates message each other directly to coordinate, instead of every message routing through a team lead first.
+
+Field definition: agents call each other directly, with no single component holding all the delegation decisions. Any agent can, in principle, hand work to any other agent it knows about.
+
+Code signatures: multiple agent objects each holding references to one or more of the others (`agent_a.ask(agent_b, ...)`); message-passing between agents without a central dispatcher in the call stack; an A2A-protocol style handoff where one agent calls another agent's endpoint directly (see `skills/fde-field-glossary/SKILL.md` on A2A) rather than going through an orchestrator.
+
+When it's the right call: agents built and owned by different teams or systems that need to collaborate without a shared central authority, or a task where the next best agent to hand off to genuinely depends on what the current agent just found, not something a central dispatcher could have predicted. It's also the shape most likely to produce a build nobody can fully trace, so it earns extra scrutiny in the gaps phase.
+
+### Blackboard
+
+ELI5: like a shared whiteboard in a war room, anyone can walk up, read what's there, and write a new note, and nobody is standing at the board directing who writes next.
+
+Field definition: agents (or components) read from and write to a shared piece of state, with no component deciding who acts when. Coordination happens implicitly, through what's currently on the board, rather than through explicit delegation calls.
+
+Code signatures: a shared object, database table, or file that multiple independent agents both read and write (`shared_state.get(...)` / `shared_state.set(...)` from more than one agent); no direct calls between the agents themselves, only `reads` and `writes` edges to the same shared store; agents that poll or get triggered by a change in the shared state rather than being called directly.
+
+When it's the right call: an open-ended number of agents that may come and go, or a problem where the useful next step only becomes visible once you see what's already been written, and no single agent has enough information to direct all the others up front.
+
+### Field note: recording the topology
+
+When a build has more than one agent, the mapper should record the topology as one plain sentence in the analysis summary, for example: "This build uses a centralized topology, one orchestrator dispatching to three workers with no worker-to-worker calls." Say which of the four shapes it is and name the evidence (how many orchestrators, whether workers call each other or only a shared store). Skip this note entirely for a single-agent or no-agent build, there's no topology to describe yet.
+
+## The orchestration flow
+
+Separately from the topology (the shape of who talks to whom), the field also describes orchestration in terms of a flow, the steps a build works through from a task landing to a result going out. Five steps show up again and again, and it helps the learner to spot each one in their own code:
+
+1. **Understand the goal**: something turns a raw request (a user's message, a ticket, a scheduled trigger) into a concrete objective the rest of the system can act on. In code, look for the very first LLM call or parsing step that takes free-form input and produces a structured task description.
+2. **Plan and decompose**: the goal gets broken into steps or subtasks, either by a model (a planner call, see P5 in `skills/agent-design-patterns/SKILL.md`) or by fixed code that always splits work the same way.
+3. **Delegate and execute**: each step gets assigned to whichever component (worker, subagent, tool) will actually do it, and that component runs. This is where most of the `delegates-to` and `calls` edges in the map come from.
+4. **Monitor and adapt**: something checks how execution is going, a retry, a re-plan, an escalation to a different worker, a policy gate, and decides whether to keep going as planned or change course. In code, look for error handling that does more than log, and any point where a result feeds back into a decision about what to do next.
+5. **Deliver**: the final result gets assembled and handed back, to a user, a caller, a file, or a queue. In code, look for the return path, the last write, the final notification.
+
+Not every build has all five steps as distinct code, a single-pass LLM call collapses steps one through five into one prompt and one completion. Naming which steps are present, and which are missing or merged, is itself useful information for the learner's gaps phase.
+
 ## The four things you're looking for
 
 Every edge in the map is really an answer to one of four questions. Learn to ask all four every time you look at a piece of code, because a build can get communication right and delegation wrong (or the reverse), and the learner needs to see the difference.

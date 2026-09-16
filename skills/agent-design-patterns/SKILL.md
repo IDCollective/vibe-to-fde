@@ -17,6 +17,7 @@ Full detection heuristics with example code shapes are in `references/detection.
 3. Confidence is `high`, `medium`, or `low`. Below `medium`, ask the learner instead of guessing. The question should be concrete: "In `agent.py` around line 80 the model's output is fed back into the prompt. Does that loop run until a condition is met, or a fixed number of times?"
 4. A build with no LLM calls at all is classified as `deterministic-pipeline`. That is a legitimate and often correct design. Say so.
 5. The learner can overrule you. Record their override in the analysis JSON with `"overridden_by_learner": true` and their reason.
+6. Start deterministic. When the learner asks whether to add an agent, the honest default is a workflow with one or two model-driven decision points; autonomy is added only where measured failures justify it.
 
 ## The patterns
 
@@ -69,6 +70,8 @@ Signatures: an LLM call whose output is matched against a small set of labels, t
 Usually lacks: a fallback route for "none of the above," logging of routing decisions, an eval of routing accuracy.
 
 Confidence: `high` when the label-to-handler mapping is explicit.
+
+**Sub-case: model routing.** Like a call center sending simple questions to a junior rep and only pulling in a senior specialist when the junior rep is stuck, this is the same P3 pattern applied specifically to choosing which *model* handles a request, not just which handler or prompt. Signatures: a mapping from task type or a confidence score to model names (`{"simple": "small-model", "complex": "large-model"}`); a cheap model tried first, with escalation to a more expensive model when its confidence is low or it declines to answer; a fallback provider or model swapped in on an API error rather than on the content of the request. FDE lesson: this is one of the cheapest credibility wins a learner can show in an interview, it demonstrates cost-awareness without needing a single line of extra model capability, and interviewers notice when a candidate thought about spend before being asked.
 
 ### P4. react-tool-loop
 
@@ -126,9 +129,11 @@ Field definition: Certain actions require a check against a policy (allow-list, 
 
 Signatures: a pause or callback before "dangerous" tools (send, delete, pay, deploy); an `approved` flag, a queue, a Slack/email approval message, a `permission` check; a policy table; a "dry run" mode; database-enforced rules the agent cannot bypass.
 
-Usually lacks: a written list of which actions are gated and why, an audit log of approvals, a timeout when nobody approves, tests that prove the gate cannot be skipped.
+Usually lacks: a written list of which actions are gated and why, an audit log of approvals, a timeout when nobody approves, tests that prove the gate cannot be skipped, a gate that re-checks at execution time, audit evidence that the authority was still valid when the action ran.
 
 Confidence: `high` when a gate is explicit; `low` when "approval" is just a printed prompt the code ignores.
+
+**Permission is not continuing authority.** ELI5: getting a permit to build a deck last spring doesn't mean you're still allowed to start digging today without checking whether the property line moved, the permit expired, or the neighbor filed an objection in the meantime. Being allowed to do something at the moment authority was granted (call that T0) is not the same as still being allowed to do it at the moment the action actually runs (T1), because the data, the policy, who delegated what, or the risk involved may all have changed in between. A mature policy gate re-checks at the execution boundary, right before the action fires, not only at the moment approval was first given, and it leaves evidence (an audit record) showing that the authority was still valid when the action actually ran, not just that it was valid once, earlier. The chain to look for in code: authorization (something was approved), delegation (who that approval actually covers), changing conditions (what could have shifted since), runtime reassessment (does the gate check again, right before execution), execution (the action fires), evidence (a record proving the reassessment happened). A build that only has the first and fifth links, approval once, then execution, whenever later, has a gate in name only.
 
 ### P9. orchestrator-workers
 
@@ -155,6 +160,8 @@ Usually lacks: memory hygiene (what gets forgotten and when), a way to inspect w
 Confidence: `high` when the store and the read-before-write pattern are both visible.
 
 ## How the patterns combine
+
+These are composable control patterns, not mutually exclusive agent types, a single build can use several at once, layered rather than swapped out for each other. A typical production stack, read bottom to top, looks like: a request comes in, hits routing or a policy check, optionally passes through a planner, reaches an executor that calls tools, optionally loops through reflection, passes a verifier or policy gate, and only then takes its final action. All of that sits on top of state and memory, observability and evals, identity and permissions, guardrails, and human escalation, the supporting layers that make the stack trustworthy rather than just functional.
 
 Real builds stack these. A typical vibe-coded "agent" is P4 (ReAct loop) with a bit of P10 (memory) and no P7 (verification). A mature FDE build is often P9 (orchestrator) whose workers are P4, with P7 on every output that matters and P8 on every action that costs money. Report the stack per component, and then describe the whole in one sentence the learner could say in an interview.
 

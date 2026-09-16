@@ -16,15 +16,35 @@ How to use this: when a term below is about to come up in a lesson, look it up h
 
 **tool use / function calling**: like the intern filling out a request form that says exactly what they want and in what format, instead of just describing it in a sentence. The mechanism where a model's output includes a structured, machine-parseable request to run a specific tool with specific arguments. Bridge: it's the model emitting something closer to a function call's arguments than free text, think of it as the model writing a row that fits a fixed schema.
 
+**MCP (Model Context Protocol)**: like a USB port, one standard plug shape means any tool that fits it works with any laptop, instead of every tool needing its own custom cable. An open standard that defines how a model-facing application talks to external tools, data sources, and services, so a tool built for one AI app can be connected to another without custom glue code for each pairing. Bridge: think of it as an ODBC driver for tools instead of databases, one interface, many backends, and the app doesn't need to know which backend it's talking to.
+
+**A2A (agent-to-agent) protocol**: like two companies agreeing on a shared shipping label format, so a package from either one can be read and routed by the other's warehouse without a phone call first. A standard that lets one agent hand off a task to another agent built by a different team or vendor, describing the request and the result in a shared format both sides already understand. Bridge: it's an API contract, but for handing off open-ended work to another agent instead of calling a fixed function.
+
 **loop**: like tasting a soup, adding salt, tasting again, until it's right. The repeated cycle of a model acting, observing the result, and deciding whether to act again. Bridge: similar to an iterative optimization loop, except the "gradient" is the model's own judgment of the last result, not a computed loss.
+
+**agent loop**: like a chef's routine of tasting the soup, thinking about what's missing, adding an ingredient, and tasting again, done in the same order every single time. The specific four-beat cycle many agent frameworks build on: perceive (take in the current state and any new input), reason (decide what to do about it), act (call a tool or produce output), reflect (check what happened and decide whether to loop again). Bridge: think of it as one pass through a forward-backward-update cycle, except the "update" is a judgment call the model makes about its own last action, not a computed gradient.
+
+**loop engineering**: like setting the rules for a game of twenty questions before it starts, what counts as winning, and how many questions you're allowed before you have to stop guessing. Deciding, before an agent loop runs, what "done" looks like (a goal and success criteria) and the hard rules that force it to stop even if it isn't done: a maximum number of iterations, a time or dollar budget, a check for "we're not getting anywhere" (no-progress detection), and a validation pass before the result ships. Bridge: this is early stopping and a validation set, applied to an agent's actions instead of a training run's epochs.
+
+**termination conditions**: like the finish line and the false-start rules that get set before a race begins, not decided mid-sprint. The explicit rules, written down before an agent loop runs, for when it should stop: it reached the goal, it hit a max number of steps, it ran out of budget, or it detected it wasn't making progress. Without these written down ahead of time, a loop's only real stopping rule is "eventually something breaks."
 
 **harness**: like the scaffolding around a construction site that holds tools, ladders, and safety nets in place so workers can actually do their job. The surrounding code that manages the loop, tool execution, context, retries, and limits around a model, everything that isn't the model itself. Bridge: think of it as the training loop and dataloader around a model, except it runs at inference time, every time, forever.
 
+**harness engineering**: like building the scaffolding, ladders, and safety nets around a construction site before the crew shows up, the workers still do the work, but they can't do it safely or repeatably without that structure. The discipline of building the code around a model call: gathering what it needs, executing its requested actions, verifying the results, and retrying when something goes wrong. Bridge: this is training-loop-and-dataloader work, but for inference, and you have to write it fresh for a system that runs forever instead of for a fixed number of epochs.
+
 **orchestration**: like an air traffic controller deciding which plane lands next, based on what's happening right now, not a printed schedule. Control flow where the next step is chosen at runtime (often by a model) rather than fixed in advance by the code's author. See `skills/orchestration-mapping/SKILL.md` for the full test that distinguishes this from a plain call chain.
+
+**model routing**: like a call center sending simple questions to a junior rep and only escalating to a senior specialist when the junior rep is stuck. Sending each request to the cheapest model that can handle it correctly, with a more capable fallback model kept in reserve for requests that need it. Common strategies are cost-based (route by price), latency-based (route by how fast an answer is needed), and tiered (a fixed ladder of models tried in order). Bridge: this is a threshold-based classifier sitting in front of your model calls, except what it's routing to is another model, not a downstream action.
+
+**model drift**: like a GPS that was accurate last year but now keeps sending you down a road that got turned into a park. When a model's behavior on your task quietly gets worse over time, either because the model itself changed (a provider updated it) or because the world it's operating on changed (new kinds of inputs, a shifted user base) while the model and its prompts stayed the same. Bridge: this is concept drift and data drift, the same worry you already have about a deployed classifier, applied to a model you don't retrain yourself.
 
 **context window**: like the size of the desk you're allowed to spread papers out on while you work, anything that doesn't fit has to go in a drawer you can't see. The maximum amount of text (measured in tokens) a model can consider at once, including the system prompt, conversation history, and any retrieved documents. Bridge: a hard resource constraint, similar to GPU memory, everything you want the model to "know" for this call has to fit inside it.
 
+**context engineering**: like packing a carry-on bag for a trip, you can't bring everything you own, so you decide what actually earns a spot before you zip it shut. The discipline of deciding what goes into a model's limited context window on a given turn: gathering candidate information, selecting what's relevant, compressing what's too long, and dropping what doesn't earn its place. Bridge: think of it as feature selection, except the "features" are chunks of text and the budget is a token count, not a column count.
+
 **system prompt**: like the instructions you'd tape to a new employee's monitor on day one, before they start taking calls. The standing instructions given to a model before any user input, setting its role, rules, and tone for the whole session. Bridge: closer to a model's hyperparameters than to a single input row, it shapes every subsequent response, not just one.
+
+**prompt engineering**: like writing a very specific job description before an interview, spelling out the role, the instructions, and a couple of worked examples, so the person walks in already knowing what's expected. The craft of composing a single input to a model well: setting its role, writing clear instructions, and including examples that show the shape of a good answer. Bridge: this is closer to writing a good docstring with a couple of worked examples than to model training, it shapes one call, not the model's weights.
 
 **subagent**: like a specialist a general contractor calls in, an electrician who does one thing well and reports back. A separate agent, with its own prompt, tools, and often its own loop, invoked by another agent to handle a specific part of a task. Bridge: closer to a specialized model in a stacked ensemble than to a helper function, it has its own "judgment," not just its own code path.
 
@@ -32,7 +52,11 @@ How to use this: when a term below is about to come up in a lesson, look it up h
 
 **state**: like the current score in a game, the one number both players need to see to know what's happening. The data that persists and changes across steps of a process, distinct from any single input or output.
 
+**task state**: like a scoreboard at a construction site that shows which rooms are framed, which are wired, and which are done, updated as work happens instead of guessed at afterward. The live, structured record of where one specific job stands right now: what's been attempted, what succeeded, what failed, and what's left. It's a narrower cousin of the `state` entry above, scoped to a single task's progress rather than the whole system's condition.
+
 **memory**: like a waiter who remembers you take your coffee black, without you saying so every time. State that persists across separate runs or sessions, not just within one, often stored in a database or vector store and read back in on a later call.
+
+**four kinds of memory**: like the difference between what's on your desk right now, what you remember about yesterday's meeting, what you just know without thinking about it, and how your hands know how to type without you spelling out each keystroke. The field usually splits an agent's memory into four kinds: working memory (what's in the context window right now, gone when the session ends), episodic memory (a record of specific past interactions or events, "what happened last Tuesday"), semantic memory (general facts and preferences distilled from experience, "this user prefers short answers"), and procedural memory (a learned sequence of steps for doing something, closer to a saved skill than a fact). Bridge: this maps loosely to a cache (working), a log (episodic), a feature store (semantic), and a saved pipeline (procedural), four different storage jobs that are easy to accidentally lump into one "memory" table.
 
 **scratchpad**: like scribbling math on the margin of a test before writing the final answer. A place (often just part of the prompt) where a model writes down intermediate reasoning that isn't the final answer, sometimes never shown to the user.
 
@@ -44,9 +68,13 @@ How to use this: when a term below is about to come up in a lesson, look it up h
 
 **idempotency**: like pressing an elevator button that's already lit, pressing it again doesn't call two elevators. A property where doing the same operation twice (say, because a retry fired after a slow success) has the same effect as doing it once. Bridge: analogous to a `groupby().first()` dedup step, it's the safeguard against double-processing the same event.
 
+**idempotency key**: like a wristband stamped at the door of an event, if you try to get stamped twice, the second stamp just matches the first instead of getting you in twice. A unique value attached to a request so that if the same request is sent (or retried) more than once, the receiving system can recognize the duplicate and process it only once. Bridge: this is the actual mechanism behind the idempotency property above, a specific token the code checks, not just a design goal you hope holds.
+
 **timeout**: like hanging up on a call that's been on hold too long, instead of waiting forever. A hard limit on how long to wait for a response before giving up and treating it as a failure.
 
 **circuit breaker**: like a fuse box that cuts power the moment it detects too many faults, so you don't burn the house down waiting to find out why. A safeguard that stops calling a failing dependency for a while after it fails repeatedly, instead of retrying it into the ground.
+
+**loop detection**: like noticing you've circled the same block three times and finally admitting you're lost instead of driving a fourth lap. Code that watches an agent's actions for a repeating pattern, the same tool call, the same failed answer, and forces a stop or a different strategy instead of letting it spin.
 
 **rate limit**: like a bouncer who only lets in twenty people an hour no matter how many are in line. A cap on how many requests a client is allowed to make to a service in a given time window.
 
@@ -56,13 +84,17 @@ How to use this: when a term below is about to come up in a lesson, look it up h
 
 **dead letter**: like a "return to sender" pile for mail nobody could deliver. A queue or storage location where messages that repeatedly fail to process get routed, so they're not silently dropped and someone can inspect them later.
 
+**canary rollout**: like sending one dish from a new recipe out to a couple of tables before putting it on the whole menu, so a problem shows up on two plates instead of two hundred. Releasing a change to a small slice of real traffic first, watching it closely, and only rolling it out further if it behaves.
+
+**shadow deployment**: like a trainee doctor writing their own diagnosis privately, next to the attending's real one, purely to see how often they'd have agreed, without the trainee's diagnosis ever reaching a patient. Running a new version of a system alongside the live one on real traffic, comparing its outputs, but never actually returning its results to users, so you learn how it would have performed at zero risk.
+
 ## Evals and quality
 
 **eval**: like a held-out test set, but for behavior instead of a single accuracy number. A structured way of measuring how well a model or agent performs on a set of representative tasks, run repeatably so you can compare versions. Bridge: this is literally your held-out test set, generalized to include tasks that can have more than one "correct" answer.
 
 **golden set**: like the answer key a teacher writes before grading any papers. A curated set of example inputs paired with known-good expected outputs (or acceptance criteria), used as the basis for an eval. Bridge: your labeled validation set, except a person usually has to write or approve the labels because there's no ground truth database to pull them from.
 
-**grader / judge**: like a second, stricter model asked to mark another model's answer against a rubric. A model (or deterministic rule) that scores an output as part of an eval, standing in for a human reviewer at scale.
+**grader / judge (LLM-as-judge)**: like a second, stricter model asked to mark another model's answer against a rubric. A model (or deterministic rule) that scores an output as part of an eval, standing in for a human reviewer at scale. When the grader itself is a model, the field calls this LLM-as-judge, and it comes with its own catch: the judge's scores are only trustworthy once you've checked them against a set of answers people already graded by hand and confirmed the judge agrees with people often enough to rely on, a step called calibrating the judge. Skip that step and you've just added a second source of unreliable judgment instead of removing the first one.
 
 **rubric**: like the grading criteria a teacher hands out before an essay is due, so grading isn't just a gut feeling. A written, specific set of criteria used to judge whether an output is good, so scoring is repeatable rather than vibes-based.
 
@@ -90,6 +122,8 @@ How to use this: when a term below is about to come up in a lesson, look it up h
 
 **chunking**: like cutting a textbook into index cards instead of trying to hand someone the whole book at once. Splitting long documents into smaller pieces before embedding and indexing them, because a whole document usually doesn't fit (or work well) as a single retrieval unit.
 
+**chunking strategies**: like deciding how to cut those index cards, at even intervals no matter what's on the page, or along the lines where one idea actually ends and the next begins. Fixed-size chunking cuts every N tokens regardless of content, simple but sometimes slices a sentence in half. Semantic chunking cuts at natural breaks like paragraph or section boundaries, so each card holds one complete idea. Sliding-window chunking lets consecutive chunks overlap a little, so an idea that spans a cut isn't lost to either card. The strategy you pick changes what shows up when someone searches.
+
 **hybrid search**: like searching a library by both the exact words in the title and the general topic it's shelved under, then combining both sets of results. Combining keyword-based search (like BM25) with embedding-based similarity search, because each catches things the other misses.
 
 **BM25**: like an old-fashioned card catalog that ranks books by how often and how distinctively your search words appear in them. A classic keyword-ranking algorithm that scores documents by term frequency, weighted so common words count less and rare words count more. Bridge: this is TF-IDF's more refined cousin, the same instinct, tuned better.
@@ -100,7 +134,27 @@ How to use this: when a term below is about to come up in a lesson, look it up h
 
 **grounding**: like a witness who can point to the exact page of the contract instead of just asserting something is true. Tying a model's claims back to specific retrieved source material, so an answer can be checked against something real rather than taken on faith.
 
+**groundedness**: like a news article where every single quote and figure is traceable to a named source, not just the article's general subject being roughly accurate. A stricter, checkable property than grounding in general: every specific claim in an answer can be traced back to a specific piece of retrieved text, not just the answer's overall topic being on target. It's usually what an eval actually measures, claim by claim, rather than a gut sense of the whole answer.
+
+**abstention**: like a good witness saying "I don't know" under oath instead of guessing and sounding confident about it anyway. A model (or a retrieval system) declining to answer when it doesn't have enough grounded information to answer well, counted as a correct, successful outcome in an eval, not as a failure that only gets partial credit.
+
+**recall at k**: like checking whether the one book you actually needed made it onto the librarian's cart of ten candidates, not whether it landed on top of the stack. A retrieval metric that asks whether the correct chunk or document showed up anywhere in the top k results returned, regardless of its exact rank. Bridge: this is your familiar recall metric, redefined over "did the right item make the shortlist" instead of "did the right label get predicted."
+
 **hallucination**: like a witness confidently testifying to something that never happened, and sounding just as sure as when they're right. A model generating a plausible-sounding but false or unsupported statement. Bridge: not a bug in the usual sense, it's the expected behavior of a next-token predictor when it isn't grounded in anything real, which is exactly why grounding and evals matter.
+
+## Safety and permissions
+
+**agent identity**: like an employee badge that says who you are and what you're allowed to touch, so security can tell your actions apart from a coworker's or an intruder's. A credential and a unique identifier assigned to an agent so a system can tell, after the fact, which agent took a given action, separate from the human or service account that deployed it. Bridge: think of it as a service account with its own audit trail, except the "service" sometimes decides on its own what to do next.
+
+**sandboxing**: like letting a toddler experiment with a chemistry set inside a sealed, ventilated box instead of on the kitchen counter, so a mistake stays contained. Running untrusted or risky code, especially model-generated code, inside an isolated environment with limited access to the real filesystem, network, and credentials, so a mistake or a malicious instruction can't reach anything that matters. Bridge: this is your notebook's kernel restart taken seriously, a blast-proof room instead of a chore to remember.
+
+**prompt injection**: like a con artist slipping a forged note into a stack of documents you were asked to read, hoping you'll follow the note's instructions instead of your actual assignment. Text that tries to make a model do something other than what its actual user or operator intended, by disguising instructions as ordinary content. Direct prompt injection comes straight from a user typing it into the chat; indirect prompt injection is smuggled in through something the model reads along the way, a retrieved document, a webpage, a tool's result, that nobody told the model to treat with suspicion.
+
+**RAG access control**: like a librarian who checks your card before handing you a book, every single time, rather than trusting that whoever built the shelves already sorted out who's allowed to see what. Enforcing who is allowed to see which documents at the moment of retrieval itself, not just hoping the documents that got embedded and indexed were already filtered correctly ahead of time. Without this, a model can retrieve and repeat back something the person asking was never supposed to see.
+
+**least privilege**: like giving a substitute teacher a key to the one classroom they're covering, not a master key to the whole school. Granting an agent, or any account, only the specific permissions it needs to do its job, nothing broader, so a mistake or a hijacked action can only reach what it actually needed to touch.
+
+**blast radius**: like asking, before lighting a match, how much of the room would actually burn if it went wrong. How much damage a single failure, bug, or bad action could cause given the permissions and access it has, the thing least privilege and sandboxing are both working to shrink.
 
 ## Systems
 

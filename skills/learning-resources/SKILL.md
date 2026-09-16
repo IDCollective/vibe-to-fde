@@ -25,7 +25,7 @@ Each entry in `resources.yaml` has:
 | `id` | kebab-case unique identifier, use this to reference a resource in `analysis.json`'s `resources` array |
 | `title` | the resource's title |
 | `url` | the canonical link |
-| `type` | `youtube`, `github`, `article`, `docs`, or `paper` |
+| `type` | `youtube`, `github`, `article`, `docs`, `paper`, `community` (a creator's community/course hub, e.g. a Skool group or cohort landing page), or `social` (a creator's own social profile, credited as the origin of an idea/card) |
 | `source` | the channel/publisher/org/author |
 | `tags` | topic tags, a resource can carry more than one |
 | `why` | one ELI5 sentence on what the learner gets out of it |
@@ -55,6 +55,19 @@ When a component gets classified with a pattern (from `skills/agent-design-patte
 | general FDE-role context | `fde-role` |
 
 A component can span more than one row, a `react-tool-loop` that also does retrieval should pull from both `loop-engineering` and `hybrid-rag`.
+
+These cross-cutting tags don't map to a single classified pattern, but come up often enough to call out on their own:
+
+| topic | tags to look for |
+|---|---|
+| connecting an agent to outside tools/data via a standard protocol | `mcp` |
+| letting separate agents on different platforms talk to each other | `a2a` |
+| an app being exploitable by a malicious input | `safety`, `prompt-injection` |
+| watching a live system and catching it getting quietly worse | `observability`, `model-drift` |
+| a learner still shaky on writing prompts, before anything else | `prompt-engineering` |
+| a learner missing the underlying ML basics (what a model even is) | `ml-foundations` |
+| adapting a big pretrained model to a narrower task cheaply | `fine-tuning` |
+| the FDE role itself, interview prep, or "what's the curriculum" questions | `fde-role`, `interview-prep`, `curriculum` |
 
 ## Filtering the yaml by tag
 

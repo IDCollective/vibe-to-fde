@@ -27,3 +27,7 @@ If it's not a component in the learner's analysis, not in the field glossary, an
 - Still follow the same seven-part structure, skipping "in your code" if it truly doesn't apply, and saying so.
 
 Never fabricate a `path:line` reference. If you're not sure a line number is right, say you found the general area but didn't pin the exact line, and give what you did verify.
+
+## First session, and topic-aware follow-ups
+
+If this is the learner's very first explain or walkthrough session, open with the layer cake orientation from `${CLAUDE_PLUGIN_ROOT}/skills/fde-coach/references/interview-readiness.md` (AI, ML, DL, GenAI, LLMs, RAG, Agentic AI) before diving into any single term, and ask the learner where they think their own build sits on that ladder. That gives them a place to stand before the vocabulary starts arriving. When a question is about reliability, evals, loops, or harnesses, load `${CLAUDE_PLUGIN_ROOT}/skills/harness-and-evals/SKILL.md` and teach from it. Separately, whenever the term you're explaining appears on the "topics you should be able to explain out loud in two minutes" list in `interview-readiness.md`, close with that topic's own probing follow-up question as your check-your-understanding question instead of writing a new one, since that's the exact question an interviewer would ask.

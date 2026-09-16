@@ -4,7 +4,11 @@
 #   id:      kebab-case unique identifier
 #   title:   the resource's title, as close to the original as possible
 #   url:     canonical URL (verified by search and/or direct fetch)
-#   type:    youtube | github | article | docs | paper
+#   type:    youtube | github | article | docs | paper | community | social
+#            (community = a community/course hub run by a creator, e.g. a
+#            Skool group or a landing page for a paid cohort; social = a
+#            creator's own social profile, credited as the origin of an
+#            idea/card in this plugin, not a course or article in itself)
 #   source:  the channel / publisher / org / author
 #   tags:    list of topic tags this resource belongs to (a resource can have more than one)
 #   why:     one plain-language sentence, ELI5 style, no unglossed jargon,
@@ -430,5 +434,404 @@
   source: Catherine Nelson
   tags: [data-scientist-to-engineer]
   why: "The runnable code examples for the book above - useful if you'd rather learn by reading real code than by reading prose."
+  level: intermediate
+  checked: 2026-09-16
+
+# --------------------------------------------------------------------------
+# Creator and community sources
+#
+# This plugin's Core 5 curriculum, interview-prep checks, and several of
+# its "concept card" callouts (prompt vs. context vs. harness vs. loop
+# engineering; orchestration; the 22 agentic terms; the AI layer cake) were
+# modeled on or inspired by specific creators. Where a creator's own site
+# or a community hub could be verified with a fetch, it's included below.
+# Where only a social profile could be found, and that profile's page
+# itself couldn't be fetched (Instagram and LinkedIn both block automated
+# fetches via robots.txt), it's still included, since the profile itself
+# is what's being credited, not its page content, with a comment saying so.
+#
+# @realaization is credited by the plugin author as the source of the
+# "prompt vs. context vs. harness vs. loop engineering" card, but no
+# public site, X/Twitter, or LinkedIn profile for a specific person using
+# that handle could be found and verified (a web search turned up only a
+# same-named company, "RealAIzation", at realaization.com, which does not
+# appear to be the same source). No URL is included for this attribution;
+# treat "@realaization" as a citation without a working link.
+# --------------------------------------------------------------------------
+
+- id: baswe-ai-accelerator
+  title: "AI Engineer Accelerator (baswe.ai)"
+  url: https://baswe.ai
+  type: community
+  source: Bashiri Smith
+  tags: [fde-role, interview-prep, curriculum]
+  why: "This is the actual curriculum and interview-prep style that this plugin's Core 5 checks are modeled on - Bashiri Smith built it to help engineers move into AI engineering roles, and it's worth crediting him directly."
+  level: beginner
+  checked: 2026-09-16
+
+- id: baswe-ai-skool-community
+  title: "BASWE.Ai Engineer Community (Skool)"
+  url: https://www.skool.com/baswe-ai
+  type: community
+  source: Bashiri Smith
+  tags: [fde-role, interview-prep, curriculum]
+  why: "The paid, hands-on version of the same program - daily calls, a learning roadmap, mock interviews - if you want more support than a webpage alone can give you."
+  level: beginner
+  checked: 2026-09-16
+
+# The profile page itself returned a robots.txt block on fetch (Instagram
+# disallows automated fetching of profile pages); the URL below is
+# supplied by the plugin author, not fetched, and is included on that
+# basis per the author's own instruction.
+- id: bashiri-smith-instagram
+  title: "Bashiri Smith (Instagram)"
+  url: https://www.instagram.com/bashi_fuirkashi/
+  type: social
+  source: Bashiri Smith
+  tags: [fde-role, interview-prep]
+  why: "Short reels breaking down AI engineering concepts into bite-size pieces - several of this plugin's checklists started life as one of these reels, so it's worth following the source directly."
+  level: beginner
+  checked: 2026-09-16
+
+# Same caveat as above: Instagram's robots.txt blocks fetching the profile
+# page itself. The exact handle was confirmed to exist via a live web
+# search (it resolves to "Data Science| Machine Learning | Ramakrushna"),
+# but the page's content could not be fetched directly.
+- id: techwith-ram-instagram
+  title: "techwith.ram (Instagram)"
+  url: https://www.instagram.com/techwith.ram/
+  type: social
+  source: Ramakrushna
+  tags: [orchestration]
+  why: "The creator behind this plugin's orchestration card - short posts on how you get multiple AI agents to actually coordinate on a bigger job instead of tripping over each other."
+  level: beginner
+  checked: 2026-09-16
+
+# LinkedIn also blocks fetching profile pages via robots.txt. This
+# person's identity and area of work (AI-native/agentic engineering,
+# an "AI-Native Engineering Leadership Cohort") were independently
+# confirmed via his personal site, https://www.jonnytooze.com/, which
+# did load successfully and matches the LinkedIn handle below.
+- id: jonny-tooze-linkedin
+  title: "Jonny Tooze (LinkedIn)"
+  url: https://www.linkedin.com/in/jonnytooze/
+  type: social
+  source: Jonny Tooze
+  tags: [agent-design-patterns, curriculum]
+  why: "The source for this plugin's '22 agentic terms' card and its AI layer cake card - a fast way to see the vocabulary of agentic engineering laid out by someone who runs agent systems for a living."
+  level: intermediate
+  checked: 2026-09-16
+
+# --------------------------------------------------------------------------
+# Public learning links
+# --------------------------------------------------------------------------
+
+- id: github-prompt-eng-interactive-tutorial
+  title: "prompt-eng-interactive-tutorial"
+  url: https://github.com/anthropics/prompt-eng-interactive-tutorial
+  type: github
+  source: Anthropic
+  tags: [prompt-engineering, beginner]
+  why: "A hands-on, chapter-by-chapter notebook course for writing prompts that actually get the model to do what you mean - start here if prompting still feels like guesswork."
+  level: beginner
+  checked: 2026-09-16
+
+- id: github-anthropic-courses
+  title: "courses"
+  url: https://github.com/anthropics/courses
+  type: github
+  source: Anthropic
+  tags: [agent-design-patterns, evals, tool-use]
+  why: "Five short interactive courses covering the API basics, real-world prompting, writing evals, and tool use - a broader follow-on once the interactive prompting tutorial feels easy."
+  level: beginner
+  checked: 2026-09-16
+
+- id: anthropic-docs
+  title: "Claude Docs"
+  url: https://docs.anthropic.com
+  type: docs
+  source: Anthropic
+  tags: [docs]
+  why: "The official reference for every Claude API detail - models, tool use, safety, evals - the page to search first whenever you need to know exactly how something works."
+  level: beginner
+  checked: 2026-09-16
+
+- id: huggingface-agents-course
+  title: "AI Agents Course"
+  url: https://huggingface.co/learn/agents-course
+  type: docs
+  source: Hugging Face
+  tags: [agent-design-patterns]
+  why: "A free, structured course that walks from 'what is an agent' up through building real ones with popular frameworks, with a certificate at the end if you want proof you finished it."
+  level: beginner
+  checked: 2026-09-16
+
+- id: huggingface-llm-course
+  title: "LLM Course"
+  url: https://huggingface.co/learn/llm-course
+  type: docs
+  source: Hugging Face
+  tags: [llm-foundations]
+  why: "The basics of how large language models actually work under the hood - tokenizers, transformers, fine-tuning - good grounding before you start building agents on top of them."
+  level: beginner
+  checked: 2026-09-16
+
+- id: deeplearning-ai-agents-in-langgraph
+  title: "AI Agents in LangGraph"
+  url: https://www.deeplearning.ai/courses/ai-agents-in-langgraph
+  type: docs
+  source: DeepLearning.AI
+  tags: [agent-design-patterns, loop-engineering]
+  why: "A short course, taught by the CEOs of LangChain and Tavily, that has you build an agent loop by hand first, then rebuild the same thing in LangGraph, so you actually see what the framework is doing for you."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: smolagents-docs
+  title: "smolagents documentation"
+  url: https://huggingface.co/docs/smolagents
+  type: docs
+  source: Hugging Face
+  tags: [agent-design-patterns]
+  why: "Docs for a deliberately tiny agent library (about 1000 lines of code) - a good way to see everything an agent framework has to do, with nowhere for the complexity to hide."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: crewai-homepage
+  title: "CrewAI"
+  url: https://www.crewai.com
+  type: docs
+  source: CrewAI
+  tags: [orchestration]
+  why: "A platform built around giving multiple AI agents different roles and having them work together as a 'crew' - useful for seeing what a production orchestration product looks like."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: ragas-docs
+  title: "Ragas documentation"
+  url: https://docs.ragas.io
+  type: docs
+  source: Ragas
+  tags: [hybrid-rag, evals]
+  why: "The home base for Ragas, a library for scoring a retrieval-and-answer (RAG) pipeline instead of just eyeballing whether the answers look okay."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: langsmith-docs
+  title: "LangSmith documentation"
+  url: https://docs.smith.langchain.com
+  type: docs
+  source: LangChain
+  tags: [observability, evals]
+  why: "A tool for watching, step by step, what your agent actually did - every prompt it sent, every tool call, every response - so 'it's not working' turns into 'here's exactly where it broke'."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: mlflow-homepage
+  title: "MLflow"
+  url: https://mlflow.org
+  type: docs
+  source: MLflow (Linux Foundation)
+  tags: [ops]
+  why: "An open-source system for tracking experiments, versions, and deployments so you can answer 'which version of this model/prompt is actually running in production, and how did we get here' months later."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: evidently-ai-homepage
+  title: "Evidently AI"
+  url: https://www.evidentlyai.com
+  type: docs
+  source: Evidently AI
+  tags: [observability, model-drift]
+  why: "A tool for watching a model or AI app in production and catching it when it starts quietly getting worse (what's called 'drift') before your users notice first."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: fastapi-docs
+  title: "FastAPI"
+  url: https://fastapi.tiangolo.com
+  type: docs
+  source: FastAPI (Sebastián Ramírez)
+  tags: [system-design, serving]
+  why: "The most common way people wrap a Python model or agent in a real web API that other systems can call - start here when you need to actually serve something, not just run it in a notebook."
+  level: beginner
+  checked: 2026-09-16
+
+- id: owasp-top-10-llm
+  title: "OWASP Top 10 for LLM Applications"
+  url: https://genai.owasp.org
+  type: docs
+  source: OWASP
+  tags: [safety, prompt-injection]
+  why: "A community-maintained list of the most common ways LLM-powered apps get exploited (prompt injection, data leaks, and more) - read this before you assume your app is safe just because it works in your own testing."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: promptingguide-adversarial-prompting
+  title: "Adversarial Prompting"
+  url: https://www.promptingguide.ai/risks/adversarial
+  type: article
+  source: Prompt Engineering Guide (DAIR.AI)
+  tags: [safety, prompt-injection]
+  why: "Explains, with real examples, the three main ways people try to break an LLM app (prompt injection, prompt leaking, jailbreaking) and what defenses actually help versus don't."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: karpathy-zero-to-hero
+  title: "Neural Networks: Zero to Hero"
+  url: https://karpathy.ai/zero-to-hero.html
+  type: article
+  source: Andrej Karpathy
+  tags: [ml-foundations]
+  why: "A from-scratch course that has you build backpropagation, then a tiny language model, then a GPT, with your own hands in code - the classic way to stop treating neural nets as a black box."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: fastai-course
+  title: "Practical Deep Learning for Coders"
+  url: https://course.fast.ai
+  type: docs
+  source: fast.ai (Jeremy Howard)
+  tags: [ml-foundations]
+  why: "A free course aimed at people who can already code, not math majors - it gets you training real models on real problems fast, and fills in the theory as you go instead of before you're allowed to start."
+  level: beginner
+  checked: 2026-09-16
+
+- id: google-ml-crash-course
+  title: "Machine Learning Crash Course"
+  url: https://developers.google.com/machine-learning/crash-course
+  type: docs
+  source: Google
+  tags: [ml-foundations]
+  why: "Short, animated, interactive lessons on the core ML ideas (regression, classification, overfitting, neural nets) - good for filling specific gaps rather than a full linear course."
+  level: beginner
+  checked: 2026-09-16
+
+- id: huggingface-peft-docs
+  title: "PEFT documentation"
+  url: https://huggingface.co/docs/peft
+  type: docs
+  source: Hugging Face
+  tags: [fine-tuning]
+  why: "Docs for a library that lets you fine-tune a big model by only training a small add-on part of it, instead of retraining the whole giant thing - what makes fine-tuning affordable on normal hardware."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: made-with-ml
+  title: "Made With ML"
+  url: https://madewithml.com
+  type: docs
+  source: Anyscale (Goku Mohandas)
+  tags: [ops, ml-foundations]
+  why: "A course on the part nobody teaches in school: turning an ML idea into something that's actually tested, reproducible, and safe to ship, not just a notebook that worked once."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: chroma-homepage
+  title: "Chroma"
+  url: https://www.trychroma.com
+  type: docs
+  source: Chroma
+  tags: [hybrid-rag, vector-store]
+  why: "A popular open-source vector database, the kind of store that lets you search by meaning instead of exact keywords - a good first one to try when you need to store embeddings for RAG."
+  level: beginner
+  checked: 2026-09-16
+
+- id: llamaindex-docs
+  title: "LlamaIndex documentation"
+  url: https://docs.llamaindex.ai
+  type: docs
+  source: LlamaIndex
+  tags: [hybrid-rag]
+  why: "Docs for a framework built specifically around connecting your own data to an LLM (loading, indexing, querying) - a common alternative or companion to LangChain for RAG-style apps."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: modelcontextprotocol-docs
+  title: "Model Context Protocol"
+  url: https://modelcontextprotocol.io
+  type: docs
+  source: Anthropic / Model Context Protocol project
+  tags: [mcp, tool-use]
+  why: "MCP is a shared, standard way for an AI app to plug into outside tools and data (think 'a USB-C port for AI apps') instead of every app inventing its own one-off connector - the official spec and docs."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: anthropic-introducing-mcp
+  title: "Introducing the Model Context Protocol"
+  url: https://www.anthropic.com/news/model-context-protocol
+  type: article
+  source: Anthropic
+  tags: [mcp]
+  why: "Anthropic's original announcement explaining why they built MCP and what problem it solves - the shortest path to understanding why this protocol exists at all."
+  level: beginner
+  checked: 2026-09-16
+
+- id: github-a2a-protocol
+  title: "A2A (Agent2Agent Protocol)"
+  url: https://github.com/a2aproject/A2A
+  type: github
+  source: Google / Linux Foundation
+  tags: [a2a, orchestration]
+  why: "An open protocol, backed by Google and now the Linux Foundation, for letting AI agents built on completely different platforms talk to each other and hand off work - the 'MCP, but agent-to-agent' piece of the puzzle."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: github-garak
+  title: "garak"
+  url: https://github.com/NVIDIA/garak
+  type: github
+  source: NVIDIA
+  tags: [safety, red-teaming]
+  why: "An LLM 'vulnerability scanner' - point it at a model and it automatically tries a wide range of attacks (prompt injection, toxic output, hallucination triggers) so you find the weak spots before someone else does."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: github-pyrit
+  title: "PyRIT (Python Risk Identification Tool)"
+  url: https://github.com/microsoft/PyRIT
+  type: github
+  source: Microsoft
+  tags: [safety, red-teaming]
+  why: "Microsoft's open-source framework for red-teaming generative AI systems - automates a lot of the repetitive work of probing your own AI app for security and safety holes."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: github-presidio
+  title: "Presidio"
+  url: https://github.com/data-privacy-stack/presidio
+  type: github
+  source: Microsoft (now maintained under data-privacy-stack)
+  tags: [safety, pii]
+  why: "A toolkit that finds and blanks out personal information (names, phone numbers, card numbers, and the like) in text, images, or structured data - useful whenever an AI app touches real user data."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: anthropic-demystifying-evals-for-ai-agents
+  title: "Demystifying evals for AI agents"
+  url: https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents
+  type: article
+  source: Anthropic
+  tags: [evals]
+  why: "Anthropic's current, practical guide to testing agents specifically (not just single model calls) - tasks, trials, graders, and a roadmap for starting from real failures instead of guessing what to test."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: weaviate-fusion-algorithm
+  title: "Fusion Algorithm (Reciprocal Rank Fusion)"
+  url: https://weaviate.io/learn/knowledgecards/fusion-algorithm
+  type: docs
+  source: Weaviate
+  tags: [hybrid-rag, reranking]
+  why: "A short, clear explanation of reciprocal rank fusion, the simple math trick that lets you combine a keyword search's results and a vector search's results into one ranked list."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: sbert-cross-encoder-reranking
+  title: "Cross-Encoders (retrieval and re-ranking)"
+  url: https://www.sbert.net/examples/cross_encoder/applications/README.html
+  type: docs
+  source: Sentence Transformers (UKPLab)
+  tags: [hybrid-rag, reranking]
+  why: "Explains why you'd first grab, say, the top 100 candidates with a fast search, then have a slower but much more accurate model ('cross-encoder') re-sort just those 100 - fast first pass, careful second pass."
   level: intermediate
   checked: 2026-09-16

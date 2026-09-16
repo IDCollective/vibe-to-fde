@@ -52,5 +52,3 @@ Phase 4, Project 1, system design: `/vibe-to-fde:project system-design`
 Phase 5, Project 2, hybrid RAG with evals and loop engineering: `/vibe-to-fde:project hybrid-rag`
 Phase 6, Project 3, capstone of their choosing: `/vibe-to-fde:project capstone`
 Anytime: `/vibe-to-fde:next`
-
-Phases 2 through 6 ship in later releases; if a command is not yet available, say so and point to what is.

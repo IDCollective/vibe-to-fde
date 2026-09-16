@@ -21,8 +21,8 @@ Examples of the ELI5-of-the-phase line:
 - analyze: "This looks at your code and explains what it's actually doing, in the words an FDE would use."
 - gaps: "This finds what a real production version of your build would need that a demo skips, retries, evals, guardrails."
 - portfolio: "This turns the breakdown into something you could show an interviewer."
-- system-design / hybrid-rag / capstone: short, plain description of that project's point.
+- system-design / hybrid-rag / capstone: short, plain description of that project's point (designing how pieces of a system fit together, building a hybrid search-and-answer system with real evals, or a capstone of their own choosing).
 
-`/vibe-to-fde:gaps` and `/vibe-to-fde:portfolio` are shipped commands, so name either one plainly when it is the earliest incomplete step. If the phase whose command you'd name is one of the three projects (system-design, hybrid-rag, capstone) and that command is not present in this install (check whether `commands/<name>.md` exists under the plugin root), say plainly that it ships in a later release, and instead point to the latest thing that IS available right now, such as `/vibe-to-fde:portfolio <id>` on a build that has finished gaps, `/vibe-to-fde:explain <term>` to go deeper on the current build, or analyzing another registered build.
+`/vibe-to-fde:gaps`, `/vibe-to-fde:portfolio`, and `/vibe-to-fde:project <track>` are all shipped commands, so name whichever one is the earliest incomplete step, including a project stage. Once every registered build has `phases.portfolio` complete, recommend the three project tracks in order (`/vibe-to-fde:project system-design`, then `hybrid-rag`, then `capstone`), picking up at whichever track's `projects.<track>.status` is not `"complete"` yet and naming its recorded `stage` if it's `in-progress`. Skipping ahead to any track out of order is allowed; if the learner asks for a specific track, name that one instead of the recommended order.
 
 Keep the whole reply short. This command is meant to be run often and answered fast.

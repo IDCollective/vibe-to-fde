@@ -43,8 +43,7 @@ If you would rather run it straight from a local clone without installing, use `
 | `/vibe-to-fde:next` | Tells you where you are and what to run next. Always safe. |
 | `/vibe-to-fde:gaps <build>` | Audits the build for the things FDEs check first: harness, loops, evals, observability, safety, release. Explains each gap ELI5, proposes the smallest fix, and coaches you through fixing it and measuring it. |
 | `/vibe-to-fde:portfolio <build>` | Turns the analyzed, gap-fixed build into a package a hiring manager recognizes: README, ARCHITECTURE with a diagram, DECISIONS, EVALS, and a 3-minute DEMO script you rehearse. |
-
-Coming in later releases: `/vibe-to-fde:project system-design | hybrid-rag | capstone` (the three guided builds).
+| `/vibe-to-fde:project <system-design \| hybrid-rag \| capstone>` | Walks you through building a portfolio project on a track: system-design, hybrid-rag, or capstone. Learn from vetted resources, design a one-page spec together, build it step by step with checkpoints while you write the code in your own tools, then close with interview prep. |
 
 ## The curriculum
 

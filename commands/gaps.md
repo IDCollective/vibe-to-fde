@@ -1,16 +1,20 @@
 ---
 description: Phase 2. Audit a build for what production would ask of it (harness, evals, loops, observability, safety, release) that a demo usually skips, then fix what matters together.
 argument-hint: "[build-id]"
-allowed-tools: Read, Write, Edit, Bash, Glob, Grep, Task
+allowed-tools: Read, Write, Edit, Bash(python3:*), Bash(find:*), Bash(ls:*), Bash(mkdir:*), Glob, Grep, Task
 ---
 
 Arguments given: $ARGUMENTS
 
 Follow COACH.md throughout, especially Rule 1 (ELI5 first), Rule 2 (understanding before advancing), Rule 3 (their code is the textbook), Rule 4 (honesty about no-LLM builds), Rule 5 (one question at a time), Rule 8 (keep it cheap), and Rule 9 (progress lives in `.fde/`).
 
+## Where files live
+
+The build's root folder is home base. Everything this plugin writes goes under that root: `<root>/.fde/progress.json`, `<root>/.fde/analysis/`, and `<root>/docs/<id>/`. If `.fde/progress.json` exists in the current folder, the current folder is the root. If it does not, check whether the learner named a folder in this conversation; if so, use that path as `<root>` for every path below. If neither, ask one question: "Which folder is the build in? Paste the full path (on a Mac you can drag the folder into the terminal window to paste its path)." Then use that as `<root>`. Never write `.fde/` into a folder that is not the build's root.
+
 ## 0. Resolve which build
 
-Read `.fde/progress.json`. If it does not exist, tell the learner to run `/vibe-to-fde:start` first and stop.
+Read `<root>/.fde/progress.json`. If it does not exist, tell the learner to run `/vibe-to-fde:start` first and stop.
 
 If `$ARGUMENTS` names a build id, use it. If no argument was given: if exactly one build is registered, use it; if several, list their ids and names and ask which one, one question, then wait.
 
@@ -18,21 +22,21 @@ If the build id given doesn't match any registered build, say so and list the va
 
 ## 1. Require a finished breakdown
 
-Check `.fde/progress.json` for that build's `phases.analyze`. If it is not `complete`, say plainly that the gap audit needs a finished breakdown first, since the audit reads the components and evidence `/vibe-to-fde:analyze <id>` produces, and tell them to run `/vibe-to-fde:analyze <id>` first. Stop there.
+Check `<root>/.fde/progress.json` for that build's `phases.analyze`. If it is not `complete`, say plainly that the gap audit needs a finished breakdown first, since the audit reads the components and evidence `/vibe-to-fde:analyze <id>` produces, and tell them to run `/vibe-to-fde:analyze <id>` first. Stop there.
 
 ## 2. Check for a fresh gap audit
 
-If `.fde/analysis/<id>.gaps.json` already exists, compare its `generated_at` against the modification time of `.fde/analysis/<id>.json` and the build's source files (skip the usual junk directories). If nothing looks newer, tell the learner you found an existing gap audit and ask: "Want me to re-run it, or pick up from what's already there?" Wait for their answer. If they say pick up, skip to step 4 using the existing JSON.
+If `<root>/.fde/analysis/<id>.gaps.json` already exists, compare its `generated_at` against the modification time of `<root>/.fde/analysis/<id>.json` and the build's source files (skip the usual junk directories). If nothing looks newer, tell the learner you found an existing gap audit and ask: "Want me to re-run it, or pick up from what's already there?" Wait for their answer. If they say pick up, skip to step 4 using the existing JSON.
 
 ## 3. Delegate the audit
 
-Use the `gap-auditor` subagent, passing it the build's `.fde/analysis/<id>.json` and root path. It reads `${CLAUDE_PLUGIN_ROOT}/skills/harness-and-evals/SKILL.md` section by section (Harness, Loop, Evals, Observability, Safety and gates, Release), plus each component's pattern-specific "usually lacks" list from the patterns skill, and writes `.fde/analysis/<id>.gaps.json`. Relay its short summary to the learner (how many gaps by severity, how many strengths, which sections applied).
+Use the `gap-auditor` subagent, passing it the build's `<root>/.fde/analysis/<id>.json` and root path. It reads `${CLAUDE_PLUGIN_ROOT}/skills/harness-and-evals/SKILL.md` section by section (Harness, Loop, Evals, Observability, Safety and gates, Release), plus each component's pattern-specific "usually lacks" list from the patterns skill, and writes `<root>/.fde/analysis/<id>.gaps.json`. Relay its short summary to the learner (how many gaps by severity, how many strengths, which sections applied).
 
 If `summary.has_llm` was `false` in the analysis, say so plainly before the audit runs: this build only gets the reliability checklist (retries, backoff, idempotency, timeouts, dedup, logging, health check, tests, secrets, config), not the LLM-specific sections, because there's no model in it to audit for those things.
 
 ## 4. Write the gaps doc
 
-Create `docs/<id>/` if needed. Fill `${CLAUDE_PLUGIN_ROOT}/templates/GAPS.md` from `.fde/analysis/<id>.gaps.json` and write the result to `docs/<id>/GAPS.md`.
+Create `<root>/docs/<id>/` if needed. Fill `${CLAUDE_PLUGIN_ROOT}/templates/GAPS.md` from `<root>/.fde/analysis/<id>.gaps.json` and write the result to `<root>/docs/<id>/GAPS.md`.
 
 ## 5. Walk the learner through it
 
@@ -50,7 +54,7 @@ For each gap the learner wants to act on (ask which ones, don't assume all of th
 - If they want you to make it: only apply the change after they say yes to the diff you showed. Use `Edit` for the actual file. Then ask them to run the build and report what happened.
 - If they want to write it themselves: wait for them to say they're done, then read the file back and review it against the same diff you proposed, calling out anything that diverges and whether that's fine or worth revisiting.
 
-After a fix lands (either way) and they've run the build and reported the result, update that gap's entry in `.fde/analysis/<id>.gaps.json`: set `status` to `"fixed"` and fill `learner_notes` with what actually happened (their reported result, the before/after number if they have one). Re-render `docs/<id>/GAPS.md` from the updated JSON.
+After a fix lands (either way) and they've run the build and reported the result, update that gap's entry in `<root>/.fde/analysis/<id>.gaps.json`: set `status` to `"fixed"` and fill `learner_notes` with what actually happened (their reported result, the before/after number if they have one). Re-render `<root>/docs/<id>/GAPS.md` from the updated JSON.
 
 ## 7. The two-minute answer
 
@@ -64,7 +68,7 @@ Once the learner has worked through the gaps they chose to act on, ask 2 or 3 qu
 
 A gap can be closed two ways: fixed, or consciously skipped. Skipping is allowed for any gap, but every `critical` and `high` severity gap needs either a `status` of `"fixed"` or `"skipped"` with a real written reason in `learner_notes` before this phase can complete; skipping with a reason is itself a portfolio talking point, not a failure, say that plainly. For any remaining open critical or high gap, ask the learner directly whether they want to fix it now or skip it with a reason, and record whichever they choose.
 
-Once every critical and high gap has a status of `fixed` or `skipped` (with a reason), update `.fde/progress.json`: set that build's `phases.gaps` to `complete`, and bump `updated_at`.
+Once every critical and high gap has a status of `fixed` or `skipped` (with a reason), update `<root>/.fde/progress.json`: set that build's `phases.gaps` to `complete`, and bump `updated_at`.
 
 ## 10. Wrap up
 

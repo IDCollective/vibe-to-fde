@@ -8,11 +8,15 @@ Term or component id requested: $ARGUMENTS
 
 If nothing was given, ask the learner what they want explained (a component id from a breakdown, or any term they heard and don't know) and wait.
 
+## Where files live
+
+The build's root folder is home base. Everything this plugin writes goes under that root: `<root>/.fde/progress.json`, `<root>/.fde/analysis/`, and `<root>/docs/<id>/`. If `.fde/progress.json` exists in the current folder, the current folder is the root. If it does not, check whether the learner named a folder in this conversation; if so, use that path as `<root>` for every path below. If neither, ask one question: "Which folder is the build in? Paste the full path (on a Mac you can drag the folder into the terminal window to paste its path)." Then use that as `<root>`. Never write `.fde/` into a folder that is not the build's root.
+
 ## Look it up
 
 Search in this order, stopping at the first match:
 
-1. **Their own analysis.** Grep `.fde/analysis/*.json` for a `component_id` or `name` matching the argument (case-insensitive, tolerate hyphens/underscores/spaces). If found, this is the primary source: it has file:line evidence, the pattern, and the build it belongs to.
+1. **Their own analysis.** Grep `<root>/.fde/analysis/*.json` for a `component_id` or `name` matching the argument (case-insensitive, tolerate hyphens/underscores/spaces). If found, this is the primary source: it has file:line evidence, the pattern, and the build it belongs to.
 2. **The field glossary.** Check `${CLAUDE_PLUGIN_ROOT}/skills/fde-field-glossary/SKILL.md` for the term.
 3. **The pattern taxonomy.** Check `${CLAUDE_PLUGIN_ROOT}/skills/agent-design-patterns/SKILL.md` for the term (it may be a pattern name like "ReAct" or "orchestrator-workers", or a related word like "gate" or "reflection").
 
@@ -20,7 +24,7 @@ Pass whatever you found (or didn't) to the `tutor` subagent, along with:
 - the raw argument
 - the matched component's full JSON entry, if step 1 matched
 - which build it belongs to, so the tutor can reference the learner's actual files
-- the learner's background and languages from `.fde/progress.json`, if that file exists
+- the learner's background and languages from `<root>/.fde/progress.json`, if that file exists
 
 ## What the tutor must produce
 

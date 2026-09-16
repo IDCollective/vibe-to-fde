@@ -13,11 +13,11 @@ Read `.fde/analysis/<id>.json` for the `components` already written, and read th
 
 For every real connection between two components, add an entry to the `edges` array:
 
-- `from`, `to`: component ids from the `components` array you were given. If a source or destination isn't a classified component (e.g. it's an external service), point `to` at the matching `external_services` entry's `name` instead.
+- `from`, `to`: component ids from the `components` array you were given, only. Hard rule: an edge always connects two component_ids. An external service (an API, a database server, an email provider) is never an edge endpoint; it belongs in `external_services` instead, with `used_by` naming the component_ids that call it. If a component calls an external service, record that call in `used_by`, not as an edge. If the call is worth showing on the map, model the client wrapper in the code as a component of kind `api` and draw the edge to that component instead of to the service's name.
 - `relation`: one of `calls`, `delegates-to`, `returns-to`, `reads`, `writes`, `triggers`, `notifies`, `shares-context-with`, `gated-by`, `retrieves-from`. Pick the one that best matches what the code actually does; if a scheduler kicks something off, that's `triggers`; if one agent hands work to another and waits on it, that's `delegates-to`; if two components read/write the same store to pass state, that's `shares-context-with`.
 - `payload`: what actually travels along this edge, in plain words a non-engineer would understand ("a list of product URLs," "the model's draft reply," "yes/no from the price check").
 - `evidence`: `path:line` for where you saw this connection.
-- `eli5`: a one-line everyday analogy for this particular hop, if it's not obvious from the component-level ELI5s already written.
+- `eli5`: a one-line everyday analogy for this particular hop. Always fill it in; the clickable map shows it when the learner clicks an arrow, and "Not recorded" teaches nothing.
 
 Only write an edge you can point at in the code. If you suspect a connection but can't confirm it, leave it out and mention the gap in your summary instead of guessing.
 

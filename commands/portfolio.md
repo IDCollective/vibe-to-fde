@@ -1,16 +1,20 @@
 ---
 description: Phase 3. Turn a build's breakdown and gap fixes into a five-document portfolio write-up a hiring manager will trust.
 argument-hint: "[build-id]"
-allowed-tools: Read, Write, Edit, Bash, Glob, Grep, Task
+allowed-tools: Read, Write, Edit, Bash(python3:*), Bash(find:*), Bash(ls:*), Bash(mkdir:*), Glob, Grep, Task
 ---
 
 Arguments given: $ARGUMENTS
 
 Follow COACH.md throughout, especially Rule 1 (ELI5 first), Rule 2 (understanding before advancing), Rule 3 (their code is the textbook), Rule 4 (honesty, never inflate a script into an agent or claim an eval that doesn't exist), Rule 5 (one question at a time), Rule 9 (progress lives in `.fde/`), and Rule 10 (tone). Load `${CLAUDE_PLUGIN_ROOT}/skills/portfolio-format/SKILL.md` before drafting or reviewing anything; it is the field guide this whole command follows.
 
+## Where files live
+
+The build's root folder is home base. Everything this plugin writes goes under that root: `<root>/.fde/progress.json`, `<root>/.fde/analysis/`, and `<root>/docs/<id>/`. If `.fde/progress.json` exists in the current folder, the current folder is the root. If it does not, check whether the learner named a folder in this conversation; if so, use that path as `<root>` for every path below. If neither, ask one question: "Which folder is the build in? Paste the full path (on a Mac you can drag the folder into the terminal window to paste its path)." Then use that as `<root>`. Never write `.fde/` into a folder that is not the build's root.
+
 ## 0. Resolve which build
 
-Read `.fde/progress.json`. If it does not exist, tell the learner to run `/vibe-to-fde:start` first and stop.
+Read `<root>/.fde/progress.json`. If it does not exist, tell the learner to run `/vibe-to-fde:start` first and stop.
 
 If `$ARGUMENTS` names a build id, use it. If no argument was given: if exactly one build is registered, use it; if several, list their ids and names and ask which one, one question, then wait.
 
@@ -35,14 +39,16 @@ Ask these three, waiting for an answer before moving to the next:
 Run:
 
 ```
-python3 "${CLAUDE_PLUGIN_ROOT}/visualizer/mermaid.py" .fde/analysis/<id>.json
+python3 "${CLAUDE_PLUGIN_ROOT}/visualizer/mermaid.py" "<root>/.fde/analysis/<id>.json"
 ```
+
+with `<root>` substituted for the build's actual root path.
 
 Capture its output; this is the Mermaid diagram text that goes into ARCHITECTURE.md. If this script isn't present in this install yet, say so plainly and continue without it, leaving `{{mermaid_diagram}}` as a short note that the diagram will be added once the visualizer ships, rather than blocking the rest of the phase.
 
 ## 4. Delegate the draft
 
-Use the `portfolio-writer` subagent. Give it: the analysis JSON path, the gaps JSON path if `.fde/analysis/<id>.gaps.json` exists, `.fde/progress.json`, the build's root, the answers from step 2, and the Mermaid diagram text from step 3. It writes the five documents and reports back what it wrote and how many `<!-- verify -->` comments it left.
+Use the `portfolio-writer` subagent. Give it: the analysis JSON path, the gaps JSON path if `<root>/.fde/analysis/<id>.gaps.json` exists, `<root>/.fde/progress.json`, the build's root, the answers from step 2, and the Mermaid diagram text from step 3. It writes the five documents and reports back what it wrote and how many `<!-- verify -->` comments it left.
 
 ## 5. Review each document with the learner, one at a time
 
@@ -64,6 +70,6 @@ Run the portfolio credibility checklist from `${CLAUDE_PLUGIN_ROOT}/skills/portf
 
 ## 8. Wrap up
 
-When the checklist passes, update `.fde/progress.json`: set that build's `phases.portfolio` to `complete`, and bump `updated_at`.
+When the checklist passes, update `<root>/.fde/progress.json`: set that build's `phases.portfolio` to `complete`, and bump `updated_at`.
 
 Tell them what's next: another registered build that still needs its own portfolio write-up, if any, or `/vibe-to-fde:project system-design` for Project 1. If `commands/project.md` (or the specific `system-design` flow) is not present in this install yet, say plainly that it ships in a later release, and point at whatever is currently available, such as analyzing or writing up another build, or `/vibe-to-fde:explain <term>` for anything they want to go deeper on.

@@ -10,6 +10,8 @@ A Forward Deployed Engineer is an engineer who sits with a customer, understands
 
 ## Install (5 minutes)
 
+New to terminals or Claude Code? Read GETTING_STARTED.md first.
+
 You need [Claude Code](https://code.claude.com) installed and logged in.
 
 1. Get access to this repository on GitHub (it is private for now; the owner adds you as a collaborator). Make sure `gh auth login` or your SSH key works so Claude Code can clone it.

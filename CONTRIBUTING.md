@@ -28,7 +28,7 @@ If a pull request adds a new explanation, gap, or template section, check it aga
 No em dashes anywhere in this repo's prose, in Markdown or JSON. Use a comma, a period, or "and" instead. This applies to every file: commands, skills, templates, README, this file, everything. A quick way to check before you open a pull request:
 
 ```bash
-grep -rnP "\x{2014}" --include="*.md" --include="*.json" .   # searches for the em dash character (U+2014)
+grep -rn "$(printf '\xe2\x80\x94')" --include="*.md" --include="*.json" .   # finds the em dash character (U+2014)
 ```
 
 That should return nothing.

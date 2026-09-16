@@ -1,0 +1,17 @@
+{
+  "retailer-a": {
+    "kettle-01": 44.99,
+    "headphones-07": 61.00,
+    "backpack-12": 45.00
+  },
+  "retailer-b": {
+    "kettle-01": 37.00,
+    "deskmat-03": 19.50,
+    "monitor-arm-09": 39.99
+  },
+  "retailer-c": {
+    "headphones-07": 76.00,
+    "deskmat-03": 17.50,
+    "waterbottle-21": 21.99
+  }
+}

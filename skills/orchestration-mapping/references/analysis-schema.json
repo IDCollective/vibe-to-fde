@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vibe-to-fde/analysis",
+  "title": "Build analysis produced by /vibe-to-fde:analyze",
+  "type": "object",
+  "required": ["build", "generated_at", "summary", "components", "edges", "external_services", "learner_notes"],
+  "properties": {
+    "build": {
+      "type": "object",
+      "required": ["id", "name", "root", "languages"],
+      "properties": {
+        "id": { "type": "string", "description": "kebab-case id used in file names, e.g. price-alerts" },
+        "name": { "type": "string" },
+        "root": { "type": "string", "description": "path to the repo root as given by the learner" },
+        "languages": { "type": "array", "items": { "type": "string" } },
+        "entry_points": { "type": "array", "items": { "type": "string" }, "description": "path:line of main(), CLI, HTTP handlers, scheduled jobs" },
+        "run_command": { "type": "string" },
+        "learner_description": { "type": "string", "description": "what the learner said the build does, in their words" }
+      }
+    },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "summary": {
+      "type": "object",
+      "required": ["one_sentence", "interview_sentence", "has_llm", "overall_shape"],
+      "properties": {
+        "one_sentence": { "type": "string", "description": "ELI5 summary of the whole build" },
+        "interview_sentence": { "type": "string", "description": "the sentence the learner could say in an FDE interview to describe the architecture" },
+        "has_llm": { "type": "boolean" },
+        "overall_shape": { "type": "string", "enum": ["deterministic-pipeline", "single-pass-llm", "prompt-chain", "router", "react-tool-loop", "planner-executor", "reflection-critique", "verified-agent", "policy-approval-gated", "orchestrator-workers", "mixed"] }
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["component_id", "name", "kind", "files", "pattern", "confidence", "evidence", "eli5", "field_definition", "why_fde_cares"],
+        "properties": {
+          "component_id": { "type": "string", "description": "kebab or snake case, unique within the build; used as the node id in map.html" },
+          "name": { "type": "string" },
+          "kind": { "type": "string", "enum": ["entry", "scheduler", "fetcher", "transform", "store", "llm-call", "tool", "agent", "gate", "notifier", "retrieval", "api", "ui", "config", "other"] },
+          "files": { "type": "array", "items": { "type": "string" } },
+          "pattern": { "type": "string", "enum": ["deterministic-pipeline", "single-pass-llm", "prompt-chain", "router", "react-tool-loop", "planner-executor", "reflection-critique", "verified-agent", "policy-approval-gated", "orchestrator-workers", "memory-backed-agent", "not-applicable"] },
+          "modifiers": { "type": "array", "items": { "type": "string", "enum": ["memory-backed-agent", "retrieval", "streaming", "async", "batched"] } },
+          "confidence": { "type": "string", "enum": ["high", "medium", "low"] },
+          "evidence": { "type": "array", "items": { "type": "string" }, "description": "path:start-end line ranges" },
+          "eli5": { "type": "string" },
+          "field_definition": { "type": "string" },
+          "why_fde_cares": { "type": "string" },
+          "typical_gaps_present": { "type": "array", "items": { "type": "string" } },
+          "questions_for_learner": { "type": "array", "items": { "type": "string" } },
+          "learner_answers": { "type": "array", "items": { "type": "string" } },
+          "overridden_by_learner": { "type": "boolean" },
+          "override_reason": { "type": "string" },
+          "resources": { "type": "array", "items": { "type": "string" }, "description": "ids from skills/learning-resources/resources.yaml" }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "description": "How components communicate. One edge per direction.",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "relation"],
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "relation": { "type": "string", "enum": ["calls", "delegates-to", "returns-to", "reads", "writes", "triggers", "notifies", "shares-context-with", "gated-by", "retrieves-from"] },
+          "payload": { "type": "string", "description": "what travels along this edge, in plain words: 'a list of product URLs', 'the model's draft reply'" },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "eli5": { "type": "string" }
+        }
+      }
+    },
+    "external_services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "kind"],
+        "properties": {
+          "name": { "type": "string" },
+          "kind": { "type": "string", "enum": ["llm-provider", "database", "vector-store", "http-api", "email", "sms", "chat", "storage", "queue", "auth", "other"] },
+          "used_by": { "type": "array", "items": { "type": "string" } },
+          "credentials_handling": { "type": "string", "description": "env var, hard-coded (flag it), secrets manager, unknown" }
+        }
+      }
+    },
+    "learner_notes": {
+      "type": "object",
+      "properties": {
+        "open_questions": { "type": "array", "items": { "type": "string" } },
+        "understood_components": { "type": "array", "items": { "type": "string" }, "description": "component_ids the learner has explained back correctly" },
+        "knowledge_check_passed": { "type": "boolean" }
+      }
+    }
+  }
+}

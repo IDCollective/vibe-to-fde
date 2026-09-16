@@ -1,0 +1,10 @@
+{
+  "_comment": "Which Claude model each job runs on. Cheaper models for reading and explaining, the strongest model only where a wrong call would mislead the learner. Edit here and in the matching agents/*.md frontmatter (the 'model:' line) to change. Values: haiku | sonnet | opus | inherit.",
+  "repo-cartographer": "sonnet",
+  "pattern-classifier": "opus",
+  "orchestration-mapper": "sonnet",
+  "gap-auditor": "opus",
+  "tutor": "sonnet",
+  "portfolio-writer": "sonnet",
+  "resource-lookup": "haiku"
+}

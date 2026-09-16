@@ -1,0 +1,434 @@
+# Learning resources for the "vibe-to-fde" coaching plugin.
+#
+# Schema (one list item per resource):
+#   id:      kebab-case unique identifier
+#   title:   the resource's title, as close to the original as possible
+#   url:     canonical URL (verified by search and/or direct fetch)
+#   type:    youtube | github | article | docs | paper
+#   source:  the channel / publisher / org / author
+#   tags:    list of topic tags this resource belongs to (a resource can have more than one)
+#   why:     one plain-language sentence, ELI5 style, no unglossed jargon,
+#            explaining what you get out of watching/reading it
+#   level:   beginner | intermediate | advanced
+#   checked: date (YYYY-MM-DD) this URL was last verified to exist/resolve
+#
+# Verification notes:
+#   - All URLs below were retrieved via web search and/or a direct fetch
+#     (many YouTube items were confirmed via YouTube's oEmbed endpoint,
+#     which returns the exact title and channel name for a video ID).
+#   - Nothing here was invented; where a requested item could not be
+#     verified with confidence, it is called out in a comment instead
+#     of being included as a resource.
+#
+# A note on two of the four required "system design" search targets:
+#   - "System Design Course: APIs, Databases, Caching, CDNs, Load Balancing
+#     & Production Infra" verified as a freeCodeCamp.org video (exact title
+#     confirmed, minor punctuation difference: en dash "–" not colon ":").
+#   - "System Design Interview Prep": rather than one single named video,
+#     the best-regarded, verifiable source is the ByteByteGo YouTube
+#     channel itself (run by Alex Xu, author of the "System Design
+#     Interview" book series) - it is consistently ranked the top
+#     channel for this by multiple 2026 roundups, and two of its videos
+#     are independently verified below. No single video literally titled
+#     "System Design Interview Prep" from Exponent or "Jordan has no life"
+#     could be confirmed by canonical URL, so it is omitted rather than guessed.
+
+- id: github-system-design-primer
+  title: "system-design-primer"
+  url: https://github.com/donnemartin/system-design-primer
+  type: github
+  source: donnemartin
+  tags: [system-design]
+  why: "The single best free crash course repo for 'how do big systems actually work' - read this first before any system design video."
+  level: beginner
+  checked: 2026-09-16
+
+- id: youtube-system-design-tradeoffs-1
+  title: "System Design Was HARD - Until You Knew the Trade-Offs"
+  url: https://www.youtube.com/watch?v=1nENigGr-a0
+  type: youtube
+  source: ByteByteGo
+  tags: [system-design]
+  why: "Watch this to finally get why every system design answer is 'it depends' - it walks through the handful of trade-offs (speed vs. consistency, etc.) that explain almost every design decision."
+  level: beginner
+  checked: 2026-09-16
+
+- id: youtube-system-design-tradeoffs-2
+  title: "System Design Was HARD - Until You Knew the Trade-Offs, Part 2"
+  url: https://www.youtube.com/watch?v=2g1G8Jr88xU
+  type: youtube
+  source: ByteByteGo
+  tags: [system-design]
+  why: "The follow-up video - watch it right after part 1 to pick up the rest of the trade-off vocabulary you'll hear in interviews and design reviews."
+  level: beginner
+  checked: 2026-09-16
+
+- id: youtube-system-design-course-freecodecamp
+  title: "System Design Course – APIs, Databases, Caching, CDNs, Load Balancing & Production Infra"
+  url: https://www.youtube.com/watch?v=C842vFY5kRo
+  type: youtube
+  source: freeCodeCamp.org
+  tags: [system-design]
+  why: "A full-length, free course that walks through the actual building blocks (APIs, databases, caches, CDNs, load balancers) you'll be gluing together as an FDE - good for a first deep watch."
+  level: beginner
+  checked: 2026-09-16
+
+- id: youtube-bytebytego-channel
+  title: "ByteByteGo (YouTube channel)"
+  url: https://www.youtube.com/@ByteByteGo
+  type: youtube
+  source: ByteByteGo (Alex Xu)
+  tags: [system-design]
+  why: "The channel to subscribe to for short, visual explainers on system design interview topics - run by the author of the 'System Design Interview' book series."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: anthropic-building-effective-agents
+  title: "Building Effective Agents"
+  url: https://www.anthropic.com/engineering/building-effective-agents
+  type: article
+  source: Anthropic
+  tags: [agent-design-patterns]
+  why: "Anthropic's own field guide to when to use a simple prompt chain versus a full autonomous agent - the closest thing to a 'menu' of agent patterns and when each one is worth the extra complexity."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: anthropic-multi-agent-research-system
+  title: "How we built our multi-agent research system"
+  url: https://www.anthropic.com/engineering/multi-agent-research-system
+  type: article
+  source: Anthropic
+  tags: [agent-design-patterns]
+  why: "A behind-the-scenes look at a real production multi-agent system (a lead agent dispatching sub-agents) - read this to see what actually breaks when you scale agents up, not just how they're supposed to work in theory."
+  level: advanced
+  checked: 2026-09-16
+
+- id: anthropic-when-to-use-multi-agent-systems
+  title: "When to use multi-agent systems (and when not to)"
+  url: https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them
+  type: article
+  source: Anthropic (Claude)
+  tags: [agent-design-patterns]
+  why: "A sanity check for the common mistake of reaching for multiple agents when one agent with good tools would do - read this before you design anything with more than one agent."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: github-12-factor-agents
+  title: "12-factor-agents"
+  url: https://github.com/humanlayer/12-factor-agents
+  type: github
+  source: HumanLayer
+  tags: [agent-design-patterns, harness-engineering, loop-engineering]
+  why: "A checklist (styled after the '12-factor app' rules for web services) of the concrete engineering habits that separate a demo agent from one you can actually hand to a paying customer."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: openai-practical-guide-to-building-agents
+  title: "A practical guide to building agents"
+  url: https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf
+  type: article
+  source: OpenAI
+  tags: [agent-design-patterns]
+  why: "OpenAI's plain-English walkthrough of what an 'agent' is, when you need one, and the guardrails you build in from day one - a good second opinion alongside Anthropic's version."
+  level: beginner
+  checked: 2026-09-16
+
+- id: anthropic-effective-context-engineering
+  title: "Effective context engineering for AI agents"
+  url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+  type: article
+  source: Anthropic
+  tags: [harness-engineering]
+  why: "'Context' is everything the model can see when it answers - this explains how to decide what to put in front of the model (and what to leave out) so it doesn't get confused or run out of room to think."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: anthropic-managed-agents
+  title: "Scaling Managed Agents: Decoupling the brain from the hands"
+  url: https://www.anthropic.com/engineering/managed-agents
+  type: article
+  source: Anthropic
+  tags: [harness-engineering]
+  why: "Explains why it helps to separate 'the part that decides what to do' (the model) from 'the part that actually does it' (your code/tools) as your agent system grows - useful mental model for building a real harness."
+  level: advanced
+  checked: 2026-09-16
+
+- id: claude-agent-sdk-overview
+  title: "Agent SDK overview"
+  url: https://code.claude.com/docs/en/agent-sdk/overview
+  type: docs
+  source: Anthropic (Claude Code Docs)
+  tags: [harness-engineering]
+  why: "The official reference for the toolkit ('harness') that runs an agent loop, calls tools, and manages context for you - start here before hand-rolling your own agent loop."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: github-awesome-harness-engineering
+  title: "awesome-harness-engineering"
+  url: https://github.com/ai-boost/awesome-harness-engineering
+  type: github
+  source: ai-boost
+  tags: [harness-engineering]
+  why: "A curated link-dump of tools and patterns for the 'plumbing' around an agent - memory, permissions, observability, orchestration - handy as a reference to come back to, not a single linear read."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: hamel-husain-your-ai-product-needs-evals
+  title: "Your AI Product Needs Evals"
+  url: https://hamel.dev/blog/posts/evals/
+  type: article
+  source: Hamel Husain
+  tags: [evals]
+  why: "The most-cited plain-language explanation of why 'it feels like it's working' isn't good enough, and how to build a real test set (evals) that tells you when you've made your AI product better or worse."
+  level: beginner
+  checked: 2026-09-16
+
+- id: github-openai-evals
+  title: "openai/evals"
+  url: https://github.com/openai/evals
+  type: github
+  source: OpenAI
+  tags: [evals]
+  why: "An open-source framework and library of test cases for scoring how well a model or app performs a task - use it as a template for writing your own evals."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: github-promptfoo
+  title: "promptfoo"
+  url: https://github.com/promptfoo/promptfoo
+  type: github
+  source: promptfoo
+  tags: [evals]
+  why: "A practical command-line tool that lets you run the same prompt against multiple models/settings and diff the outputs side by side, so you can catch regressions before you ship a prompt change."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: braintrust-evaluate-systematically
+  title: "Evaluate systematically"
+  url: https://www.braintrust.dev/docs/evaluate
+  type: docs
+  source: Braintrust
+  tags: [evals]
+  why: "A step-by-step guide to setting up repeatable, scored tests for an AI app instead of eyeballing a handful of example outputs."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: braintrust-how-to-eval
+  title: "How to evaluate LLMs and AI agents in production: The Braintrust way"
+  url: https://www.braintrust.dev/articles/how-to-eval
+  type: article
+  source: Braintrust
+  tags: [evals]
+  why: "Focuses on evaluating things once they're live and being used by real people, not just in a lab - useful for closing the loop between production logs and your test set."
+  level: advanced
+  checked: 2026-09-16
+
+- id: paper-react
+  title: "ReAct: Synergizing Reasoning and Acting in Language Models"
+  url: https://arxiv.org/abs/2210.03629
+  type: paper
+  source: Yao et al. (arXiv)
+  tags: [loop-engineering]
+  why: "The original paper behind the 'think, then act, then observe, repeat' loop almost every agent framework uses under the hood - worth reading once so the loop stops feeling like magic."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: paper-reflexion
+  title: "Reflexion: Language Agents with Verbal Reinforcement Learning"
+  url: https://arxiv.org/abs/2303.11366
+  type: paper
+  source: Shinn et al. (arXiv)
+  tags: [loop-engineering]
+  why: "Shows how an agent can get better at a task by writing itself a short note about what went wrong last time and trying again - the idea behind most 'self-correcting agent' designs."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: github-reflexion
+  title: "reflexion"
+  url: https://github.com/noahshinn/reflexion
+  type: github
+  source: Noah Shinn
+  tags: [loop-engineering]
+  why: "The code that goes with the Reflexion paper - useful if you want to see the self-correction loop implemented rather than just described."
+  level: advanced
+  checked: 2026-09-16
+
+- id: langgraph-overview
+  title: "LangGraph overview"
+  url: https://docs.langchain.com/oss/python/langgraph/overview
+  type: docs
+  source: LangChain
+  tags: [loop-engineering]
+  why: "Docs for a framework that lets you draw your agent's loop as an explicit graph (do this, then check that, then maybe loop back) instead of hiding the control flow inside a black box."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: anthropic-contextual-retrieval
+  title: "Contextual Retrieval in AI Systems"
+  url: https://www.anthropic.com/engineering/contextual-retrieval
+  type: article
+  source: Anthropic
+  tags: [hybrid-rag]
+  why: "Explains a simple trick - adding a short explanatory blurb to each chunk of text before you index it - that measurably improves how often your search finds the right document."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: youtube-hybrid-search-guide
+  title: "The Complete Guide to Hybrid Search in RAG (BM25 + Embeddings + Reranker)"
+  url: https://www.youtube.com/watch?v=XvKiTfd6Xvo
+  type: youtube
+  source: Dave Ebbelaar
+  tags: [hybrid-rag]
+  why: "Walks through combining old-school keyword search (BM25) with newer meaning-based search (embeddings), then re-sorting the results (reranking) - watch this once to actually see the pieces fit together."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: github-hybrid-rag-example
+  title: "Contextual-RAG-System-with-Hybrid-Search-and-Reranking"
+  url: https://github.com/chatterjeesaurabh/Contextual-RAG-System-with-Hybrid-Search-and-Reranking
+  type: github
+  source: chatterjeesaurabh
+  tags: [hybrid-rag]
+  why: "A working example repo that implements both Anthropic's contextual-retrieval trick and BM25+vector hybrid search with reranking, in one place - good for reading real code instead of just slides."
+  level: advanced
+  checked: 2026-09-16
+
+- id: github-ragas
+  title: "ragas"
+  url: https://github.com/explodinggradients/ragas
+  type: github
+  source: explodinggradients
+  tags: [hybrid-rag, evals]
+  why: "A library specifically for scoring how good your retrieval-and-answer (RAG) pipeline is - e.g. did it find the right document, did the answer actually use it - instead of guessing from eyeballing outputs."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: ragas-evaluate-and-improve-rag
+  title: "Evaluate and Improve a RAG App"
+  url: https://docs.ragas.io/en/v0.3.6/howtos/applications/evaluate-and-improve-rag/
+  type: docs
+  source: Ragas
+  tags: [hybrid-rag, evals]
+  why: "A hands-on how-to that walks through scoring a RAG app and then using those scores to actually fix it, not just measure it."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: youtube-rag-interview-prep-1
+  title: "Top RAG Interview Questions & Answers for AI Engineers (2026)"
+  url: https://www.youtube.com/watch?v=SOj60eheX9A
+  type: youtube
+  source: santosh dataclass
+  tags: [rag-interview-prep]
+  why: "A run-through of the questions you're most likely to get asked about retrieval-augmented generation (RAG) in an interview, with plain-language answers."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: youtube-rag-interview-prep-2
+  title: "Retrieval Augmented Generation (RAG) - Top MNC's Interview Questions and Answers"
+  url: https://www.youtube.com/watch?v=BqJWARh4x-w
+  type: youtube
+  source: SivamX
+  tags: [rag-interview-prep]
+  why: "A second, differently-angled set of RAG interview Q&A - watch this after the first video to cross-check that you can answer the same core ideas in your own words."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: pragmatic-engineer-forward-deployed-engineers
+  title: "What are Forward Deployed Engineers, and why are they so in demand?"
+  url: https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers
+  type: article
+  source: The Pragmatic Engineer (Gergely Orosz)
+  tags: [fde-role]
+  why: "The clearest outsider's explainer of what a Forward Deployed Engineer (FDE) actually does day to day - the person who is dropped into a customer's world to make the product actually work for them, not just ship code from an office."
+  level: beginner
+  checked: 2026-09-16
+
+- id: sierra-meet-the-ai-agent-engineer
+  title: "Meet the AI agent engineer"
+  url: https://sierra.ai/blog/meet-the-ai-agent-engineer
+  type: article
+  source: Sierra
+  tags: [fde-role]
+  why: "Sierra (an AI agent company co-founded by a former Salesforce co-CEO) describes the hybrid customer-facing/engineering role they hire for - useful as a close cousin to the FDE role at an AI-native company."
+  level: beginner
+  checked: 2026-09-16
+
+- id: a16z-fde-fellowship-intro
+  title: "Introducing the a16z FDE Fellowship"
+  url: https://www.a16z.news/p/introducing-the-a16z-fde-fellowship
+  type: article
+  source: a16z
+  tags: [fde-role]
+  why: "A top venture firm explaining why they think the FDE role is important enough to build a whole fellowship program around it - good for understanding why this role is suddenly everywhere in AI hiring."
+  level: beginner
+  checked: 2026-09-16
+
+- id: wikipedia-forward-deployed-engineer
+  title: "Forward Deployed Engineer"
+  url: https://en.wikipedia.org/wiki/Forward_Deployed_Engineer
+  type: article
+  source: Wikipedia
+  tags: [fde-role]
+  why: "A quick, neutral overview and history of the term (it started at Palantir) if you want the short version before reading the longer pieces."
+  level: beginner
+  checked: 2026-09-16
+
+- id: youtube-fde-hao-chen-krystaleah-anderson
+  title: "Forward Deployed Engineers | Hao Chen & Krystaleah Anderson"
+  url: https://www.youtube.com/watch?v=n70NdQ5-HHg
+  type: youtube
+  source: Martyn Bassett Associates
+  tags: [fde-role]
+  why: "A recorded conversation with two people who've actually done the FDE job, talking about what it's really like day to day - good for hearing it from practitioners instead of a blog post."
+  level: beginner
+  checked: 2026-09-16
+
+- id: youtube-fde-cognition-jia-wu
+  title: "How Forward Deployed Engineering is done at Cognition — Jia Wu"
+  url: https://www.youtube.com/watch?v=RVxym6mmIns
+  type: youtube
+  source: AI Engineer
+  tags: [fde-role]
+  why: "A conference talk from Cognition (the company behind the AI coding agent Devin) on how they structure and run their forward-deployed engineering work in practice."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: tds-software-engineering-best-practices-for-data-scientists
+  title: "Software Engineering Best Practices for Data Scientists"
+  url: https://towardsdatascience.com/software-engineering-best-practices-for-data-scientists-4c199ede6e03/
+  type: article
+  source: Towards Data Science
+  tags: [data-scientist-to-engineer]
+  why: "A friendly checklist of the software habits (version control, testing, not copy-pasting notebook cells) that separate a one-off analysis from code other people can trust and reuse."
+  level: beginner
+  checked: 2026-09-16
+
+- id: valohai-notebook-to-production
+  title: "From Notebook to Production: Data Science Meets Engineering"
+  url: https://valohai.com/blog/notebook-to-production/
+  type: article
+  source: Valohai
+  tags: [data-scientist-to-engineer]
+  why: "Explains, in plain terms, why the messy exploratory code that lives happily in a Jupyter notebook usually needs to be rebuilt before it can run reliably and automatically in production."
+  level: beginner
+  checked: 2026-09-16
+
+- id: book-software-engineering-for-data-scientists
+  title: "Software Engineering for Data Scientists: From Notebooks to Scalable Systems"
+  url: https://www.oreilly.com/library/view/software-engineering-for/9781098136192/titlepage01.html
+  type: article
+  source: Catherine Nelson (O'Reilly)
+  tags: [data-scientist-to-engineer]
+  why: "A full book written specifically to walk a data scientist through the software-engineering skills (testing, packaging, deployment) needed to ship models instead of just prototyping them."
+  level: intermediate
+  checked: 2026-09-16
+
+- id: github-software-engineering-for-data-scientists-code
+  title: "SEforDS (companion code)"
+  url: https://github.com/catherinenelson1/SEforDS
+  type: github
+  source: Catherine Nelson
+  tags: [data-scientist-to-engineer]
+  why: "The runnable code examples for the book above - useful if you'd rather learn by reading real code than by reading prose."
+  level: intermediate
+  checked: 2026-09-16

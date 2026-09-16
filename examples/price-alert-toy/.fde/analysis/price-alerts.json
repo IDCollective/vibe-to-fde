@@ -1,0 +1,271 @@
+{
+  "build": {
+    "id": "price-alerts",
+    "name": "price-alert-toy",
+    "root": "examples/price-alert-toy",
+    "languages": ["python"],
+    "entry_points": ["src/main.py:121-122"],
+    "run_command": "python3 src/main.py",
+    "learner_description": "A script that checks a few fake retailers for price drops every run, writes an alert email to a folder when something drops more than 5%, and writes a one-paragraph digest at the end."
+  },
+  "generated_at": "2026-09-16T21:40:00Z",
+  "summary": {
+    "one_sentence": "This is mostly a factory line: check three price lists, compare each price to what it was last time, and drop a note in a folder when something got a lot cheaper - with one small, optional step at the very end where a language model can write the summary instead of a template.",
+    "interview_sentence": "It's a deterministic polling pipeline (fetch, diff against a SQLite cache, threshold-gate, notify) with a single-pass LLM call bolted on at the end purely for the human-readable digest, guarded by a deterministic fallback when no API key is present.",
+    "has_llm": true,
+    "overall_shape": "mixed"
+  },
+  "components": [
+    {
+      "component_id": "cli-entry",
+      "name": "CLI entry point",
+      "kind": "entry",
+      "files": ["src/main.py"],
+      "pattern": "not-applicable",
+      "modifiers": [],
+      "confidence": "high",
+      "evidence": ["src/main.py:121-122"],
+      "eli5": "This is the light switch. It's the two lines at the bottom of main.py that only run when you actually type `python3 src/main.py` at the terminal, as opposed to some other file importing this one.",
+      "field_definition": "The `if __name__ == \"__main__\": run()` guard is the entry point: the single place execution starts when the script is invoked directly.",
+      "why_fde_cares": "FDEs need to know, in one glance, where a program actually begins, especially in a repo with many files, so they can trace what runs before assuming anything about behavior.",
+      "typical_gaps_present": ["no-cli-arguments", "no-help-text"],
+      "questions_for_learner": [],
+      "resources": ["tds-software-engineering-best-practices-for-data-scientists"]
+    },
+    {
+      "component_id": "config-loader",
+      "name": "Config loader",
+      "kind": "config",
+      "files": ["config.yaml", "src/main.py"],
+      "pattern": "deterministic-pipeline",
+      "modifiers": [],
+      "confidence": "high",
+      "evidence": ["config.yaml:1-11", "src/main.py:40-63"],
+      "eli5": "Imagine a sticky note on the fridge that says 'threshold: 5%, db: data/prices.db, retailers: A, B, C.' Instead of a real recipe-card reader (a YAML library), this build has a hand-written function that reads the sticky note line by line and splits it on the colon.",
+      "field_definition": "`load_config()` in `src/main.py` is a small hand-rolled parser for a flat `key: value` config file, used instead of a third-party YAML library so the project has zero dependencies.",
+      "why_fde_cares": "FDEs care because hand-rolled parsers are exactly the kind of thing that looks fine until someone puts a colon inside a value or a nested structure into the file - knowing the difference between 'good enough for this shape' and 'will break on the next edit' is a core skill.",
+      "typical_gaps_present": ["no-schema-validation", "silently-ignores-malformed-lines"],
+      "questions_for_learner": [],
+      "resources": ["tds-software-engineering-best-practices-for-data-scientists", "valohai-notebook-to-production"]
+    },
+    {
+      "component_id": "run-orchestrator",
+      "name": "Run orchestrator",
+      "kind": "scheduler",
+      "files": ["src/main.py"],
+      "pattern": "deterministic-pipeline",
+      "modifiers": [],
+      "confidence": "high",
+      "evidence": ["src/main.py:66-118"],
+      "eli5": "This is the factory foreman. It doesn't fetch prices or write emails itself - it just walks down a fixed checklist every run: load settings, open the price-history book, then for each retailer fetch, compare, maybe notify, then write today's digest.",
+      "field_definition": "`run()` in `src/main.py` is the orchestration function: it calls every other component in a fixed order and holds no branching logic beyond the checklist itself. In a real deployment this would be invoked on a timer (cron, GitHub Actions `schedule:`), but here there is no scheduling library - you just call it once.",
+      "why_fde_cares": "FDEs care because 'orchestrator' and 'scheduler' get used loosely; this one is worth being precise about - it is a fixed sequence with no model deciding the order, which is a very different (and much easier to reason about) thing than an agent that decides its own next step.",
+      "typical_gaps_present": ["no-retry-backoff", "no-partial-run-tracking", "no-structured-logging", "no-health-check"],
+      "questions_for_learner": [],
+      "resources": ["anthropic-building-effective-agents"]
+    },
+    {
+      "component_id": "price-fetcher",
+      "name": "Price fetcher",
+      "kind": "fetcher",
+      "files": ["src/fetch.py", "data/retailer-a.json", "data/retailer-b.json", "data/retailer-c.json"],
+      "pattern": "deterministic-pipeline",
+      "modifiers": [],
+      "confidence": "high",
+      "evidence": ["src/fetch.py:1-22"],
+      "eli5": "Picture sending an intern to three stores to write down today's prices on a clipboard. Here, the 'stores' are just JSON files on disk, so there's no actual trip, but the shape of the job - go get today's numbers - is the same as a real scraper or API poller.",
+      "field_definition": "`fetch_retailer()` loads one retailer's catalog as a list of `{sku, name, price}` records. In a production version this function is where the real HTTP request or HTML scrape would live.",
+      "why_fde_cares": "This is the file an FDE points at first when asking 'what happens when the retailer's site is down, or changes its page layout?' - it currently has zero error handling, which is fine for a fixture and a real risk for production.",
+      "typical_gaps_present": ["no-retry-backoff", "no-timeout", "no-error-handling-for-missing-file"],
+      "questions_for_learner": [],
+      "resources": ["youtube-system-design-course-freecodecamp"]
+    },
+    {
+      "component_id": "price-drop-gate",
+      "name": "Price drop gate",
+      "kind": "gate",
+      "files": ["src/diff.py", "src/main.py"],
+      "pattern": "deterministic-pipeline",
+      "modifiers": [],
+      "confidence": "high",
+      "evidence": ["src/diff.py:1-22", "src/main.py:97-98"],
+      "eli5": "A bouncer at a club door with one rule: 'did the price drop by at least 5%? If not, you're not getting in.' `is_meaningful_drop()` is that bouncer - a plain percentage calculation, no model, no judgment call, just arithmetic and a hard-coded number from `config.yaml`.",
+      "field_definition": "A programmatic gate: a deterministic check (`pct_drop() >= threshold_pct`) that decides whether downstream action (notifying) happens at all. It's called a 'gate' because it can block the pipeline from proceeding, the same idea as a policy gate in front of an agent's actions, just without any model or human in this version.",
+      "why_fde_cares": "FDEs care about naming a gate as a gate even when it's this simple, because the same word describes the much higher-stakes version of this pattern (a human or policy check before an agent sends money or an email) - recognizing the family is the whole point of pattern literacy.",
+      "typical_gaps_present": ["hard-coded-threshold", "no-per-item-threshold", "no-dedup"],
+      "questions_for_learner": [],
+      "resources": ["book-software-engineering-for-data-scientists"]
+    },
+    {
+      "component_id": "price-history-store",
+      "name": "Price history store",
+      "kind": "store",
+      "files": ["src/db.py", "data/prices.db", "data/previous-prices.json"],
+      "pattern": "deterministic-pipeline",
+      "modifiers": [],
+      "confidence": "high",
+      "evidence": ["src/db.py:1-79"],
+      "eli5": "This is the notebook where you jot down 'last time I checked, the kettle was $44.99.' Without it, every run would be comparing today's price to nothing, and nothing would ever count as a 'drop.' It's a single SQLite table keyed by retailer and product.",
+      "field_definition": "A persistence layer: a SQLite table (`prices`) that stores the last known price per `(retailer, sku)` so each run can diff against real history instead of an empty slate. `seed()` bootstraps it from `previous-prices.json` on the very first run.",
+      "why_fde_cares": "This is the simplest possible version of 'state that outlives one run' - the same concept behind a production cache, a feature store, or an agent's memory table, just with one table and no concurrency handling.",
+      "typical_gaps_present": ["no-migrations", "no-locking-for-concurrent-writers", "no-backup"],
+      "questions_for_learner": [],
+      "resources": ["github-system-design-primer"]
+    },
+    {
+      "component_id": "notifier",
+      "name": "Notifier",
+      "kind": "notifier",
+      "files": ["src/notify.py"],
+      "pattern": "deterministic-pipeline",
+      "modifiers": [],
+      "confidence": "high",
+      "evidence": ["src/notify.py:1-40"],
+      "eli5": "This is the person at the end of the line who actually writes the sticky note and puts it on your desk. Here 'your desk' is the `outbox/` folder, and the 'sticky note' is a plain text file that looks like an email but is never actually sent anywhere.",
+      "field_definition": "`write_email()` formats and writes a notification for one price drop. It stands in for a real delivery channel (SMTP, Twilio, a Slack webhook) without needing credentials or network access.",
+      "why_fde_cares": "The gap between 'writes a file that looks like an email' and 'actually sends an email' is exactly the gap between a demo and a production system - FDEs are trained to ask 'does this really deliver, or does it just print?' the moment they see a notifier.",
+      "typical_gaps_present": ["no-real-delivery", "no-delivery-confirmation", "no-dedup"],
+      "questions_for_learner": [],
+      "resources": ["youtube-system-design-course-freecodecamp"]
+    },
+    {
+      "component_id": "digest-generator",
+      "name": "Digest generator",
+      "kind": "llm-call",
+      "files": ["src/digest.py"],
+      "pattern": "single-pass-llm",
+      "modifiers": [],
+      "confidence": "high",
+      "evidence": ["src/digest.py:1-71"],
+      "eli5": "Asking a smart friend to turn your list of price drops into one friendly paragraph, and taking whatever they say the first time - no back-and-forth, no fact-checking, no second try. If your friend isn't available (no API key here), you just use a template you wrote yourself instead.",
+      "field_definition": "`build_digest()` is a single-pass LLM call: one prompt in, one completion out, no tools and no loop, gated by `if os.environ.get(\"ANTHROPIC_API_KEY\")`. When the key is absent, `_fallback_digest()` produces a deterministic templated summary instead, which is what actually runs in this graded/offline fixture.",
+      "why_fde_cares": "This is the one place in the whole build where 'do we even need a model here?' has a real, defensible answer both ways - and showing you can write the deterministic fallback path, not just the happy path, is exactly the kind of production instinct an FDE interview probes for.",
+      "typical_gaps_present": ["no-retry-on-api-failure", "no-schema-validation-of-model-output", "no-cost-tracking", "no-eval-comparing-llm-vs-fallback"],
+      "questions_for_learner": [],
+      "resources": ["anthropic-building-effective-agents", "openai-practical-guide-to-building-agents"]
+    }
+  ],
+  "edges": [
+    {
+      "from": "cli-entry",
+      "to": "run-orchestrator",
+      "relation": "triggers",
+      "payload": "nothing - just a function call with no arguments",
+      "evidence": ["src/main.py:121-122"],
+      "eli5": "Flipping the light switch turns on the whole factory line - the entry point just calls `run()` with no arguments."
+    },
+    {
+      "from": "run-orchestrator",
+      "to": "config-loader",
+      "relation": "reads",
+      "payload": "the parsed settings dict (threshold, db path, retailer list, folder paths)",
+      "evidence": ["src/main.py:68"],
+      "eli5": "The foreman reads the sticky note on the fridge before doing anything else, so it knows the threshold and which retailers to check."
+    },
+    {
+      "from": "run-orchestrator",
+      "to": "price-fetcher",
+      "relation": "calls",
+      "payload": "a retailer name and the data directory path",
+      "evidence": ["src/main.py:90"],
+      "eli5": "For each retailer on the list, the foreman sends the intern to go get today's prices."
+    },
+    {
+      "from": "price-fetcher",
+      "to": "run-orchestrator",
+      "relation": "returns-to",
+      "payload": "a list of {sku, name, price} records for that retailer",
+      "evidence": ["src/main.py:90"],
+      "eli5": "The intern comes back with today's clipboard of prices for that one store."
+    },
+    {
+      "from": "run-orchestrator",
+      "to": "price-history-store",
+      "relation": "reads",
+      "payload": "the last known price for one (retailer, sku) pair, or nothing if never seen",
+      "evidence": ["src/main.py:95"],
+      "eli5": "Before deciding anything, the foreman checks the notebook for what this item cost last time."
+    },
+    {
+      "from": "run-orchestrator",
+      "to": "price-drop-gate",
+      "relation": "calls",
+      "payload": "the last price and the current price",
+      "evidence": ["src/main.py:97"],
+      "eli5": "The foreman hands both prices to the bouncer and asks 'does this clear the 5% bar?'"
+    },
+    {
+      "from": "price-drop-gate",
+      "to": "run-orchestrator",
+      "relation": "returns-to",
+      "payload": "true or false - did the price drop enough to matter",
+      "evidence": ["src/main.py:97"],
+      "eli5": "The bouncer says yes or no. That single boolean decides everything downstream for this item."
+    },
+    {
+      "from": "notifier",
+      "to": "price-drop-gate",
+      "relation": "gated-by",
+      "payload": "whether the drop cleared the 5% threshold",
+      "evidence": ["src/main.py:97-99"],
+      "eli5": "The notifier is only ever reached at all when the bouncer already said yes - it never runs on its own."
+    },
+    {
+      "from": "run-orchestrator",
+      "to": "notifier",
+      "relation": "triggers",
+      "payload": "retailer, sku, name, previous price, current price, drop percent, timestamp",
+      "evidence": ["src/main.py:99"],
+      "eli5": "Once the bouncer says yes, the foreman tells the notifier exactly what changed so it can write the alert."
+    },
+    {
+      "from": "run-orchestrator",
+      "to": "price-history-store",
+      "relation": "writes",
+      "payload": "the new current price for this (retailer, sku), overwriting the old one",
+      "evidence": ["src/main.py:109"],
+      "eli5": "Whether or not it counted as a drop, the foreman always updates the notebook with today's price before moving to the next item."
+    },
+    {
+      "from": "run-orchestrator",
+      "to": "digest-generator",
+      "relation": "calls",
+      "payload": "the full list of this run's alerts (may be empty)",
+      "evidence": ["src/main.py:111"],
+      "eli5": "After checking every retailer, the foreman hands the whole day's list of drops to whoever writes the summary paragraph."
+    },
+    {
+      "from": "digest-generator",
+      "to": "run-orchestrator",
+      "relation": "returns-to",
+      "payload": "one paragraph of digest text, either model-written or templated",
+      "evidence": ["src/main.py:111"],
+      "eli5": "The digest writer hands back a finished paragraph, and the foreman just saves it to a file - it never inspects or edits what comes back."
+    }
+  ],
+  "external_services": [
+    {
+      "name": "SQLite price history (local file)",
+      "kind": "database",
+      "used_by": ["price-history-store"],
+      "credentials_handling": "none - local file, no credentials"
+    },
+    {
+      "name": "Local outbox (filesystem folder)",
+      "kind": "storage",
+      "used_by": ["notifier", "digest-generator"],
+      "credentials_handling": "none - local file, no credentials"
+    },
+    {
+      "name": "Anthropic API (optional)",
+      "kind": "llm-provider",
+      "used_by": ["digest-generator"],
+      "credentials_handling": "env var (ANTHROPIC_API_KEY) - never called in the offline/graded run since the key is unset"
+    }
+  ],
+  "learner_notes": {
+    "open_questions": [],
+    "understood_components": [],
+    "knowledge_check_passed": false
+  }
+}

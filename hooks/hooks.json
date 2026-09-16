@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/COACH.md\"; if [ -f .fde/progress.json ]; then echo; echo '--- Current learner progress (.fde/progress.json) ---'; cat .fde/progress.json; fi",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

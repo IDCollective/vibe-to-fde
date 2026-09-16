@@ -1,0 +1,183 @@
+---
+name: agent-design-patterns
+description: The taxonomy of agent and LLM design patterns used to classify what a vibe-coded build is actually doing (single-pass LLM, prompt chain, router, ReAct tool loop, planner-executor, reflection/critique, verified, policy/approval-gated, orchestrator-workers, memory-backed, and deterministic pipeline). Load whenever classifying components, explaining a pattern, or naming what a piece of code is in field terms.
+user-invocable: false
+---
+
+# Agent design patterns
+
+This skill is the field guide the `pattern-classifier` agent and the `tutor` agent use. Each pattern has five parts: an ELI5 (the analogy you say first), the field definition (the words an FDE uses), the code signatures to look for (how you recognize it in a vibe-coded repo), what it usually lacks (the gaps that show up in Phase 2), and a confidence rule (when to classify versus ask).
+
+Full detection heuristics with example code shapes are in `references/detection.md`. A worked example of a classified build is in `references/worked-example.md`.
+
+## Ground rules for classification
+
+1. Classify at the component level, not the repo level. One repo can contain a deterministic pipeline, one single-pass LLM call, and one ReAct loop.
+2. Every classification cites evidence as `path:line` ranges. No evidence, no classification.
+3. Confidence is `high`, `medium`, or `low`. Below `medium`, ask the learner instead of guessing. The question should be concrete: "In `agent.py` around line 80 the model's output is fed back into the prompt. Does that loop run until a condition is met, or a fixed number of times?"
+4. A build with no LLM calls at all is classified as `deterministic-pipeline`. That is a legitimate and often correct design. Say so.
+5. The learner can overrule you. Record their override in the analysis JSON with `"overridden_by_learner": true` and their reason.
+
+## The patterns
+
+### P0. deterministic-pipeline
+
+ELI5: A factory line. Input goes in one end, fixed steps happen in a fixed order, output comes out. No step "decides" anything a human did not already hard-code.
+
+Field definition: A program whose control flow is fully determined by code and data, with no language model in the loop. Includes scheduled jobs, ETL, scrapers, API pollers, and alerting scripts.
+
+Signatures: no calls to an LLM SDK (`anthropic`, `openai`, `litellm`, `langchain`, `google.generativeai`, `ollama`, raw HTTPS to a model endpoint); scheduling (`cron`, `schedule`, `APScheduler`, `setInterval`, GitHub Actions `schedule:`); explicit `if/else` branching; HTTP fetches; notifications (`smtplib`, `twilio`, Slack webhooks, `pushover`).
+
+Usually lacks: retries with backoff, idempotency, structured logging, alert deduplication, tests, a health check.
+
+Confidence: `high` when a repo-wide grep for LLM SDKs returns nothing.
+
+FDE lesson: The question "why did you not add an LLM here?" has a strong answer. Make the learner practice giving it.
+
+### P1. single-pass-llm
+
+ELI5: Asking a smart friend one question and taking the first answer.
+
+Field definition: One prompt in, one completion out. No tools, no loop, no feedback. Often wrapped in light pre- and post-processing (template the prompt, parse the answer).
+
+Signatures: exactly one `messages.create` / `chat.completions.create` / `generate_content` call on the path; the result is used directly; no `tools=` argument; no loop around the call.
+
+Usually lacks: structured output (schema-validated response), input validation, a fallback for a malformed response, any eval.
+
+Confidence: `high` when a single call site is found with no loop or tool schema.
+
+### P2. prompt-chain
+
+ELI5: A relay race. Runner one hands the baton to runner two. Each runner has one job.
+
+Field definition: Several LLM calls in a fixed sequence, where each call's output becomes the next call's input. The order is decided by code, not by the model. (Anthropic's "Building Effective Agents" calls this prompt chaining; it is a workflow, not an agent.)
+
+Signatures: two or more LLM calls in sequence in the same function or pipeline; output of call N appears in the prompt of call N+1; optional programmatic "gate" checks between steps.
+
+Usually lacks: gates between steps (check step 1 before paying for step 2), per-step evals, cost tracking.
+
+Confidence: `high` when the sequence is visible in one file; `medium` when calls are split across modules and the data flow has to be traced.
+
+### P3. router
+
+ELI5: A receptionist who listens to why you came in and sends you to the right department.
+
+Field definition: An LLM (or a classifier) reads the input and picks which of several downstream handlers, prompts, or models to use. Also called routing or dispatch.
+
+Signatures: an LLM call whose output is matched against a small set of labels, then a `dict` lookup, `match`, or `if/elif` chain selecting a handler; sometimes a cheap model picks and an expensive model executes.
+
+Usually lacks: a fallback route for "none of the above," logging of routing decisions, an eval of routing accuracy.
+
+Confidence: `high` when the label-to-handler mapping is explicit.
+
+### P4. react-tool-loop
+
+ELI5: A cook who tastes, adjusts, tastes again, until the dish is right. Think, act, look, repeat.
+
+Field definition: The model reasons about what to do, calls a tool (function, API, search, code execution), observes the result, and decides whether to call another tool or finish. Named after the ReAct paper (Reason + Act). The Claude and OpenAI tool-use loops are this pattern.
+
+Signatures: an LLM call with `tools=` or a function-calling schema; a `while` or `for` loop that checks `stop_reason == "tool_use"` (or `finish_reason == "tool_calls"`), executes the tool, appends a `tool_result`, and calls again; a max-iteration cap (or, often, none).
+
+Usually lacks: a hard iteration cap, a token or cost budget, tool error handling, tool-result size limits, tracing of each turn, an eval that checks the final answer rather than "it ran."
+
+Confidence: `high` when the loop and tool schema are both found; `medium` when a framework (LangGraph, Agent SDK, CrewAI) hides the loop and only the tool definitions are visible.
+
+### P5. planner-executor
+
+ELI5: A project manager writes the to-do list, then hands each item to a worker. The manager does not do the work.
+
+Field definition: One model call produces a plan (an ordered list of steps or subtasks); a separate loop or separate model executes each step, often with tools. Sometimes the planner re-plans after seeing results.
+
+Signatures: a prompt that asks for a plan, steps, or a task list (often as JSON); code that iterates over the plan and dispatches each item; a distinct "execute step" function or agent; optional re-planning call.
+
+Usually lacks: plan validation before execution, a way to stop a bad plan early, per-step success criteria, handling of step dependencies.
+
+Confidence: `high` when plan generation and step execution are clearly separated; ask if the "plan" is just a single-pass output that is never iterated.
+
+### P6. reflection-critique
+
+ELI5: Writing a draft, then reading it as your harshest editor, then fixing it.
+
+Field definition: A model produces output; the same or a second model critiques it against criteria; the output is revised. May run one round or loop until the critic is satisfied. Also called self-refinement, evaluator-optimizer, or Reflexion when the critique is stored as memory for the next attempt.
+
+Signatures: two prompts where the second contains the first's output plus words like "critique," "review," "score," "improve"; a loop with a quality threshold or max rounds; sometimes a separate `critic`/`judge`/`reviewer` function.
+
+Usually lacks: a clear stopping rule (loops until budget runs out), a critic rubric that is written down, evidence the critic actually improves outcomes (an eval comparing with and without).
+
+Confidence: `high` when critic and generator prompts are both visible.
+
+### P7. verified-agent
+
+ELI5: A student whose homework is checked by the answer key, not by another student. Rerun if wrong.
+
+Field definition: The model's output is checked by something deterministic (a test suite, a schema validator, a compiler, a calculation, a database constraint, a rules engine) before it is accepted. Failure triggers a retry with the error fed back. Distinct from P6 because the checker is not a model.
+
+Signatures: `pydantic` or JSON-schema validation of model output with retry on `ValidationError`; running generated code or SQL and checking for errors; unit tests invoked after generation; `assert` or rule checks feeding error messages back into the next prompt.
+
+Usually lacks: a retry cap, logging of what failed and why, distinguishing "model was wrong" from "checker was wrong."
+
+Confidence: `high` when the validator and the retry loop are both visible; `medium` when validation exists but the retry path is unclear.
+
+### P8. policy-approval-gated
+
+ELI5: A junior employee who can draft the email but must get a manager's OK before sending it.
+
+Field definition: Certain actions require a check against a policy (allow-list, role, dollar threshold, content filter) or an explicit human approval before they execute. The model proposes; the gate disposes. Often called human-in-the-loop (HITL) when a person is the gate.
+
+Signatures: a pause or callback before "dangerous" tools (send, delete, pay, deploy); an `approved` flag, a queue, a Slack/email approval message, a `permission` check; a policy table; a "dry run" mode; database-enforced rules the agent cannot bypass.
+
+Usually lacks: a written list of which actions are gated and why, an audit log of approvals, a timeout when nobody approves, tests that prove the gate cannot be skipped.
+
+Confidence: `high` when a gate is explicit; `low` when "approval" is just a printed prompt the code ignores.
+
+### P9. orchestrator-workers
+
+ELI5: A general contractor who hires a plumber, an electrician, and a painter, tells each what to do, and assembles the house.
+
+Field definition: A central agent breaks the task down and delegates subtasks to specialized agents (workers), each with its own prompt, tools, or model, then combines results. Anthropic's multi-agent research system is the canonical write-up. Distinct from P5 because workers are themselves agents with their own loops, and the orchestrator often decides delegation dynamically.
+
+Signatures: multiple agent definitions (classes, prompt files, `Agent(...)` objects, subagent `.md` files); one of them spawns or calls the others; results are merged; shared state (a dict, a database row, a message bus); frameworks like the Claude Agent SDK, LangGraph, CrewAI, AutoGen.
+
+Usually lacks: a clear contract for what each worker returns, cost visibility across agents, a way to know which worker failed, evals per worker, and a reason why multiple agents beat one agent with more tools.
+
+Confidence: `high` when two or more agents and the delegation call are visible.
+
+### P10. memory-backed-agent
+
+ELI5: A waiter who remembers you like your coffee black, even weeks later.
+
+Field definition: The agent reads from and writes to persistent state across runs: conversation history in a database, a vector store of past interactions, a scratchpad file, user preferences. Any pattern above can be memory-backed; it is a modifier, not a standalone pattern. RAG (retrieval-augmented generation) over documents is a cousin; classify document retrieval separately as `retrieval` in the orchestration map.
+
+Signatures: reads and writes to a store keyed by user or session before and after LLM calls; vector DB clients (`chromadb`, `pinecone`, `pgvector`, `qdrant`, `faiss`); a `memory` module; summarization of old turns.
+
+Usually lacks: memory hygiene (what gets forgotten and when), a way to inspect what the agent remembers, privacy handling, tests for memory corruption.
+
+Confidence: `high` when the store and the read-before-write pattern are both visible.
+
+## How the patterns combine
+
+Real builds stack these. A typical vibe-coded "agent" is P4 (ReAct loop) with a bit of P10 (memory) and no P7 (verification). A mature FDE build is often P9 (orchestrator) whose workers are P4, with P7 on every output that matters and P8 on every action that costs money. Report the stack per component, and then describe the whole in one sentence the learner could say in an interview.
+
+## Output contract
+
+The classifier writes, per component, into `.fde/analysis/<build>.json`:
+
+```json
+{
+  "component_id": "price_checker",
+  "name": "Price checker job",
+  "files": ["src/check_prices.py"],
+  "pattern": "deterministic-pipeline",
+  "modifiers": [],
+  "confidence": "high",
+  "evidence": ["src/check_prices.py:12-48"],
+  "eli5": "...",
+  "field_definition": "...",
+  "why_fde_cares": "...",
+  "typical_gaps_present": ["no-retry-backoff", "no-dedup"],
+  "questions_for_learner": [],
+  "overridden_by_learner": false
+}
+```
+
+The full schema lives in `skills/orchestration-mapping/references/analysis-schema.json`.

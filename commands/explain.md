@@ -1,0 +1,39 @@
+---
+description: Explain a component or FDE term ELI5-first, with evidence from your own code where it applies.
+argument-hint: "<component-id-or-term>"
+allowed-tools: Read, Grep, Glob, Task
+---
+
+Term or component id requested: $ARGUMENTS
+
+If nothing was given, ask the learner what they want explained (a component id from a breakdown, or any term they heard and don't know) and wait.
+
+## Look it up
+
+Search in this order, stopping at the first match:
+
+1. **Their own analysis.** Grep `.fde/analysis/*.json` for a `component_id` or `name` matching the argument (case-insensitive, tolerate hyphens/underscores/spaces). If found, this is the primary source: it has file:line evidence, the pattern, and the build it belongs to.
+2. **The field glossary.** Check `${CLAUDE_PLUGIN_ROOT}/skills/fde-field-glossary/SKILL.md` for the term.
+3. **The pattern taxonomy.** Check `${CLAUDE_PLUGIN_ROOT}/skills/agent-design-patterns/SKILL.md` for the term (it may be a pattern name like "ReAct" or "orchestrator-workers", or a related word like "gate" or "reflection").
+
+Pass whatever you found (or didn't) to the `tutor` subagent, along with:
+- the raw argument
+- the matched component's full JSON entry, if step 1 matched
+- which build it belongs to, so the tutor can reference the learner's actual files
+- the learner's background and languages from `.fde/progress.json`, if that file exists
+
+## What the tutor must produce
+
+Tell the tutor to structure its answer as:
+
+1. **ELI5 analogy**, everyday, no jargon.
+2. **The field term**, what an FDE actually calls this.
+3. **In your code**, `path:line`, only if this resolved to a component in one of the learner's builds. If it didn't (a general term with no match in their code), say plainly that this doesn't show up in their registered builds yet, rather than inventing an example.
+4. **The data-science bridge**, connect it to something the learner already knows from data science (per COACH.md Rule 6).
+5. **Why an FDE cares**, one or two sentences, concrete.
+6. **Resources**, 2 to 3 entries from `${CLAUDE_PLUGIN_ROOT}/skills/learning-resources/resources.yaml`, matched by tag to the term, each with its one-line "why" from the file. Do not invent resources or URLs that aren't in that file.
+7. **One check-your-understanding question**, something they can answer in a sentence, not a quiz.
+
+If the term isn't found anywhere in the plugin's skills or the learner's analysis, the tutor may use WebSearch to look it up, and must say plainly when it is doing so and when it is guessing rather than citing a solid source. Never present a guess as settled fact.
+
+Relay the tutor's answer to the learner as-is; don't compress it.

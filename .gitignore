@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+*.db
+examples/price-alert-toy/outbox/
+.DS_Store

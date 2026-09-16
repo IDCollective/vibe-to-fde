@@ -52,6 +52,39 @@ The page adapts to light or dark mode automatically, and is usable at
 phone width - the side panel becomes a sheet that slides up from the
 bottom.
 
+## Mermaid diagrams (mermaid.py)
+
+If you want a diagram you can paste straight into a README, a pull
+request, or `docs/<build>/BREAKDOWN.md` and have GitHub render it with no
+extra file, use `mermaid.py` instead:
+
+```bash
+python3 visualizer/mermaid.py path/to/analysis.json -o diagram.md
+```
+
+That writes a ```` ```mermaid ```` fenced block (because the output ends
+in `.md`); pass `-o diagram.mmd` or leave off `-o` to get the raw
+flowchart source instead, for pasting into a tool that expects Mermaid
+directly. Add `--direction TB` to lay it out top to bottom instead of the
+default left-to-right.
+
+Each component becomes a box labeled with its name, kind, and pattern.
+Edges are labeled with the relation between components. External
+services get their own subgraph, linked to the components that use them
+with dashed arrows, so it's clear at a glance which parts of the build
+talk to the outside world. Boxes are colored by the same five pattern
+families `generate.py` uses (deterministic, LLM-driven, gate, store,
+orchestrator), using the same palette, so the two diagrams read as the
+same system.
+
+Mermaid breaks on quotes, parentheses, curly braces, and pipes inside a
+label, so `mermaid.py` sanitizes every name, kind, pattern, and relation
+string before it goes into the diagram (swapping in safe stand-ins
+rather than dropping the content). It also runs a strict check on its
+own output before writing anything: every node id used by an edge or a
+style class has to be defined, and no unescaped special character can be
+left in any label.
+
 ## Notes for anyone editing generate.py
 
 - Standard library only (`json`, `argparse`, `html`, `pathlib`). No pip

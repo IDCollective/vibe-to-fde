@@ -19,6 +19,6 @@ Examples of the ELI5-of-the-phase line:
 - portfolio: "This turns the breakdown into something you could show an interviewer."
 - system-design / hybrid-rag / capstone: short, plain description of that project's point.
 
-If the phase whose command you'd name is `gaps`, `portfolio`, or one of the three projects, and that command is not present in this install (check whether `commands/<name>.md` exists under the plugin root), say plainly that it ships in a later release, and instead point to the latest thing that IS available right now, such as `/vibe-to-fde:explain <term>` to go deeper on the current build, or analyzing another registered build.
+`/vibe-to-fde:gaps` and `/vibe-to-fde:portfolio` are shipped commands, so name either one plainly when it is the earliest incomplete step. If the phase whose command you'd name is one of the three projects (system-design, hybrid-rag, capstone) and that command is not present in this install (check whether `commands/<name>.md` exists under the plugin root), say plainly that it ships in a later release, and instead point to the latest thing that IS available right now, such as `/vibe-to-fde:portfolio <id>` on a build that has finished gaps, `/vibe-to-fde:explain <term>` to go deeper on the current build, or analyzing another registered build.
 
 Keep the whole reply short. This command is meant to be run often and answered fast.

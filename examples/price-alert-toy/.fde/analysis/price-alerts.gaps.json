@@ -1,0 +1,171 @@
+{
+  "build_id": "price-alerts",
+  "generated_at": "2026-09-16T22:10:00Z",
+  "has_llm": true,
+  "applicable_sections": ["reliability", "harness", "evals"],
+  "gaps": [
+    {
+      "gap_id": "no-alert-dedup",
+      "section": "reliability",
+      "title": "No alert dedup (checklist: Idempotency keys)",
+      "severity": "high",
+      "severity_reason": "Blast radius first, per the skill's ordering: this is the closest thing this build has to an outbound message to a real person. If a price flaps above and below the 5% line across consecutive runs, the exact same drop gets emailed again with no way to tell it already went out.",
+      "component_ids": ["price-drop-gate", "notifier"],
+      "evidence": ["src/diff.py:19-20", "src/notify.py:17-35", "src/main.py:97-99"],
+      "eli5": "Imagine a receipt number that stops the same order from being charged twice if you click 'buy' twice. There's no receipt number here: every time the gate says yes, notify.py writes a brand new file, even if it wrote a near-identical one yesterday for the same item.",
+      "field_definition": "An idempotency key is a unique identifier attached to a side-effecting action so a duplicate trigger can be recognized and skipped instead of repeated. `is_meaningful_drop()` and `write_email()` have no such key; each call is independent of every prior one.",
+      "why_it_matters_here": "`current_price` is compared only to the single last-seen price in `prices` (src/db.py:59-65), not to whether this exact drop was already alerted on. A price that dips 6% one day, ticks back up 2%, then dips 6% again would fire two separate alert emails for what a person would call the same event.",
+      "smallest_fix": "Before writing an alert, check whether an alert for this (retailer, sku) was already sent within some cooldown window (or since the price last recovered above threshold), and skip writing a new one if so. A new column on the `prices` table (last_alert_price, last_alerted_at) is enough; no new service needed.",
+      "how_to_measure": "Feed the same flapping price sequence through two or three runs and count how many alert files land in outbox/ for that one sku, before (expect one per run that clears threshold) and after (expect one per genuine new drop).",
+      "resources": ["github-12-factor-agents", "book-software-engineering-for-data-scientists"],
+      "status": "open",
+      "learner_notes": ""
+    },
+    {
+      "gap_id": "no-retry-backoff-on-fetch",
+      "section": "reliability",
+      "title": "No retry with backoff on the fetch step (checklist: Retry with backoff)",
+      "severity": "high",
+      "severity_reason": "Correctness next, per the skill's ordering: a transient failure here doesn't just skip one item, it crashes the whole run with an unhandled exception, so every retailer after the failing one is never checked at all that day.",
+      "component_ids": ["price-fetcher"],
+      "evidence": ["src/fetch.py:18-22"],
+      "eli5": "Knocking once and walking away if nobody answers, instead of knocking again a bit louder and waiting a little longer before giving up. `fetch_retailer()` opens a file once; if that file is missing or malformed, it throws and stops right there.",
+      "field_definition": "Retry with backoff means catching a failed call, waiting an increasing amount of time, and trying again a bounded number of times before giving up for good. There is no `try/except` and no retry loop around the `open()`/`json.load()` call in `fetch_retailer()`.",
+      "why_it_matters_here": "In production this function is where a real HTTP request or scrape would live, per the file's own docstring (src/fetch.py:1-12). A flaky retailer site timing out here today means retailers B and C in `run()`'s loop (src/main.py:89-109) never get checked, and nothing in the output says why.",
+      "smallest_fix": "Wrap the read in `fetch_retailer()` with a try/except that retries two or three times with a short increasing delay, and raises a clear error naming the retailer and file only after those retries are exhausted.",
+      "how_to_measure": "Point `fetch_retailer()` at a temporarily-missing fixture file and count failed runs out of 10 attempts before (expect close to 10, since it throws immediately) and after (expect the retries to succeed once the file reappears, or a clear named failure instead of a bare traceback).",
+      "resources": ["youtube-system-design-course-freecodecamp", "github-system-design-primer"],
+      "status": "open",
+      "learner_notes": ""
+    },
+    {
+      "gap_id": "no-partial-run-recovery",
+      "section": "reliability",
+      "title": "No partial-run tracking in the orchestrator (checklist: Graceful failure)",
+      "severity": "high",
+      "severity_reason": "Correctness next, per the skill's ordering: the run either finishes cleanly or the whole thing silently stops, with no record of which retailers were actually checked that day.",
+      "component_ids": ["run-orchestrator"],
+      "evidence": ["src/main.py:88-118"],
+      "eli5": "Coming back from a trip and saying honestly which stops you actually made, instead of staying quiet if you never made it past the second one. `run()` just walks the retailer list in a `for` loop with nothing recording progress as it goes.",
+      "field_definition": "Graceful failure means a process that stops partway through returns (or logs) what it did complete, and what it didn't, rather than an unhandled exception or a plain crash. There is no per-retailer completion record in `run()`; if retailer B's fetch throws, the function exits and retailer C is silently never reached.",
+      "why_it_matters_here": "This is the exact scenario the file's own docstring calls out as a known, deliberate gap (src/main.py:21-23): a crash on retailer B leaves retailer C unchecked with no alerting-on-failure. The only symptom right now is a bare Python traceback on stdout, not a usable signal that today's run was incomplete.",
+      "smallest_fix": "Wrap each retailer's fetch/diff/notify block in `run()` in a try/except that records success or failure per retailer, and have the final summary line (src/main.py:116) say which retailers succeeded and which didn't, instead of assuming the loop always finished.",
+      "how_to_measure": "Force retailer B's fixture to be malformed for one run and check whether the printed summary tells you retailer C was still checked, and that B failed, versus today's plain crash with no summary line at all.",
+      "resources": ["tds-software-engineering-best-practices-for-data-scientists"],
+      "status": "open",
+      "learner_notes": ""
+    },
+    {
+      "gap_id": "hard-coded-uniform-threshold",
+      "section": "reliability",
+      "title": "One threshold for every item regardless of price (checklist: config validation)",
+      "severity": "medium",
+      "severity_reason": "Quality after cost, per the skill's ordering: this doesn't crash or duplicate anything, it just makes the alert less useful, a flat percentage treats a $5 item and a $500 item as equally interesting at the same percent drop.",
+      "component_ids": ["price-drop-gate"],
+      "evidence": ["src/diff.py:11-20", "config.yaml:8"],
+      "eli5": "Using the same bar height for a limbo contest whether the person is a toddler or an adult. `threshold_pct: 5` in config.yaml applies to every sku from every retailer, with no per-item override.",
+      "field_definition": "Config validation here means checking that a configured value actually fits every case it's applied to, not just that the file parses. `is_meaningful_drop()` takes `threshold_pct` as a single flat number with no per-item or per-price-band adjustment.",
+      "why_it_matters_here": "A 5% drop on a $500 item is a real $25, worth an alert; a 5% drop on a $5 item is 25 cents, probably noise. Right now both fire the exact same email at the exact same threshold (src/diff.py:19-20), which is exactly the kind of thing that trains a user to start ignoring the alerts.",
+      "smallest_fix": "Let `config.yaml` optionally specify a per-sku or a minimum-dollar-amount override alongside the flat percentage, and have `is_meaningful_drop()` check both (percent AND absolute amount) before calling something meaningful.",
+      "how_to_measure": "Run the current fixtures and count how many of today's alerts are for a drop under some minimum dollar amount you'd actually care about, before and after adding the absolute-amount check.",
+      "resources": ["book-software-engineering-for-data-scientists"],
+      "status": "open",
+      "learner_notes": ""
+    },
+    {
+      "gap_id": "no-real-delivery-or-confirmation",
+      "section": "reliability",
+      "title": "Notifier writes a file instead of delivering anything (checklist: idempotency / structured logging)",
+      "severity": "medium",
+      "severity_reason": "Quality after cost, per the skill's ordering: this is a deliberate stand-in for this toy (see README), so it isn't a correctness bug today, but it is the single biggest gap between this build and one that actually reaches a person.",
+      "component_ids": ["notifier"],
+      "evidence": ["src/notify.py:1-35"],
+      "eli5": "Writing yourself a sticky note that says 'call mom' instead of actually calling her. `write_email()` produces a `.txt` file that looks like an email and is never sent anywhere.",
+      "field_definition": "Delivery confirmation means the system that sends a notification gets (and records) proof the message actually reached its channel, an SMTP accept code, a webhook 200, a message ID. There is none here; the function returns as soon as the file is written, with no channel and nothing to confirm.",
+      "why_it_matters_here": "The file's own docstring (src/notify.py:9-12) names this as the deliberate gap. It's the right call for a toy that must run offline, but it means the one thing an FDE would ask first, 'does this really deliver, or does it just print?', currently has the answer 'just prints.'",
+      "smallest_fix": "Add one real channel behind a feature flag (SMTP or a webhook), gated the same way `digest.py` gates its LLM call, on an env var, so the toy still runs offline by default but can prove real delivery when a credential is present.",
+      "how_to_measure": "With the flag off (today's default), zero real sends and N text files in outbox/. With the flag on and a test SMTP/webhook target, N delivery confirmations logged, one per alert.",
+      "resources": ["youtube-system-design-course-freecodecamp"],
+      "status": "open",
+      "learner_notes": ""
+    },
+    {
+      "gap_id": "no-schema-validation-of-digest-output",
+      "section": "harness",
+      "title": "No structured output check on the LLM digest (checklist: Structured output with schema validation)",
+      "severity": "medium",
+      "severity_reason": "Correctness next, per the skill's ordering: the model's reply is written straight to disk with nothing checking that it's actually the right shape or even on topic.",
+      "component_ids": ["digest-generator"],
+      "evidence": ["src/digest.py:53-58", "src/digest.py:61-68"],
+      "eli5": "Handing someone a blank sheet of paper and trusting whatever comes back, instead of a form with labeled boxes. `_llm_digest()` takes `response.content[0].text` and hands it straight back with no check on length, tone, or whether it actually mentions the right items.",
+      "field_definition": "Structured output validation means checking a model's reply against an expected shape (a schema, a length bound, required fields) before it's used, and handling the case where it fails that check. There is none here; the string comes back and goes directly into `digest.txt`.",
+      "why_it_matters_here": "This path is only reached when `ANTHROPIC_API_KEY` is set (src/digest.py:62), which never happens in the graded/offline run, so the risk is latent rather than active today. But the moment someone sets that key, an odd or off-topic model reply would land in `outbox/digest.txt` completely unchecked.",
+      "smallest_fix": "After the model call, check that the reply is non-empty, under some reasonable length, and mentions at least one of the alerted item names before accepting it; fall back to `_fallback_digest()` if the check fails, the same way the code already falls back on an exception.",
+      "how_to_measure": "Feed `_llm_digest()` a handful of deliberately bad stand-in replies (empty string, a wall of unrelated text) and check how many get written to `digest.txt` unchecked before this fix, versus how many get caught and replaced by the fallback after it.",
+      "resources": ["anthropic-building-effective-agents", "openai-practical-guide-to-building-agents"],
+      "status": "open",
+      "learner_notes": ""
+    },
+    {
+      "gap_id": "no-retry-on-llm-api-failure",
+      "section": "harness",
+      "title": "No retry on the digest's LLM call (checklist: Retry with backoff)",
+      "severity": "medium",
+      "severity_reason": "Cost after correctness, per the skill's ordering: a single transient API error permanently loses the LLM digest for that run and falls back silently, which is safe but means a flaky network quietly turns a paid feature off without anyone noticing.",
+      "component_ids": ["digest-generator"],
+      "evidence": ["src/digest.py:61-68"],
+      "eli5": "Hanging up after one busy signal instead of trying again in a minute. `build_digest()` catches any exception from `_llm_digest()` and immediately falls back, with no second attempt in between.",
+      "field_definition": "Retry with backoff, applied to a model call, means catching a transient failure (a timeout, a rate limit, a 500) and trying again with an increasing delay before giving up. `build_digest()`'s `except Exception` (src/digest.py:65) catches everything and retries nothing.",
+      "why_it_matters_here": "The comment on that line (`# pragma: no cover - no network in graded run`) is honest that this path is never exercised today, but it also means the fallback-on-any-failure behavior has never actually been tested against a real transient error, only assumed to work.",
+      "smallest_fix": "Retry the API call once or twice with a short backoff before falling back, and only fall back to the deterministic digest after retries are exhausted, so a one-off blip doesn't cost the paid feature for the whole run.",
+      "how_to_measure": "Simulate a single transient failure (raise once, then succeed) against `_llm_digest()` and check whether the run still produces the LLM digest (after the fix) instead of immediately falling back (before it).",
+      "resources": ["github-12-factor-agents"],
+      "status": "open",
+      "learner_notes": ""
+    },
+    {
+      "gap_id": "no-eval-comparing-llm-vs-fallback",
+      "section": "evals",
+      "title": "No eval set comparing the LLM digest to the deterministic fallback (checklist: A golden set of 100 to 300 cases)",
+      "severity": "low",
+      "severity_reason": "Quality after cost, and closer to polish, per the skill's ordering: nothing breaks without this, but there's currently no way to know whether paying for the LLM digest is actually worth it.",
+      "component_ids": ["digest-generator"],
+      "evidence": ["src/digest.py:1-68"],
+      "eli5": "Taste-testing two versions of a recipe side by side before deciding which one goes on the menu, instead of just picking whichever one someone happened to cook first. There's no comparison anywhere between the templated digest and the model-written one.",
+      "field_definition": "An eval set here would be a fixed set of alert-list inputs (empty, one drop, many drops, an oddly-named product) run through both `_llm_digest()` and `_fallback_digest()`, scored for whether the LLM version is actually clearer or friendlier, not just different. None exists.",
+      "why_it_matters_here": "The whole point of this component, per its own docstring (src/digest.py:1-8), is that reasonable people could argue either way about whether it needs a model at all. Right now that argument has no evidence behind it either way, since no one has ever scored the two outputs against each other.",
+      "smallest_fix": "Write five to ten fixed alert-list inputs covering no-drops, one-drop, and many-drops, run both digest paths against them, and have a person (even just the learner) score which reads better on a simple scale.",
+      "how_to_measure": "After building the small eval set, report a plain win/tie/loss count of the LLM digest versus the fallback across those cases, not just 'it seems nicer.'",
+      "resources": ["hamel-husain-your-ai-product-needs-evals"],
+      "status": "open",
+      "learner_notes": ""
+    }
+  ],
+  "strengths": [
+    {
+      "title": "A real deterministic fallback, not a crash, when there's no API key",
+      "evidence": ["src/digest.py:61-67", "src/digest.py:10-17"],
+      "why_it_is_credible": "`build_digest()` checks for `ANTHROPIC_API_KEY` before ever trying the model, and falls back to a templated summary on any failure too, so the one optional LLM call in this whole project can never take down the run. This is exactly COACH.md Rule 4 in code: knowing when not to require a model, with a working path for both cases, not just the happy one."
+    },
+    {
+      "title": "Idempotent price writes",
+      "evidence": ["src/db.py:68-77"],
+      "why_it_is_credible": "`record_price()` uses `INSERT ... ON CONFLICT(retailer, sku) DO UPDATE`, so running the same retailer/sku update twice overwrites the same row instead of creating a duplicate. That's a real idempotency guarantee on the one write this build does on every single item, even though the alert-sending side (see `no-alert-dedup`) doesn't have the same protection yet."
+    },
+    {
+      "title": "Config kept out of code",
+      "evidence": ["config.yaml:1-12", "src/main.py:40-63"],
+      "why_it_is_credible": "The threshold, retailer list, and folder paths all live in `config.yaml`, not hard-coded inside `main.py`. Changing the alert threshold or adding a fourth retailer needs a one-line edit to a settings file, not a code change, which is the right separation even though the parser itself is hand-rolled."
+    },
+    {
+      "title": "Each pipeline stage is its own file with a single job",
+      "evidence": ["src/fetch.py:1-22", "src/diff.py:1-22", "src/notify.py:1-40", "src/db.py:1-79", "src/digest.py:1-68"],
+      "why_it_is_credible": "Fetch, diff, notify, store, and digest are each a separate module with one clear responsibility and no hidden cross-talk between them, `run()` in `main.py` is the only place that wires them together. That kind of boundary is exactly what makes it possible to add retries to `fetch.py` or a real delivery channel to `notify.py` later without touching the others."
+    }
+  ],
+  "summary": {
+    "one_sentence": "This is a deterministic pipeline that rightly has no LLM doing any deciding, and its real gaps are the ordinary reliability habits (dedup, retries, partial-run tracking) any scheduled job needs, plus a couple of harness habits (output checking, retry) worth adding to the one optional LLM call before it's ever turned on for real.",
+    "counts_by_severity": { "critical": 0, "high": 3, "medium": 4, "low": 1 },
+    "top_three_gap_ids": ["no-alert-dedup", "no-retry-backoff-on-fetch", "no-partial-run-recovery"]
+  }
+}

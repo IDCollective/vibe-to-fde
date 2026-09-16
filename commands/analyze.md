@@ -66,4 +66,4 @@ Pick 2 or 3 of the components you just walked through (favor the ones that matte
 
 ## 10. Wrap up
 
-When the knowledge check passes, update `.fde/progress.json`: set that build's `phases.analyze` to `complete`, and bump `updated_at`. Tell them what's next: `/vibe-to-fde:gaps <id>` for finding the gaps in this build (harness, evals, loops), and if that command isn't present in this install yet, say plainly that it ships in a later release, and suggest `/vibe-to-fde:explain <term>` for digging into any single piece further, or analyzing another registered build.
+When the knowledge check passes, update `.fde/progress.json`: set that build's `phases.analyze` to `complete`, and bump `updated_at`. Tell them what's next: `/vibe-to-fde:gaps <id>` for finding the gaps in this build (harness, evals, loops), or `/vibe-to-fde:explain <term>` for digging into any single piece further, or analyzing another registered build.

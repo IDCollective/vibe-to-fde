@@ -1,0 +1,69 @@
+---
+description: Phase 3. Turn a build's breakdown and gap fixes into a five-document portfolio write-up a hiring manager will trust.
+argument-hint: "[build-id]"
+allowed-tools: Read, Write, Edit, Bash, Glob, Grep, Task
+---
+
+Arguments given: $ARGUMENTS
+
+Follow COACH.md throughout, especially Rule 1 (ELI5 first), Rule 2 (understanding before advancing), Rule 3 (their code is the textbook), Rule 4 (honesty, never inflate a script into an agent or claim an eval that doesn't exist), Rule 5 (one question at a time), Rule 9 (progress lives in `.fde/`), and Rule 10 (tone). Load `${CLAUDE_PLUGIN_ROOT}/skills/portfolio-format/SKILL.md` before drafting or reviewing anything; it is the field guide this whole command follows.
+
+## 0. Resolve which build
+
+Read `.fde/progress.json`. If it does not exist, tell the learner to run `/vibe-to-fde:start` first and stop.
+
+If `$ARGUMENTS` names a build id, use it. If no argument was given: if exactly one build is registered, use it; if several, list their ids and names and ask which one, one question, then wait.
+
+If the build id given doesn't match any registered build, say so and list the valid ids.
+
+## 1. Check the phase gate
+
+That build's `phases.gaps` must be `complete` before this command proceeds. If it isn't, tell the learner plainly that the gaps phase (`/vibe-to-fde:gaps <id>`) usually comes first, since the portfolio's DECISIONS.md and EVALS.md lean on what that phase finds. Offer them a choice: run gaps first, or waive it now with a reason (write the reason down, you'll use it in DECISIONS.md as a decision the learner made, not hide it). If they waive it, proceed without a gaps JSON and say plainly in EVALS.md and DECISIONS.md that the gap audit hasn't run yet, rather than inventing findings to fill those sections.
+
+If `phases.analyze` isn't `complete` either, stop, this whole phase depends on the analysis JSON existing; point them at `/vibe-to-fde:analyze <id>` instead.
+
+## 2. Intake, one question per turn
+
+Ask these three, waiting for an answer before moving to the next:
+
+1. **Who is this for?** Give examples so it's concrete: recruiters browsing GitHub in general, a specific company they're targeting, or just a clean public portfolio with no particular audience in mind yet. This shapes tone, not substance, the honesty rules never change.
+2. **Where should the docs go?** Into the build's own repo root, README.md replaced (the existing one saved alongside as `README.pre-fde.md` if one exists) and the other four files added there, or into `docs/portfolio/` for them to move into place themselves later. Either is fine; say so.
+3. **Any numbers you already have?** Give examples: users, runs per day, latency, cost, test count, anything with a figure attached. If they don't have any yet, that's fine, say "no problem, we'll mark those as not yet measured and you can fill them in once you have them."
+
+## 3. Generate the diagram
+
+Run:
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/visualizer/mermaid.py" .fde/analysis/<id>.json
+```
+
+Capture its output; this is the Mermaid diagram text that goes into ARCHITECTURE.md. If this script isn't present in this install yet, say so plainly and continue without it, leaving `{{mermaid_diagram}}` as a short note that the diagram will be added once the visualizer ships, rather than blocking the rest of the phase.
+
+## 4. Delegate the draft
+
+Use the `portfolio-writer` subagent. Give it: the analysis JSON path, the gaps JSON path if `.fde/analysis/<id>.gaps.json` exists, `.fde/progress.json`, the build's root, the answers from step 2, and the Mermaid diagram text from step 3. It writes the five documents and reports back what it wrote and how many `<!-- verify -->` comments it left.
+
+## 5. Review each document with the learner, one at a time
+
+Go in this order: README, ARCHITECTURE.md, DECISIONS.md, EVALS.md, DEMO.md. For each one:
+
+- Read it back to the learner in chat, or summarize it section by section if it's long, whichever keeps them actually engaged rather than skimming.
+- Read aloud, as questions, every `<!-- verify -->` item in that document: "I wrote that [claim]. Is that right?" Wait for their answer, then edit the file to either confirm the wording (removing the comment) or fix it to match what they actually know.
+- Ask if anything else in the document doesn't sound like them, or is wrong, and edit on their answer.
+
+Move to the next document only once the current one has no remaining `<!-- verify -->` comments and the learner has said it sounds right.
+
+## 6. Rehearse the demo
+
+Have the learner read DEMO.md out loud once, in one go, as if they were actually in the interview. Then coach it against the four answer rules from `${CLAUDE_PLUGIN_ROOT}/skills/fde-coach/references/interview-readiness.md`: did they attach a number, name a trade-off, say how they'd measure something even if they haven't yet, and name a failure mode before being asked. Point at the specific sentence in DEMO.md that does or doesn't do each one. If a beat is missing one of the four, help them add it right there, in their own words, and update the file.
+
+## 7. Knowledge check: the credibility checklist
+
+Run the portfolio credibility checklist from `${CLAUDE_PLUGIN_ROOT}/skills/portfolio-format/SKILL.md` as the phase's knowledge check, per COACH.md Rule 2. For each line, ask the learner to say, in their own words, whether their package meets it and why, don't just read the checklist at them and accept a yes. If an answer shows a gap (they say yes but can't point at where), teach that gap right there using their own files, fix what's missing, and ask again. Only move on once every item is honestly met or explicitly logged as a known limitation in the README.
+
+## 8. Wrap up
+
+When the checklist passes, update `.fde/progress.json`: set that build's `phases.portfolio` to `complete`, and bump `updated_at`.
+
+Tell them what's next: another registered build that still needs its own portfolio write-up, if any, or `/vibe-to-fde:project system-design` for Project 1. If `commands/project.md` (or the specific `system-design` flow) is not present in this install yet, say plainly that it ships in a later release, and point at whatever is currently available, such as analyzing or writing up another build, or `/vibe-to-fde:explain <term>` for anything they want to go deeper on.

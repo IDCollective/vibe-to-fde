@@ -36,27 +36,27 @@ If `summary.has_llm` was `false` in the analysis, say so plainly before the audi
 
 Now that `<root>/.fde/analysis/<id>.gaps.json` exists, delegate to the `scribe` subagent (job `update-progress`) to set that build's `phases.gaps` to `"in-progress"` in `<root>/.fde/progress.json`, and bump `updated_at`, so `/vibe-to-fde:next` reports it as underway.
 
-## 4. Render the gaps doc
+## 4. Render the gaps doc and hub
 
-Delegate to the `scribe` subagent (job `render-gaps`), giving it the plugin root, the build root, and the build id. It fills `${CLAUDE_PLUGIN_ROOT}/templates/GAPS.md` from `<root>/.fde/analysis/<id>.gaps.json` and writes `<root>/docs/<id>/GAPS.md`.
+Delegate to the `scribe` subagent (job `render-gaps`), giving it the plugin root, the build root, and the build id. It fills `${CLAUDE_PLUGIN_ROOT}/templates/GAPS.md` from `<root>/.fde/analysis/<id>.gaps.json`, writes `<root>/docs/<id>/GAPS.md`, and re-renders the hub at `<root>/docs/<id>/index.html` (job `render-hub`), opening it since this is the first hub render triggered by this command. Tell the learner in one `**Working:**` line that the hub opened and ask them, in the same message's `**Your turn:**`, to click the Gaps tab (or, if hub.py supports the `#gaps` URL fragment, say the hub opened straight to Gaps).
 
-## 5. Walk the learner through it
+## 5. Walk the learner through it, card by card on the hub
 
-In chat, not just the doc dump:
+Per COACH.md Rule 13, the lesson content lives on the hub cards, not retyped in chat:
 
-1. **Strengths first.** One sentence each, from `strengths`, with the evidence. Let them feel what's already solid before hearing what's missing.
-2. **The top three gaps, one at a time**, using `summary.top_three_gap_ids` order. For each: ELI5 first (Rule 1), why it matters in THIS build with the specific file and line, the smallest fix in plain words, and how they'd measure it. Pause after each one and ask if they have questions before moving to the next.
+1. **Strengths first.** One `**Your turn:**`: "Read the strengths cards and tell me which one surprised you." Wait for their answer, react in one or two sentences.
+2. **The top three gaps, one card at a time**, using `summary.top_three_gap_ids` order. For each: a short message (at most three sentences) plus a `**Your turn:**` naming the gap card and asking them to answer its check question in their own words. React in one or two sentences, teach any missed idea in two sentences at most, then move to the next card.
 
 If `summary.has_llm` is `false`, lean into COACH.md Rule 4 here explicitly: the reliability gaps are the whole lesson for this build, and being able to say "here's why I didn't add an LLM, and here's what I did harden instead" is itself an interview-ready line. Say that plainly, don't treat the shorter list as a lesser audit.
 
 ## 6. Offer guided fixing
 
-For each gap the learner wants to act on (ask which ones, don't assume all of them), teach the concept first (ELI5, field term, why it matters here, same shape as step 5), then propose the smallest code change as a diff-style before/after shown in chat. Ask directly: "Want me to make the change, or do you want to make it yourself (in Cursor or wherever) and I'll review it after?" Support both:
+Guided fixing stays in the terminal, since this is where the code change is shown and approved. For each gap the learner wants to act on (ask which ones, don't assume all of them), teach the concept first (plain words, field term, why it matters here, same shape as step 5), then propose the smallest code change as a diff-style before/after shown in chat. Ask directly: "Want me to make the change, or do you want to make it yourself (in Cursor or wherever) and I'll review it after?" Support both:
 
 - If they want you to make it: only apply the change after they say yes to the diff you showed. Use `Edit` for the actual file. Then ask them to run the build and report what happened.
 - If they want to write it themselves: wait for them to say they're done, then read the file back and review it against the same diff you proposed, calling out anything that diverges and whether that's fine or worth revisiting.
 
-After a fix lands (either way) and they've run the build and reported the result, delegate to the `scribe` subagent (job `update-progress`) to update that gap's entry in `<root>/.fde/analysis/<id>.gaps.json`: set `status` to `"fixed"` and fill `learner_notes` with what actually happened (their reported result, the before/after number if they have one). Then delegate to `scribe` again (job `render-gaps`) to re-render `<root>/docs/<id>/GAPS.md` from the updated JSON.
+After a fix lands (either way) and they've run the build and reported the result, delegate to the `scribe` subagent (job `update-progress`) to update that gap's entry in `<root>/.fde/analysis/<id>.gaps.json`: set `status` to `"fixed"` and fill `learner_notes` with what actually happened (their reported result, the before/after number if they have one). Then delegate to `scribe` again (job `render-gaps`) to re-render `<root>/docs/<id>/GAPS.md` and the hub, and tell the learner to reload the hub (press R) to see it.
 
 ## 7. The two-minute answer
 

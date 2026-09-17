@@ -46,21 +46,21 @@ Look through the `components` array for any component with `confidence` of `low`
 
 If there are no such components, skip this step and say so.
 
-## 6. Render the breakdown doc and map
+## 6. Render the breakdown doc and hub
 
-Delegate to the `scribe` subagent (job `render-breakdown`), giving it the plugin root, the build root, and the build id. It fills `${CLAUDE_PLUGIN_ROOT}/templates/BREAKDOWN.md` from the analysis JSON, writes `<root>/docs/<id>/BREAKDOWN.md`, and generates `<root>/docs/<id>/map.html`. Every term that appears in BREAKDOWN.md gets defined ELI5 first per Rule 1, and its "terms used in this document" glossary section lists every term actually used, not the whole glossary.
+Delegate to the `scribe` subagent (job `render-breakdown`), giving it the plugin root, the build root, and the build id. It fills `${CLAUDE_PLUGIN_ROOT}/templates/BREAKDOWN.md` from the analysis JSON, writes `<root>/docs/<id>/BREAKDOWN.md`, generates `<root>/docs/<id>/map.html` (kept for the portfolio and for GitHub), and renders and opens the hub at `<root>/docs/<id>/index.html` (job `render-hub`, opening, since this is the first render of the session). Every term that appears in BREAKDOWN.md gets defined in plain words first per Rule 1, and its "terms used in this document" glossary section lists every term actually used, not the whole glossary.
 
-The scribe opens the map in the learner's browser automatically. Tell them, in one Working line, that the map just opened in a browser tab (and where the file lives in case it did not: `<root>/docs/<id>/map.html`, double-click to open), and that clicking any box explains that piece in plain language. Do not paste an `open` command for them to run. End that message with a `**Your turn:**` asking them to confirm they can see the map, and wait. Only after they confirm does the walkthrough begin, in a new message. Never restart or repeat a walkthrough section once you have started it; if you realize you left something out, add it after, in its own paragraph.
+Tell the learner, in one `**Working:**` line, that the hub just opened in a browser tab, on the Overview, and where the file lives in case it did not (`<root>/docs/<id>/index.html`, double-click to open). End that message with a `**Your turn:**` asking them to read "The whole picture" on the Overview, press "Start the tour" when ready, and say "ready" here in the terminal. Wait for that. Only after they say ready does the tour begin, in a new message. Never restart or repeat a tour section once you have started it; if you realize you left something out, add it after, in its own paragraph.
 
-## 7. Walk through the map together
+## 7. Walk the tour together, card by card
 
-Read `<root>/docs/<id>/BREAKDOWN.md` once. In chat, walk the learner through the components top to bottom (following the natural flow of `edges`: entry points first, then what they trigger, ending at stores/notifiers/outputs). For each component: ELI5 analogy, then the field term, then why an FDE cares, citing the file and line from its `evidence`. Pause after each one and ask if they have questions before moving to the next. Keep this in chat, not just a dump, they should feel like you're pointing at their own screen.
+Read `<root>/.fde/analysis/<id>.json` once for `summary.tour_order` and each component's `lesson`. Per COACH.md Rule 13, the lesson itself lives on the hub card, not in your message. For each card in `tour_order`, in order: your message is at most three short sentences plus a `**Your turn:**` that names which card is up and what to answer, using that card's own check question in the learner's own words. When they answer, react in one or two sentences (confirm or correct, pointing at the card's own wording), teach any missed idea in two sentences at most, then move to the next card. If they ask a question mid-tour, delegate it to the `tutor` subagent the way `/vibe-to-fde:explain` does, then delegate to `scribe` (job `append-note`) with that card's component id and the tutor's answer, and tell the learner to reload the hub (press R) to see it, in the same short message.
 
 If `summary.has_llm` is false, explicitly follow COACH.md Rule 4: say plainly that this build has no LLM in it, that this is a legitimate and often correct choice, and have the learner practice the one-sentence answer to "why didn't you add an LLM here?" using their own build's reasoning. Don't skip this even if it feels short.
 
 ## 8. Knowledge check
 
-Pick 2 or 3 of the components you just walked through (favor the ones that matter most for the overall shape) and ask the learner to explain each one back in their own words, one at a time. If an answer shows a gap, teach that gap right there using their code, then ask again. Only move on once they can do it without help, per Rule 2.
+Pick 2 or 3 of the cards from the tour (favor the ones that matter most for the overall shape) and ask the learner to explain each one back in their own words, one at a time, referencing the card rather than restating it, for example "Without looking at card 3, tell me what the notifier does and why it matters." If an answer shows a gap, teach that gap right there using their code, then ask again. Only move on once they can do it without help, per Rule 2.
 
 ## 9. Wrap up
 

@@ -52,6 +52,74 @@ The page adapts to light or dark mode automatically, and is usable at
 phone width - the side panel becomes a sheet that slides up from the
 bottom.
 
+## The learning hub (hub.py)
+
+If the map alone isn't enough and you want a full guided walkthrough of a
+build (a lesson per component, a gaps walkthrough, a portfolio viewer, and
+a glossary, all in one file), use `hub.py` instead:
+
+```bash
+python3 visualizer/hub.py path/to/analysis.json -o docs/<id>/index.html
+```
+
+Add any of these to fill out more tabs:
+
+```bash
+python3 visualizer/hub.py path/to/analysis.json -o docs/<id>/index.html \
+  --gaps path/to/analysis.gaps.json \
+  --progress path/to/.fde/progress.json \
+  --resources skills/learning-resources/resources.yaml \
+  --portfolio-dir path/to/docs/portfolio \
+  --open
+```
+
+`hub.py` reuses `generate.py`'s validation, layout engine, SVG drawing,
+palette and `resources.yaml` loader (it imports `generate.py` directly
+rather than duplicating any of that), so the Map tab looks and behaves
+the same as `generate.py`'s output.
+
+What each tab is:
+
+- **Overview**: the whole build in three plain sentences, the honest
+  "Uses an LLM: yes/no" badge, the interview sentence, and a "Start the
+  tour" button that jumps to the first lesson card.
+- **Map**: the same diagram `generate.py` draws. Clicking a box jumps to
+  that component's lesson card in the Lessons tab instead of opening a
+  side panel, and the box for whichever card the learner is currently on
+  gets a pulsing highlight.
+- **Lessons**: a one-card-at-a-time tour through every component, in the
+  analysis's `tour_order` (falling back to component order). Each card
+  shows the real code before naming the pattern, then the plain-language
+  version, the field term, why an FDE cares, a data-science bridge, and a
+  self-check with a reveal button. Prev/Next, progress dots, and the left
+  and right arrow keys all move between cards. The current card is saved
+  to `localStorage` per build id, so a reload picks up where the learner
+  left off.
+- **Gaps**: only rendered when `--gaps` is given; otherwise a note with
+  the `/vibe-to-fde:gaps <id>` command and a copy button. Shows what the
+  build already does right first, then every gap as its own card (severity
+  and status badges, the same "where it lives / plain words / field term /
+  why it matters / smallest fix / how you'll know it worked / check
+  yourself" shape as a lesson card). Fixed gaps collapse by default with a
+  checkmark; skipped gaps show the learner's own note.
+- **Portfolio**: only rendered when `--portfolio-dir` is given (a folder
+  with any of README.md, ARCHITECTURE.md, DECISIONS.md, EVALS.md,
+  DEMO.md); otherwise a note with the `/vibe-to-fde:portfolio <id>`
+  command. Markdown is converted with a small built-in converter
+  (headings, paragraphs, lists, code fences, bold, links) rather than a
+  dependency, so it stays standard-library-only.
+- **Terms**: every field term used anywhere on the page, alphabetical,
+  doubling as a glossary.
+
+A phase strip across the top (Intake, Breakdown, Gaps, Portfolio, Project
+1, Project 2, Project 3) lights up from `--progress`'s `.fde/progress.json`
+when given, and is shown but unlit otherwise.
+
+`hub.py` degrades gracefully wherever a teaching field (the `lesson`
+object on a component or a gap) hasn't been filled in yet: it falls back
+to the older `eli5`/`field_definition`/`why_fde_cares` fields, and shows a
+plain "Not recorded yet" instead of breaking.
+
 ## Mermaid diagrams (mermaid.py)
 
 If you want a diagram you can paste straight into a README, a pull

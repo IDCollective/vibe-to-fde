@@ -1,3 +1,7 @@
+<!-- This file documents the shape BREAKDOWN.md takes. It is not filled by hand:
+visualizer/breakdown.py produces the real BREAKDOWN.md deterministically from
+<root>/.fde/analysis/<id>.json. -->
+
 # {{build_name}}: a breakdown in field terms
 
 _Generated {{generated_at}} from `{{build_root}}`._

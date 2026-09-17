@@ -69,3 +69,5 @@ If the root they gave is not the folder Claude Code is currently open in, tell t
 cd "<root>"
 claude
 ```
+
+One more thing before they start: say plainly that the terminal is where they talk to the coach, and that after the first analysis a learning page will open in their browser where the lessons themselves live; they'll go back and forth between the two.

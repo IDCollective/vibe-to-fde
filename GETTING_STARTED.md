@@ -16,11 +16,15 @@ A terminal is a plain text window where you type commands instead of clicking ic
 
 **On Windows:** open the Start menu, type "Windows Terminal" (or "PowerShell" if that is not installed), and press Enter.
 
+## Two windows: the terminal and the learning page
+
+You'll have two things open during a session, and they work together. The terminal is where you talk to the coach: you type answers, ask questions, and approve changes. The learning page (called "the hub") opens in your browser once the first analysis finishes; that's where the actual lessons live, one card per piece of your build, with the real code, a plain-words explanation, and a question to check you've got it. You read the hub, then come back to the terminal and answer in your own words. Back and forth, the whole session.
+
 ## The one idea to understand
 
 Claude Code works inside whichever folder you open it in. So before you type `claude`, you need your terminal to be sitting inside your build's folder, the same folder where your code lives.
 
-The command that moves a terminal into a folder is `cd` (short for "change directory"). The easiest way to use it without typing a long path by hand: type `cd `, leave a space after it, then drag your build's folder from Finder or File Explorer straight into the terminal window. The full path pastes itself in. Then press Enter, and finally type:
+The command that moves a terminal into a folder is `cd` (short for "change directory"). The easiest way to use it without typing a long path by hand: type `cd `, leave a space after it, then drag your build's folder from Finder (Mac) or File Explorer (Windows) straight into the terminal window; this drag-and-drop trick works in Windows Terminal too. The full path pastes itself in. Then press Enter, and finally type:
 
 ```
 claude
@@ -63,7 +67,8 @@ Expect one question at a time. The only thing it truly needs is where your code 
 
 Everything the plugin writes lands under your build's folder, under a `docs/<build>/` folder it creates:
 
-- `docs/<build>/map.html`, a clickable map of your build. Find it in your file browser and double-click it, it opens in your web browser.
+- `docs/<build>/index.html`, the learning page (the hub). This is where the lessons live: Overview, a card-by-card tour, gaps, your portfolio, and terms. Find it in your file browser and double-click it, it opens in your web browser. Coming back later? Reopen this same file.
+- `docs/<build>/map.html`, a clickable map of your build, kept for the portfolio and for GitHub.
 - `docs/<build>/BREAKDOWN.md` and later `docs/<build>/GAPS.md`, plain readable text. Open either in any text editor, or view them right on GitHub if you push your code there.
 
 ## If something goes wrong

@@ -27,4 +27,6 @@ Examples of the ELI5-of-the-phase line:
 
 `/vibe-to-fde:gaps`, `/vibe-to-fde:portfolio`, and `/vibe-to-fde:project <track>` are all shipped commands, so name whichever one is the earliest incomplete step, including a project stage. Once every registered build has `phases.portfolio` complete, recommend the three project tracks in order (`/vibe-to-fde:project system-design`, then `hybrid-rag`, then `capstone`), picking up at whichever track's `projects.<track>.status` is not `"complete"` yet and naming its recorded `stage` if it's `in-progress`. Skipping ahead to any track out of order is allowed; if the learner asks for a specific track, name that one instead of the recommended order.
 
+If a build has a hub already (`<root>/docs/<id>/index.html`), mention its path as the place to reopen when they come back to that build, with a one-line reminder that double-clicking it works.
+
 Keep the whole reply short. This command is meant to be run often and answered fast.

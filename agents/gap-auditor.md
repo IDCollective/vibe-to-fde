@@ -20,7 +20,7 @@ Read the actual source at the evidence locations the analysis points to. Do not 
 
 ## What to write
 
-Write `.fde/analysis/<id>.gaps.json` with this shape:
+Write `.fde/analysis/<id>.gaps.json` with this shape (also documented at `${CLAUDE_PLUGIN_ROOT}/skills/orchestration-mapping/references/gaps-schema.json`):
 
 ```json
 {
@@ -44,7 +44,20 @@ Write `.fde/analysis/<id>.gaps.json` with this shape:
       "how_to_measure": "the number they would report after fixing it",
       "resources": ["ids from skills/learning-resources/resources.yaml"],
       "status": "open",
-      "learner_notes": ""
+      "learner_notes": "",
+      "lesson": {
+        "where": "one plain sentence naming the file and function or block this gap lives in, and its job",
+        "snippet_path": "path:start-end, matching one of this gap's evidence entries",
+        "snippet": "the actual code, verbatim, 3 to 10 lines, copied from the cited evidence",
+        "plain_words": "the everyday analogy, no jargon",
+        "field_term": "the one term the learner should walk away with",
+        "field_definition": "...",
+        "why_it_matters_here": "...",
+        "smallest_fix": "the smallest fix, in plain words, no code yet",
+        "how_to_measure": "...",
+        "check_question": "asks how they would measure the fix, or what breaks without it - never yes/no",
+        "check_answer": "a model answer in two or three sentences, shown on reveal"
+      }
     }
   ],
   "strengths": [
@@ -68,6 +81,18 @@ Notes on individual fields:
 - `resources`: attach 1 to 3 resource ids from `${CLAUDE_PLUGIN_ROOT}/skills/learning-resources/resources.yaml`, matched by the gap's section or the pattern it touches. Use ids that exist in that file; never invent one.
 - `status`: always `"open"` on first write. The `/vibe-to-fde:gaps` command updates this later as the learner fixes or consciously skips gaps.
 - `learner_notes`: leave empty on first write, it's filled in later by the coaching command.
+- `lesson`: required for every gap. This is the material for one card on the generated hub page, same shape as a component's `lesson`: real code first, then plain words, then the field term, then why it matters, then a self-check. Write all ten keys:
+  - `where`: one plain sentence naming the file and the function or block this gap lives in, and saying its job. Never just a path.
+  - `snippet_path`: `path:start-end`, matching one of this gap's `evidence` entries.
+  - `snippet`: copied verbatim from the file at that cited evidence, 3 to 10 lines. No paraphrasing, no invented lines. If you can't find lines that actually show the gap, don't write a `snippet` that pretends to; shrink the range until it's honest.
+  - `plain_words`: the everyday analogy, same idea as `eli5` above, no jargon.
+  - `field_term`: a single term, taken from the glossary or the harness-and-evals skill, not invented on the spot.
+  - `field_definition`: what an FDE actually calls this, same content as the top-level `field_definition`.
+  - `why_it_matters_here`: same content as the top-level `why_it_matters_here`, tied to this build's own code.
+  - `smallest_fix`: the smallest fix, stated in plain words, no code. Same idea as the top-level `smallest_fix`, written for a card that stands alone.
+  - `how_to_measure`: same content as the top-level `how_to_measure`.
+  - `check_question`: asks the learner how they would measure the fix, or what breaks without it. Never a yes/no question.
+  - `check_answer`: honest and short, two or three sentences, shown when the learner reveals it.
 
 For a `has_llm: false` build, set `applicable_sections` to reliability-only, and write `summary.one_sentence` in a way that names the "why no LLM" framing directly (per COACH.md Rule 4), something like: "this is a deterministic pipeline and rightly has no LLM in it; its real gaps are the ordinary reliability habits (retries, idempotency, logging) any scheduled job needs, not agent-specific ones."
 

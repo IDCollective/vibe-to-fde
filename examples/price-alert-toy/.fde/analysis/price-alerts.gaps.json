@@ -19,7 +19,20 @@
       "how_to_measure": "Feed the same flapping price sequence through two or three runs and count how many alert files land in outbox/ for that one sku, before (expect one per run that clears threshold) and after (expect one per genuine new drop).",
       "resources": ["github-12-factor-agents", "book-software-engineering-for-data-scientists"],
       "status": "open",
-      "learner_notes": ""
+      "learner_notes": "",
+      "lesson": {
+        "where": "In src/main.py, inside the function run(), this if block is the only place that decides whether to send an alert; it never checks whether the same drop was already alerted on.",
+        "snippet_path": "src/main.py:97-99",
+        "snippet": "            if last_price is not None and diff.is_meaningful_drop(last_price, current_price, threshold_pct):\n                drop_pct = diff.pct_drop(last_price, current_price)\n                notify.write_email(outbox_dir, retailer, sku, name, last_price, current_price, drop_pct, checked_at)",
+        "plain_words": "It's a receipt number that would normally stop the same order from being charged twice. There's no receipt number here: every time the gate says yes, a brand new alert file gets written, even if a near-identical one went out yesterday for the same item.",
+        "field_term": "idempotency key",
+        "field_definition": "An idempotency key is a unique identifier attached to a side-effecting action so a duplicate trigger can be recognized and skipped instead of repeated.",
+        "why_it_matters_here": "A price that dips 6%, ticks back up 2%, then dips 6% again would fire two separate alert emails for what a person would call one event, because nothing here remembers that an alert already went out.",
+        "smallest_fix": "Before writing an alert, check whether one was already sent for this retailer and sku within some cooldown window, and skip writing a new one if so.",
+        "how_to_measure": "Feed the same flapping price sequence through two or three runs and count alert files for that one sku before and after the fix.",
+        "check_question": "How would you tell, from the files in outbox/ alone, whether this gap had actually been fixed?",
+        "check_answer": "You'd run the same flapping price sequence through several runs and count the alert files written for one sku. Before the fix you'd see one new file every time the price cleared the threshold again; after the fix you'd see only one file per genuinely new drop, with repeats suppressed."
+      }
     },
     {
       "gap_id": "no-retry-backoff-on-fetch",
@@ -36,7 +49,20 @@
       "how_to_measure": "Point `fetch_retailer()` at a temporarily-missing fixture file and count failed runs out of 10 attempts before (expect close to 10, since it throws immediately) and after (expect the retries to succeed once the file reappears, or a clear named failure instead of a bare traceback).",
       "resources": ["youtube-system-design-course-freecodecamp", "github-system-design-primer"],
       "status": "open",
-      "learner_notes": ""
+      "learner_notes": "",
+      "lesson": {
+        "where": "In src/fetch.py, the function fetch_retailer() opens one retailer's fixture file and returns its contents, with nothing catching a failure to open or parse it.",
+        "snippet_path": "src/fetch.py:18-22",
+        "snippet": "def fetch_retailer(retailer: str, data_dir: str) -> list[dict]:\n    \"\"\"Load one retailer's current catalog: a list of {sku, name, price}.\"\"\"\n    path = Path(data_dir) / f\"{retailer}.json\"\n    with open(path, \"r\") as f:\n        return json.load(f)",
+        "plain_words": "It's knocking once and walking away if nobody answers, instead of knocking again a bit louder and waiting a little longer before giving up.",
+        "field_term": "retry with backoff",
+        "field_definition": "Retry with backoff means catching a failed call, waiting an increasing amount of time, and trying again a bounded number of times before giving up for good.",
+        "why_it_matters_here": "In production this function is where a real HTTP request or scrape would live, so a flaky retailer site timing out here today crashes the whole run and every retailer after the failing one never gets checked.",
+        "smallest_fix": "Wrap the read in a try/except that retries two or three times with a short increasing delay, and raise a clear error naming the retailer only after retries are exhausted.",
+        "how_to_measure": "Point fetch_retailer() at a temporarily missing fixture file and count failed calls out of 10 attempts before and after adding retries.",
+        "check_question": "What breaks today if data/retailer-b.json is briefly unavailable for one run, and how would you know retries had fixed it?",
+        "check_answer": "Today, the missing file raises immediately and the whole run() call stops, so retailer-c is never checked either. After adding retries, you'd know it was fixed by seeing the run succeed on a transient failure that resolves within the retry window, rather than crashing on the first attempt."
+      }
     },
     {
       "gap_id": "no-partial-run-recovery",
@@ -53,7 +79,20 @@
       "how_to_measure": "Force retailer B's fixture to be malformed for one run and check whether the printed summary tells you retailer C was still checked, and that B failed, versus today's plain crash with no summary line at all.",
       "resources": ["tds-software-engineering-best-practices-for-data-scientists"],
       "status": "open",
-      "learner_notes": ""
+      "learner_notes": "",
+      "lesson": {
+        "where": "In src/main.py, inside the function run(), this for loop walks every retailer and every item with nothing recording which ones actually finished checking.",
+        "snippet_path": "src/main.py:89-97",
+        "snippet": "    for retailer in retailers:\n        items = fetch.fetch_retailer(retailer, data_dir)\n        for item in items:\n            sku = item[\"sku\"]\n            name = item[\"name\"]\n            current_price = item[\"price\"]\n            last_price = db.get_last_price(conn, retailer, sku)\n\n            if last_price is not None and diff.is_meaningful_drop(last_price, current_price, threshold_pct):",
+        "plain_words": "It's coming back from a trip and saying honestly which stops you actually made, instead of staying quiet if you never made it past the second one.",
+        "field_term": "graceful failure",
+        "field_definition": "Graceful failure means a process that stops partway through returns or logs what it did complete, and what it didn't, rather than an unhandled exception or a plain crash.",
+        "why_it_matters_here": "A crash on retailer B leaves retailer C unchecked with no alerting on the failure, and the only symptom right now is a bare Python traceback, not a usable signal that today's run was incomplete.",
+        "smallest_fix": "Wrap each retailer's fetch and diff block in a try/except that records success or failure per retailer, and have the final summary line say which retailers succeeded and which didn't.",
+        "how_to_measure": "Force one retailer's fixture to be malformed for one run and check whether the printed summary names which retailers succeeded, versus today's plain crash with no summary at all.",
+        "check_question": "If retailer B's fixture file is malformed for one run, what would you see on stdout today, and what would you want to see instead after this fix?",
+        "check_answer": "Today you'd see a raw Python traceback and no summary line at all, and retailer C would never be checked with no record of that. After the fix you'd want a summary saying retailer B failed and why, and that retailer C was still checked despite B's failure."
+      }
     },
     {
       "gap_id": "hard-coded-uniform-threshold",
@@ -70,7 +109,20 @@
       "how_to_measure": "Run the current fixtures and count how many of today's alerts are for a drop under some minimum dollar amount you'd actually care about, before and after adding the absolute-amount check.",
       "resources": ["book-software-engineering-for-data-scientists"],
       "status": "open",
-      "learner_notes": ""
+      "learner_notes": "",
+      "lesson": {
+        "where": "In src/diff.py, the functions pct_drop() and is_meaningful_drop() compare two prices against one flat percentage threshold, with no adjustment for how expensive the item is.",
+        "snippet_path": "src/diff.py:11-20",
+        "snippet": "def pct_drop(previous_price: float, current_price: float) -> float:\n    \"\"\"Return the percentage drop from previous to current (0-100). Negative\n    means the price went up.\"\"\"\n    if previous_price <= 0:\n        return 0.0\n    return ((previous_price - current_price) / previous_price) * 100.0\n\n\ndef is_meaningful_drop(previous_price: float, current_price: float, threshold_pct: float) -> bool:\n    return pct_drop(previous_price, current_price) >= threshold_pct",
+        "plain_words": "It's using the same bar height for a limbo contest whether the person is a toddler or an adult. The 5% threshold in config.yaml applies to every item from every retailer with no override.",
+        "field_term": "config validation",
+        "field_definition": "Config validation means checking that a configured value actually fits every case it's applied to, not just that the file parses.",
+        "why_it_matters_here": "A 5% drop on a $500 item is a real $25, worth an alert; a 5% drop on a $5 item is 25 cents, probably noise, and both fire the exact same email at the exact same threshold today.",
+        "smallest_fix": "Let config.yaml optionally specify a minimum-dollar-amount override alongside the flat percentage, and have is_meaningful_drop() require both the percent and the absolute amount before calling something meaningful.",
+        "how_to_measure": "Run the current fixtures and count how many of today's alerts are for a drop under some minimum dollar amount you'd actually care about, before and after adding the check.",
+        "check_question": "What breaks without this fix if a $4 item drops by exactly 5%, and how would you measure whether the fix helped?",
+        "check_answer": "Without the fix, a 20-cent drop on a $4 item fires the same alert email as a $25 drop on a $500 item, training the user to start ignoring alerts. You'd measure the fix by counting how many low-dollar alerts get suppressed once a minimum-amount check is added, alongside the percentage check."
+      }
     },
     {
       "gap_id": "no-real-delivery-or-confirmation",
@@ -87,7 +139,20 @@
       "how_to_measure": "With the flag off (today's default), zero real sends and N text files in outbox/. With the flag on and a test SMTP/webhook target, N delivery confirmations logged, one per alert.",
       "resources": ["youtube-system-design-course-freecodecamp"],
       "status": "open",
-      "learner_notes": ""
+      "learner_notes": "",
+      "lesson": {
+        "where": "In src/notify.py, the end of the function write_email() saves the alert text to a file and returns its path, with no channel that actually leaves this machine.",
+        "snippet_path": "src/notify.py:30-35",
+        "snippet": "        f\"${current_price:.2f} ({drop_pct:.1f}% off).\\n\"\n        f\"Checked at: {checked_at}\\n\"\n    )\n    path.write_text(body)\n    print(f\"[notify] wrote {path}\")\n    return path",
+        "plain_words": "It's writing yourself a sticky note that says 'call mom' instead of actually calling her. The function produces a .txt file that looks like an email and is never sent anywhere.",
+        "field_term": "delivery confirmation",
+        "field_definition": "Delivery confirmation means the system that sends a notification gets and records proof the message actually reached its channel, such as an SMTP accept code or a webhook 200.",
+        "why_it_matters_here": "This is the right call for a toy that must run offline, but it means the first question an FDE asks, does this really deliver or does it just print, currently has the answer 'just prints.'",
+        "smallest_fix": "Add one real channel behind a feature flag, gated the same way digest.py gates its LLM call, on an environment variable, so the toy still runs offline by default but can prove real delivery when a credential is present.",
+        "how_to_measure": "With the flag off, zero real sends and N text files in outbox/; with the flag on and a test target, N delivery confirmations logged, one per alert.",
+        "check_question": "How would you prove, without reading the code, whether an alert actually reached a person versus just landing in outbox/?",
+        "check_answer": "You'd look for evidence outside this machine: an email in an inbox, a webhook log entry, or a delivery receipt from a real provider. Right now none of those exist, only a local text file, so there is no way to confirm delivery without adding a real channel first."
+      }
     },
     {
       "gap_id": "no-schema-validation-of-digest-output",
@@ -104,7 +169,20 @@
       "how_to_measure": "Feed `_llm_digest()` a handful of deliberately bad stand-in replies (empty string, a wall of unrelated text) and check how many get written to `digest.txt` unchecked before this fix, versus how many get caught and replaced by the fallback after it.",
       "resources": ["anthropic-building-effective-agents", "openai-practical-guide-to-building-agents"],
       "status": "open",
-      "learner_notes": ""
+      "learner_notes": "",
+      "lesson": {
+        "where": "In src/digest.py, the end of the function _llm_digest() takes the model's raw reply and returns it directly, with nothing checking its shape or content first.",
+        "snippet_path": "src/digest.py:53-58",
+        "snippet": "    response = client.messages.create(\n        model=\"claude-3-5-haiku-latest\",\n        max_tokens=200,\n        messages=[{\"role\": \"user\", \"content\": prompt}],\n    )\n    return response.content[0].text",
+        "plain_words": "It's handing someone a blank sheet of paper and trusting whatever comes back, instead of a form with labeled boxes. The text comes back and goes straight into digest.txt.",
+        "field_term": "structured output validation",
+        "field_definition": "Structured output validation means checking a model's reply against an expected shape, such as a length bound or required fields, before it's used, and handling the case where it fails that check.",
+        "why_it_matters_here": "This path only runs when ANTHROPIC_API_KEY is set, which never happens in the graded run, but the moment someone sets that key, an odd or off-topic reply lands in outbox/digest.txt completely unchecked.",
+        "smallest_fix": "After the model call, check that the reply is non-empty, under some reasonable length, and mentions at least one alerted item name before accepting it; fall back to the deterministic digest if the check fails.",
+        "how_to_measure": "Feed the digest step a handful of deliberately bad stand-in replies and count how many get written to digest.txt unchecked before this fix, versus how many get caught and replaced after it.",
+        "check_question": "What would happen today if the model's reply came back empty, or talking about something unrelated to the price drops?",
+        "check_answer": "Whatever text comes back is written to digest.txt as-is, since nothing checks length, tone, or whether it mentions the alerted items. An empty or off-topic reply would land in the output file looking just as trustworthy as a good one."
+      }
     },
     {
       "gap_id": "no-retry-on-llm-api-failure",
@@ -121,7 +199,20 @@
       "how_to_measure": "Simulate a single transient failure (raise once, then succeed) against `_llm_digest()` and check whether the run still produces the LLM digest (after the fix) instead of immediately falling back (before it).",
       "resources": ["github-12-factor-agents"],
       "status": "open",
-      "learner_notes": ""
+      "learner_notes": "",
+      "lesson": {
+        "where": "In src/digest.py, the function build_digest() catches any failure from the model call and immediately falls back, without trying the call a second time first.",
+        "snippet_path": "src/digest.py:61-67",
+        "snippet": "def build_digest(alerts: list[dict]) -> str:\n    if os.environ.get(\"ANTHROPIC_API_KEY\"):\n        try:\n            return _llm_digest(alerts)\n        except Exception as exc:  # pragma: no cover - no network in graded run\n            return _fallback_digest(alerts) + f\"\\n(LLM digest failed: {exc})\"\n    return _fallback_digest(alerts)",
+        "plain_words": "It's hanging up after one busy signal instead of trying again in a minute. The except block catches any exception and falls back right away, with no second attempt in between.",
+        "field_term": "retry with backoff",
+        "field_definition": "Applied to a model call, retry with backoff means catching a transient failure, such as a timeout or a rate limit, and trying again with an increasing delay before giving up.",
+        "why_it_matters_here": "The comment on that line is honest that this path is never exercised today, but it also means the fallback-on-any-failure behavior has never actually been tested against a real transient error, only assumed to work.",
+        "smallest_fix": "Retry the API call once or twice with a short backoff before falling back, so a one-off blip doesn't cost the paid feature for the whole run.",
+        "how_to_measure": "Simulate a single transient failure against _llm_digest() and check whether the run still produces the LLM digest after the fix, instead of immediately falling back before it.",
+        "check_question": "What breaks today if the model API returns one transient error and would then have succeeded on a second try?",
+        "check_answer": "Today that one transient error is enough to permanently lose the LLM digest for that run, since build_digest() falls back on the very first exception with no retry. After adding a retry, that same transient error would be retried and could still produce the real LLM digest instead of the fallback."
+      }
     },
     {
       "gap_id": "no-eval-comparing-llm-vs-fallback",
@@ -138,7 +229,20 @@
       "how_to_measure": "After building the small eval set, report a plain win/tie/loss count of the LLM digest versus the fallback across those cases, not just 'it seems nicer.'",
       "resources": ["hamel-husain-your-ai-product-needs-evals"],
       "status": "open",
-      "learner_notes": ""
+      "learner_notes": "",
+      "lesson": {
+        "where": "In src/digest.py, the function _fallback_digest() builds the templated summary that runs whenever there's no API key, and it has never been compared against what the model would have written.",
+        "snippet_path": "src/digest.py:23-32",
+        "snippet": "def _fallback_digest(alerts: list[dict]) -> str:\n    if not alerts:\n        return \"Price digest: no meaningful price drops today (nothing crossed the threshold).\"\n    lines = [\"Price digest (deterministic fallback, no LLM used):\"]\n    for a in alerts:\n        lines.append(\n            f\"- {a['name']} at {a['retailer']}: ${a['previous_price']:.2f} -> \"\n            f\"${a['current_price']:.2f} ({a['drop_pct']:.1f}% off)\"\n        )\n    return \"\\n\".join(lines)",
+        "plain_words": "It's taste-testing two versions of a recipe side by side before deciding which one goes on the menu, instead of just picking whichever one someone happened to cook first. There's no comparison anywhere between this templated digest and the model-written one.",
+        "field_term": "eval set",
+        "field_definition": "An eval set here would be a fixed set of alert-list inputs run through both the LLM digest and the fallback digest, scored for whether the LLM version is actually clearer or friendlier, not just different.",
+        "why_it_matters_here": "Reasonable people could argue either way about whether this component needs a model at all, and right now that argument has no evidence behind it either way, since no one has ever scored the two outputs against each other.",
+        "smallest_fix": "Write five to ten fixed alert-list inputs covering no drops, one drop, and many drops, run both digest paths against them, and have a person score which reads better on a simple scale.",
+        "how_to_measure": "After building the small eval set, report a plain win, tie, or loss count of the LLM digest versus the fallback across those cases, not just 'it seems nicer.'",
+        "check_question": "How would you find out whether paying for the LLM digest is actually worth it, using only the code that exists today?",
+        "check_answer": "You'd have to write a small eval set yourself: a handful of fixed alert lists run through both _llm_digest() and _fallback_digest(), then a person scoring which output reads better for each case. Nothing in the code currently does this comparison, so today the question has no evidence-backed answer either way."
+      }
     }
   ],
   "strengths": [

@@ -1,3 +1,7 @@
+<!-- This file documents the shape GAPS.md takes. It is not filled by hand:
+visualizer/gapsdoc.py produces the real GAPS.md deterministically from
+<root>/.fde/analysis/<id>.gaps.json. -->
+
 # {{build_name}}: the gap audit
 
 _Generated {{generated_at}} from `{{build_root}}`._

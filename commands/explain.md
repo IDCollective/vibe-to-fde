@@ -42,4 +42,8 @@ Tell the tutor to structure its answer as:
 
 If the term isn't found anywhere in the plugin's skills or the learner's analysis, the tutor may use WebSearch to look it up, and must say plainly when it is doing so and when it is guessing rather than citing a solid source. Never present a guess as settled fact.
 
-Relay the tutor's answer to the learner as-is; don't compress it.
+Relay the tutor's answer to the learner as-is in the terminal; don't compress it. This is the one place a longer explanation in the terminal is fine, per COACH.md Rule 13.
+
+## Carry the answer onto the hub
+
+After relaying the answer, if the matched term from step "Look it up" was a component id or a gap id (step 1 matched, or the argument matches an id in `<root>/.fde/analysis/<id>.gaps.json`), delegate to the `scribe` subagent (job `append-note`) with that build id, the component or gap id, and a short markdown version of the tutor's answer, so the hub carries it too. Do not open the hub for this; just mention in one line that it was added to that card, and reload (press R) will show it.

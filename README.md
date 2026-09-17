@@ -47,7 +47,7 @@ claude
 | Command | What it does, in plain words |
 | --- | --- |
 | `/vibe-to-fde:start` | Asks you a few easy questions, one at a time, about the build you want to work on. Only the location of the code is required. |
-| `/vibe-to-fde:analyze <build>` | Reads your code, names every piece in field terms (with the ELI5 first), draws a clickable map at `docs/<build>/map.html`, writes `docs/<build>/BREAKDOWN.md`, walks you through it, and checks you understood. |
+| `/vibe-to-fde:analyze <build>` | Reads your code, names every piece in field terms (with the ELI5 first), opens a learning page at `docs/<build>/index.html` (a card tour of every piece with the real code, plain words, the field term, and a self-check), and walks you through it card by card while you answer in the terminal. |
 | `/vibe-to-fde:explain <thing>` | Explains one box on the map or one term (say, "harness" or "ReAct") using your own code, a data science bridge, and two or three vetted videos or repos. |
 | `/vibe-to-fde:next` | Tells you where you are and what to run next. Always safe. |
 | `/vibe-to-fde:gaps <build>` | Audits the build for the things FDEs check first: harness, loops, evals, observability, safety, release. Explains each gap ELI5, proposes the smallest fix, and coaches you through fixing it and measuring it. |
@@ -62,7 +62,7 @@ Each project phase follows the same shape: why it matters for forward deployment
 
 ## How it is built
 
-The plugin is a set of Claude Code commands, subagents, and skills. `COACH.md` holds the ten coaching rules every part follows and is injected at the start of each session. `skills/agent-design-patterns` is the taxonomy used to name what your code is doing. `skills/fde-field-glossary` defines the vocabulary. `skills/learning-resources/resources.yaml` is the vetted list of videos and repos (nothing gets recommended that is not in there or found live and cited). `visualizer/generate.py` turns the analysis into the clickable map with no dependencies beyond Python. `visualizer/mermaid.py` turns the same analysis into a Mermaid flowchart that GitHub renders on its own, for pasting into a README, a pull request, or the ARCHITECTURE doc. `models.json` decides which Claude model runs each job, cheaper models for reading and explaining, the strongest only for classification and auditing.
+The plugin is a set of Claude Code commands, subagents, and skills. `COACH.md` holds the ten coaching rules every part follows and is injected at the start of each session. `skills/agent-design-patterns` is the taxonomy used to name what your code is doing. `skills/fde-field-glossary` defines the vocabulary. `skills/learning-resources/resources.yaml` is the vetted list of videos and repos (nothing gets recommended that is not in there or found live and cited). `visualizer/hub.py` turns the analysis into the learning page (map, lesson cards, gaps, portfolio, terms) with no dependencies beyond Python; `visualizer/generate.py` draws the standalone map and `breakdown.py` and `gapsdoc.py` render the markdown documents from the same JSON. `visualizer/mermaid.py` turns the same analysis into a Mermaid flowchart that GitHub renders on its own, for pasting into a README, a pull request, or the ARCHITECTURE doc. `models.json` decides which Claude model runs each job, cheaper models for reading and explaining, the strongest only for classification and auditing.
 
 Your progress lives in your own project, under `.fde/`. Nothing is sent anywhere except to Claude.
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0, the Learning Hub
+
+- Teaching moves to a generated web page. `visualizer/hub.py` builds `docs/<build>/index.html`, a self-contained classroom with Overview (the whole picture, the honest LLM badge, the interview sentence), Map, Lessons (a card tour, one component per card: the real code first, then plain words, the field term, why it matters, a data-science bridge, a self-check with a reveal, and resources), Gaps (strengths first, then gap cards with the smallest fix and how to measure it), Portfolio, and Terms. Progress strip, keyboard navigation, dark mode, phone layout, resume where you left off.
+- The terminal becomes the conversation channel (Rule 13): short messages, react to the learner's answer, name the next card.
+- Every component and gap now carries a lesson card in the JSON (`lesson`: where, snippet, plain words, field term, definition, why it matters, bridge, check question, model answer), filled by the classifier and the auditor. `summary.whole_picture` and `summary.tour_order` added.
+- BREAKDOWN.md and GAPS.md are now rendered by scripts (`breakdown.py`, `gapsdoc.py`) from the JSON, so the scribe is fast and never invents text.
+- The label "ELI5" no longer appears on the learner's screen; cards say "In plain words".
+- Windows setup steps in GETTING_STARTED and the delivery package.
+
 ## 1.0.3
 
 - The map opens in the browser automatically when analysis finishes (`generate.py --open`), and the coach waits for the learner to confirm they can see it before the walkthrough starts.

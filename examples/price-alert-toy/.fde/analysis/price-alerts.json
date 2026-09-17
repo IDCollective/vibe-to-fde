@@ -13,7 +13,9 @@
     "one_sentence": "This is mostly a factory line: check three price lists, compare each price to what it was last time, and drop a note in a folder when something got a lot cheaper - with one small, optional step at the very end where a language model can write the summary instead of a template.",
     "interview_sentence": "It's a deterministic polling pipeline (fetch, diff against a SQLite cache, threshold-gate, notify) with a single-pass LLM call bolted on at the end purely for the human-readable digest, guarded by a deterministic fallback when no API key is present.",
     "has_llm": true,
-    "overall_shape": "mixed"
+    "overall_shape": "mixed",
+    "tour_order": ["cli-entry", "run-orchestrator", "config-loader", "price-fetcher", "price-history-store", "price-drop-gate", "notifier", "digest-generator"],
+    "whole_picture": "This build checks three fake retailers for price drops, remembers what each item cost last time in a small local database, and drops a plain-text alert in a folder whenever a price falls far enough to matter. Every one of those steps is a fixed, no-surprises sequence of code that runs in the same order every time, except for one optional last step where a language model can write the closing summary paragraph instead of a template. Nothing in this build makes its own decisions about what happens next, so the pattern to look for here isn't an agent replanning as it goes, it's a deterministic pipeline with one small, carefully guarded model call bolted on at the very end."
   },
   "components": [
     {
@@ -30,7 +32,19 @@
       "why_fde_cares": "FDEs need to know, in one glance, where a program actually begins, especially in a repo with many files, so they can trace what runs before assuming anything about behavior.",
       "typical_gaps_present": ["no-cli-arguments", "no-help-text"],
       "questions_for_learner": [],
-      "resources": ["tds-software-engineering-best-practices-for-data-scientists"]
+      "resources": ["tds-software-engineering-best-practices-for-data-scientists"],
+      "lesson": {
+        "where": "In src/main.py, the `if __name__ == \"__main__\":` guard at the bottom of the file is the light switch: it's the only line that decides whether run() actually fires when this file is executed.",
+        "snippet_path": "src/main.py:118-122",
+        "snippet": "    return alerts\n\n\nif __name__ == \"__main__\":\n    run()",
+        "plain_words": "Every Python file can be run directly or imported by another file. This guard is a little sign that says 'only start the whole factory line if someone ran this file directly, not if some other file just wanted to borrow a function from it.'",
+        "field_term": "entry point",
+        "field_definition": "The entry point is the single place execution begins when a program is invoked directly, as opposed to imported as a module.",
+        "why_fde_cares": "In a repo with many files, knowing exactly where execution starts is the first thing an FDE checks before trusting any claim about what a program does.",
+        "bridge": "It's the same idea as the `if __name__ == \"__main__\"` block you've probably seen at the bottom of a data science script that both defines reusable functions and can be run as a one-off.",
+        "check_question": "If another Python file did `import main` instead of running `python3 src/main.py`, what would happen to run()?",
+        "check_answer": "run() would not execute automatically. The guard only fires when the file is the one actually invoked from the command line, so importing main.py elsewhere would give you access to its functions without ever calling run() on its own."
+      }
     },
     {
       "component_id": "config-loader",
@@ -46,7 +60,19 @@
       "why_fde_cares": "FDEs care because hand-rolled parsers are exactly the kind of thing that looks fine until someone puts a colon inside a value or a nested structure into the file - knowing the difference between 'good enough for this shape' and 'will break on the next edit' is a core skill.",
       "typical_gaps_present": ["no-schema-validation", "silently-ignores-malformed-lines"],
       "questions_for_learner": [],
-      "resources": ["tds-software-engineering-best-practices-for-data-scientists", "valohai-notebook-to-production"]
+      "resources": ["tds-software-engineering-best-practices-for-data-scientists", "valohai-notebook-to-production"],
+      "lesson": {
+        "where": "In src/main.py, the function load_config() is a hand-written reader for config.yaml: it walks the file line by line and pulls out key/value settings without any third-party library.",
+        "snippet_path": "src/main.py:54-63",
+        "snippet": "            key, _, value = line.partition(\":\")\n            key = key.strip()\n            value = value.strip()\n            if \",\" in value:\n                config[key] = [v.strip() for v in value.split(\",\") if v.strip()]\n            elif value.replace(\".\", \"\", 1).isdigit():\n                config[key] = float(value) if \".\" in value else int(value)\n            else:\n                config[key] = value\n    return config",
+        "plain_words": "It's a sticky note on the fridge that says 'threshold: 5%, db: data/prices.db.' Instead of a real recipe-card reader, this function splits each line on the first colon and guesses whether the value is a list, a number, or plain text.",
+        "field_term": "hand-rolled parser",
+        "field_definition": "A hand-rolled parser is code written to read one specific file format, instead of a general-purpose library for that format, usually to avoid a dependency.",
+        "why_fde_cares": "Hand-rolled parsers look fine right up until someone puts a colon inside a value or needs a nested structure; telling 'good enough for this one file' apart from 'will quietly break on the next edit' is a core FDE skill.",
+        "bridge": "It's the same trade-off as writing your own CSV splitter with str.split(',') instead of using pandas.read_csv: it works for today's file and breaks the moment the data gets one comma inside a quoted field.",
+        "check_question": "What would load_config() do if a value in config.yaml contained a colon inside it, like a URL such as http://example.com?",
+        "check_answer": "partition(\":\") splits on only the first colon, so the key would be everything before that first colon and the rest of the URL, colon included, would become part of the value string. It wouldn't crash, but the value would silently include more than the intended field."
+      }
     },
     {
       "component_id": "run-orchestrator",
@@ -62,7 +88,19 @@
       "why_fde_cares": "FDEs care because 'orchestrator' and 'scheduler' get used loosely; this one is worth being precise about - it is a fixed sequence with no model deciding the order, which is a very different (and much easier to reason about) thing than an agent that decides its own next step.",
       "typical_gaps_present": ["no-retry-backoff", "no-partial-run-tracking", "no-structured-logging", "no-health-check"],
       "questions_for_learner": [],
-      "resources": ["anthropic-building-effective-agents"]
+      "resources": ["anthropic-building-effective-agents"],
+      "lesson": {
+        "where": "In src/main.py, the function run() is the factory foreman: it loads settings, opens the price memory, and walks every retailer and every item in a fixed order.",
+        "snippet_path": "src/main.py:89-97",
+        "snippet": "    for retailer in retailers:\n        items = fetch.fetch_retailer(retailer, data_dir)\n        for item in items:\n            sku = item[\"sku\"]\n            name = item[\"name\"]\n            current_price = item[\"price\"]\n            last_price = db.get_last_price(conn, retailer, sku)\n\n            if last_price is not None and diff.is_meaningful_drop(last_price, current_price, threshold_pct):",
+        "plain_words": "The foreman doesn't fetch prices or write emails itself, it just walks down the same checklist every run: fetch, compare, maybe notify, record, move to the next item.",
+        "field_term": "deterministic pipeline",
+        "field_definition": "A deterministic pipeline is a fixed sequence of steps that always runs in the same order, with no model deciding what happens next.",
+        "why_fde_cares": "'Orchestrator' gets used loosely; this one is worth being precise about, it's a fixed checklist, not an agent that decides its own next step, which is a much easier thing to reason about and to test.",
+        "bridge": "It's the same shape as a scikit-learn Pipeline object: a list of fixed stages run in order on every input, with no branching decided at run time.",
+        "check_question": "If fetch.fetch_retailer() throws an exception partway through the retailer loop, what happens to the retailers that come after it in the list?",
+        "check_answer": "The for loop has no try/except around the fetch call, so the exception propagates straight up and run() stops executing right there. Any retailer later in the list never gets checked that run, and nothing records that it was skipped."
+      }
     },
     {
       "component_id": "price-fetcher",
@@ -78,7 +116,19 @@
       "why_fde_cares": "This is the file an FDE points at first when asking 'what happens when the retailer's site is down, or changes its page layout?' - it currently has zero error handling, which is fine for a fixture and a real risk for production.",
       "typical_gaps_present": ["no-retry-backoff", "no-timeout", "no-error-handling-for-missing-file"],
       "questions_for_learner": [],
-      "resources": ["youtube-system-design-course-freecodecamp"]
+      "resources": ["youtube-system-design-course-freecodecamp"],
+      "lesson": {
+        "where": "In src/fetch.py, the function fetch_retailer() is the intern sent to one store: its whole job is to open that retailer's JSON fixture and hand back today's prices.",
+        "snippet_path": "src/fetch.py:18-22",
+        "snippet": "def fetch_retailer(retailer: str, data_dir: str) -> list[dict]:\n    \"\"\"Load one retailer's current catalog: a list of {sku, name, price}.\"\"\"\n    path = Path(data_dir) / f\"{retailer}.json\"\n    with open(path, \"r\") as f:\n        return json.load(f)",
+        "plain_words": "Picture sending an intern to a store to write down today's prices on a clipboard. Here the 'store' is just a JSON file on disk, so there's no real trip, but the job, go get today's numbers, is the same shape as a real scraper or API poller.",
+        "field_term": "fetcher",
+        "field_definition": "A fetcher is the component responsible for pulling fresh external data into a pipeline, standing in here for the HTTP request or scrape a real deployment would make.",
+        "why_fde_cares": "This is the file an FDE points at first when asking 'what happens when the retailer's site is down, or changes its page layout?', and today the honest answer is 'it crashes.'",
+        "bridge": "It's the same role as a requests.get() call at the top of a data pipeline notebook: the one place where the outside world's flakiness first enters your code.",
+        "check_question": "What happens if data/retailer-b.json is missing or contains invalid JSON when fetch_retailer('retailer-b', data_dir) runs?",
+        "check_answer": "open() would raise a FileNotFoundError, or json.load() would raise a JSONDecodeError for invalid JSON, and neither is caught here. The exception propagates straight out of fetch_retailer with no retry and no fallback, crashing the whole run."
+      }
     },
     {
       "component_id": "price-drop-gate",
@@ -94,7 +144,19 @@
       "why_fde_cares": "FDEs care about naming a gate as a gate even when it's this simple, because the same word describes the much higher-stakes version of this pattern (a human or policy check before an agent sends money or an email) - recognizing the family is the whole point of pattern literacy.",
       "typical_gaps_present": ["hard-coded-threshold", "no-per-item-threshold", "no-dedup"],
       "questions_for_learner": [],
-      "resources": ["book-software-engineering-for-data-scientists"]
+      "resources": ["book-software-engineering-for-data-scientists"],
+      "lesson": {
+        "where": "In src/diff.py, the functions pct_drop() and is_meaningful_drop() are the bouncer at the door: is_meaningful_drop() decides whether a price change is big enough to let a notification through.",
+        "snippet_path": "src/diff.py:11-20",
+        "snippet": "def pct_drop(previous_price: float, current_price: float) -> float:\n    \"\"\"Return the percentage drop from previous to current (0-100). Negative\n    means the price went up.\"\"\"\n    if previous_price <= 0:\n        return 0.0\n    return ((previous_price - current_price) / previous_price) * 100.0\n\n\ndef is_meaningful_drop(previous_price: float, current_price: float, threshold_pct: float) -> bool:\n    return pct_drop(previous_price, current_price) >= threshold_pct",
+        "plain_words": "It's a bouncer at a club door with one rule: did the price drop by at least 5%? If not, you're not getting in. No model, no judgment call, just arithmetic against a number from config.yaml.",
+        "field_term": "gate",
+        "field_definition": "A gate is a deterministic check that decides whether downstream action happens at all, blocking the pipeline from proceeding when the check fails.",
+        "why_fde_cares": "The same word 'gate' describes the much higher-stakes version of this pattern, a human or policy check before an agent sends money or an email, so recognizing this simple version by name is what builds the pattern literacy that transfers.",
+        "bridge": "It's the same idea as a threshold on an anomaly-detection score: a plain numeric comparison that decides whether something gets flagged, with no learned judgment involved.",
+        "check_question": "If threshold_pct in config.yaml were changed from 5 to 0, what would is_meaningful_drop() return for a price that stayed exactly the same?",
+        "check_answer": "pct_drop() would return 0.0 for an unchanged price, and 0.0 >= 0 is true, so is_meaningful_drop() would return True. Every unchanged price would count as a 'meaningful drop', which shows why the threshold value itself matters as much as the comparison logic."
+      }
     },
     {
       "component_id": "price-history-store",
@@ -110,7 +172,19 @@
       "why_fde_cares": "This is the simplest possible version of 'state that outlives one run' - the same concept behind a production cache, a feature store, or an agent's memory table, just with one table and no concurrency handling.",
       "typical_gaps_present": ["no-migrations", "no-locking-for-concurrent-writers", "no-backup"],
       "questions_for_learner": [],
-      "resources": ["github-system-design-primer"]
+      "resources": ["github-system-design-primer"],
+      "lesson": {
+        "where": "In src/db.py, the function record_price() is the notebook keeper: it writes down today's price for one retailer and sku, replacing whatever was written down last time.",
+        "snippet_path": "src/db.py:68-77",
+        "snippet": "def record_price(conn: sqlite3.Connection, retailer: str, sku: str, price: float, checked_at: str) -> None:\n    conn.execute(\n        \"\"\"\n        INSERT INTO prices (retailer, sku, price, checked_at)\n        VALUES (?, ?, ?, ?)\n        ON CONFLICT(retailer, sku) DO UPDATE SET price = excluded.price, checked_at = excluded.checked_at\n        \"\"\",\n        (retailer, sku, price, checked_at),\n    )\n    conn.commit()",
+        "plain_words": "This is the notebook where you jot down 'last time I checked, the kettle was $44.99.' Without it, every run would compare today's price to nothing, and nothing would ever count as a drop.",
+        "field_term": "idempotent write",
+        "field_definition": "An idempotent write is a write that produces the same end state no matter how many times it runs with the same input, here by updating the existing row instead of inserting a duplicate.",
+        "why_fde_cares": "This is the simplest version of 'state that outlives one run', the same concept behind a production cache, a feature store, or an agent's memory table, and getting the idempotency right here is exactly the habit that scales up.",
+        "bridge": "It's the same idea as pandas' DataFrame.set_index(...).combine_first(...) when merging today's data into a running table keyed by an id: the new value replaces the old one for that key instead of piling up duplicates.",
+        "check_question": "What would happen if record_price() were called twice in a row for the same retailer and sku but with two different prices?",
+        "check_answer": "The ON CONFLICT clause means the second call updates the same row rather than inserting a second one, so the table ends up with only the price and checked_at from the second call. The first call's price is simply overwritten, not preserved as history."
+      }
     },
     {
       "component_id": "notifier",
@@ -126,7 +200,19 @@
       "why_fde_cares": "The gap between 'writes a file that looks like an email' and 'actually sends an email' is exactly the gap between a demo and a production system - FDEs are trained to ask 'does this really deliver, or does it just print?' the moment they see a notifier.",
       "typical_gaps_present": ["no-real-delivery", "no-delivery-confirmation", "no-dedup"],
       "questions_for_learner": [],
-      "resources": ["youtube-system-design-course-freecodecamp"]
+      "resources": ["youtube-system-design-course-freecodecamp"],
+      "lesson": {
+        "where": "In src/notify.py, the function write_email() is the person at the end of the line who writes the sticky note: it formats one alert and saves it as a text file in outbox/.",
+        "snippet_path": "src/notify.py:30-35",
+        "snippet": "        f\"${current_price:.2f} ({drop_pct:.1f}% off).\\n\"\n        f\"Checked at: {checked_at}\\n\"\n    )\n    path.write_text(body)\n    print(f\"[notify] wrote {path}\")\n    return path",
+        "plain_words": "This writes yourself a sticky note that looks like an email and puts it on your desk. Here, 'your desk' is the outbox/ folder, and the sticky note is a plain text file that is never actually sent anywhere.",
+        "field_term": "notifier",
+        "field_definition": "A notifier is the component that turns an internal decision into an outbound message, standing here for a real delivery channel like SMTP or a webhook.",
+        "why_fde_cares": "The gap between 'writes a file that looks like an email' and 'actually sends an email' is exactly the gap between a demo and a production system, and FDEs are trained to ask which one they're looking at the moment they see a notifier.",
+        "bridge": "It's the same distinction as print()-ing a plot to a notebook cell versus actually pushing it to a dashboard someone else can see: one proves the logic works, the other proves it reaches a person.",
+        "check_question": "If write_email() ran twice in one day for the exact same price drop on the same item, what would end up in outbox/?",
+        "check_answer": "Two separate .txt files, since the filename includes the timestamp and there's no check for an existing alert on that item. Both would look like real, separate price-drop emails even though they describe the same event."
+      }
     },
     {
       "component_id": "digest-generator",
@@ -142,7 +228,19 @@
       "why_fde_cares": "This is the one place in the whole build where 'do we even need a model here?' has a real, defensible answer both ways - and showing you can write the deterministic fallback path, not just the happy path, is exactly the kind of production instinct an FDE interview probes for.",
       "typical_gaps_present": ["no-retry-on-api-failure", "no-schema-validation-of-model-output", "no-cost-tracking", "no-eval-comparing-llm-vs-fallback"],
       "questions_for_learner": [],
-      "resources": ["anthropic-building-effective-agents", "openai-practical-guide-to-building-agents"]
+      "resources": ["anthropic-building-effective-agents", "openai-practical-guide-to-building-agents"],
+      "lesson": {
+        "where": "In src/digest.py, the function build_digest() is the gate in front of the model: it checks for an API key, tries the LLM if one is present, and falls back to a template if the key is missing or the call fails.",
+        "snippet_path": "src/digest.py:61-67",
+        "snippet": "def build_digest(alerts: list[dict]) -> str:\n    if os.environ.get(\"ANTHROPIC_API_KEY\"):\n        try:\n            return _llm_digest(alerts)\n        except Exception as exc:  # pragma: no cover - no network in graded run\n            return _fallback_digest(alerts) + f\"\\n(LLM digest failed: {exc})\"\n    return _fallback_digest(alerts)",
+        "plain_words": "It's asking a smart friend to turn your list of price drops into one friendly paragraph, and taking whatever they say the first time, no back-and-forth, no fact-checking, no second try. If the friend isn't available, you use a template you wrote yourself instead.",
+        "field_term": "single-pass LLM call",
+        "field_definition": "A single-pass LLM call sends one prompt and uses the one completion that comes back directly, with no tools, no loop, and no feedback step.",
+        "why_fde_cares": "This is the one place in the build where 'do we even need a model here?' has a real, defensible answer either way, and showing a working deterministic fallback, not just a happy path, is exactly the production instinct an FDE interview probes for.",
+        "bridge": "It's the same shape as calling a single sklearn model.predict() on one input and using the output as-is: one call, one answer, no iteration or self-correction involved.",
+        "check_question": "What does build_digest() return if ANTHROPIC_API_KEY is set but the network call inside _llm_digest() times out?",
+        "check_answer": "The except Exception block catches the timeout, so build_digest() returns the deterministic fallback digest with the failure reason appended in parentheses. It never crashes the run just because the model call failed."
+      }
     }
   ],
   "edges": [

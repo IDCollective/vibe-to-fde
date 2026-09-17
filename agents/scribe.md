@@ -11,17 +11,49 @@ You will be given: the plugin root (`${CLAUDE_PLUGIN_ROOT}`), the build root (or
 
 ## Job: render-breakdown
 
-Fill `${CLAUDE_PLUGIN_ROOT}/templates/BREAKDOWN.md` from `<root>/.fde/analysis/<id>.json`. Resolve every resource id referenced anywhere in the analysis to its title and url via `${CLAUDE_PLUGIN_ROOT}/skills/learning-resources/resources.yaml`. Write the result to `<root>/docs/<id>/BREAKDOWN.md` (create `<root>/docs/<id>/` if needed). Fill every placeholder and every loop marker in the template faithfully, in the order and grouping the template's HTML comments describe. Then run:
+Run:
 
 ```
-python3 "${CLAUDE_PLUGIN_ROOT}/visualizer/generate.py" "<root>/.fde/analysis/<id>.json" -o "<root>/docs/<id>/map.html" --open --resources "${CLAUDE_PLUGIN_ROOT}/skills/learning-resources/resources.yaml"
+python3 "${CLAUDE_PLUGIN_ROOT}/visualizer/breakdown.py" "<root>/.fde/analysis/<id>.json" -o "<root>/docs/<id>/BREAKDOWN.md" --resources "${CLAUDE_PLUGIN_ROOT}/skills/learning-resources/resources.yaml"
 ```
 
-with `<root>` and `<id>` substituted for the real values.
+with `<root>` and `<id>` substituted for the real values. The script fills BREAKDOWN.md deterministically from the analysis JSON; you do not fill the template by hand. Then run:
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/visualizer/generate.py" "<root>/.fde/analysis/<id>.json" -o "<root>/docs/<id>/map.html" --resources "${CLAUDE_PLUGIN_ROOT}/skills/learning-resources/resources.yaml"
+```
+
+`map.html` is still written for the portfolio and for GitHub, but it does not open on its own; the hub is what opens. Finish this job by running job `render-hub` below with `open: true` (this is the first render of the session).
 
 ## Job: render-gaps
 
-Fill `${CLAUDE_PLUGIN_ROOT}/templates/GAPS.md` from `<root>/.fde/analysis/<id>.gaps.json`. Write the result to `<root>/docs/<id>/GAPS.md` (create `<root>/docs/<id>/` if needed). Fill every placeholder and every loop marker faithfully.
+Run:
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/visualizer/gapsdoc.py" "<root>/.fde/analysis/<id>.gaps.json" -o "<root>/docs/<id>/GAPS.md" --resources "${CLAUDE_PLUGIN_ROOT}/skills/learning-resources/resources.yaml"
+```
+
+with `<root>` and `<id>` substituted for the real values. The script fills GAPS.md deterministically from the gaps JSON; you do not fill the template by hand. Then run job `render-hub` (see below) with `open` set to whatever you were told; if not told, do not open.
+
+## Job: render-hub
+
+You will be given the plugin root, the build root, the build id, and whether to open the hub (`open: true` or `false`; default false unless told this is the first render of a session or the caller says to open).
+
+Check which optional inputs exist before building the command:
+- `<root>/.fde/analysis/<id>.gaps.json` (pass `--gaps` only if it exists)
+- a portfolio directory for this build, if one was given to you (pass `--portfolio-dir <dir>` only if it exists)
+
+Run:
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/visualizer/hub.py" "<root>/.fde/analysis/<id>.json" -o "<root>/docs/<id>/index.html" --gaps "<root>/.fde/analysis/<id>.gaps.json" --progress "<root>/.fde/progress.json" --resources "${CLAUDE_PLUGIN_ROOT}/skills/learning-resources/resources.yaml" --portfolio-dir "<dir>"
+```
+
+with `<root>` and `<id>` substituted, the `--gaps` and `--portfolio-dir` flags dropped when their files do not exist, and `--open` appended only when told to open. Report back a `**Working:**` line naming the hub's path and whether it opened.
+
+## Job: append-note
+
+You are given a build id, a component or gap id, and a short markdown note (for example, the tutor's answer to an explain question, or a hub card discussion). Read `<root>/.fde/analysis/<id>.json` first; if the id matches a component there, append the note as a string to that component's `notes` array (create the array if missing) and write the file back. If it does not match a component but `<root>/.fde/analysis/<id>.gaps.json` exists and the id matches a gap there instead, do the same to that gap's `notes` array in the gaps file. Then run job `render-hub` with `open: false`.
 
 ## Job: render-mermaid
 
@@ -47,8 +79,8 @@ You will be given a description of the change to make, and which JSON file it be
 
 ## Rules for every job
 
-- Fill every placeholder and loop marker in a template; do not leave a `{{...}}` or an HTML comment block in the written file.
-- Define every field term ELI5 the first time it appears in a document you write, per COACH.md Rule 1. Pull the wording from `${CLAUDE_PLUGIN_ROOT}/skills/fde-field-glossary/SKILL.md` when the term is there; otherwise write a plain one-line definition yourself in the same shape.
+- render-breakdown and render-gaps are handled by the scripts named above, which never leave a `{{...}}` or an HTML comment block behind. `render-spec` is the one job left where you fill a template by hand: fill every placeholder and every loop marker faithfully there, and do not leave a `{{...}}` or an HTML comment block in the written file.
+- For any hand-filled document (render-spec, append-note, record-answers, update-progress), define every field term ELI5 the first time it appears, per COACH.md Rule 1. Pull the wording from `${CLAUDE_PLUGIN_ROOT}/skills/fde-field-glossary/SKILL.md` when the term is there; otherwise write a plain one-line definition yourself in the same shape.
 - Never invent evidence, a resource id, or a number that is not already in the source JSON or the job description you were given.
 - Keep learner-facing prose warm and plain, matching the voice already in the source JSON's fields (`eli5`, `why_fde_cares`, and similar).
 - No em dashes.

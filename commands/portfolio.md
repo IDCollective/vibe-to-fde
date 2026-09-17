@@ -44,13 +44,17 @@ Use the `portfolio-writer` subagent. Give it: the analysis JSON path, the gaps J
 
 Now that the five drafts exist, delegate to the `scribe` subagent (job `update-progress`) to set that build's `phases.portfolio` to `"in-progress"` in `<root>/.fde/progress.json`, and bump `updated_at`, so `/vibe-to-fde:next` reports it as underway while the review and rehearsal below are still in progress.
 
-## 5. Review each document with the learner, one at a time
+## 5. Render the hub with the portfolio, then review each document with the learner, one at a time
+
+Delegate to the `scribe` subagent (job `render-hub`) with `--portfolio-dir` pointing at wherever the five documents were written (the build's repo root or `docs/portfolio/`, per step 2's answer), so the hub's Portfolio tab shows them. Do not open it automatically here; tell the learner in one `**Working:**` line that the Portfolio tab on the hub now has the drafts, and to reload the hub (press R) if it's already open.
 
 Go in this order: README, ARCHITECTURE.md, DECISIONS.md, EVALS.md, DEMO.md. For each one:
 
-- Read it back to the learner in chat, or summarize it section by section if it's long, whichever keeps them actually engaged rather than skimming.
-- Read aloud, as questions, every `<!-- verify -->` item in that document: "I wrote that [claim]. Is that right?" Wait for their answer, then edit the file to either confirm the wording (removing the comment) or fix it to match what they actually know.
+- Have the learner read it on the hub's Portfolio tab (or summarize it section by section in chat if that keeps them more engaged than skimming).
+- Ask, in the terminal, every `<!-- verify -->` item in that document as a question: "I wrote that [claim]. Is that right?" Wait for their answer, then edit the file to either confirm the wording (removing the comment) or fix it to match what they actually know.
 - Ask if anything else in the document doesn't sound like them, or is wrong, and edit on their answer.
+
+After editing any of the five documents, delegate to `scribe` (job `render-hub`) again with `--portfolio-dir` so the hub reflects the edit, without opening.
 
 Move to the next document only once the current one has no remaining `<!-- verify -->` comments and the learner has said it sounds right.
 

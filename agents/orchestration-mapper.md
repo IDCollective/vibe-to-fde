@@ -30,6 +30,10 @@ For every outside thing the build talks to (LLM provider, database, vector store
 - `used_by`: the component ids that talk to it.
 - `credentials_handling`: how credentials get to this service in the code, `env var`, `hard-coded` (flag it plainly, never print the actual value), `secrets manager`, or `unknown` if you can't tell.
 
+## Tour order
+
+Once the edges are written, set or refine `summary.tour_order`: an array of `component_id`s in the order a walkthrough should visit them, following the edges from entry points to outputs. Start at the component(s) reached from `build.entry_points`, follow the main line of `triggers`/`calls`/`delegates-to` edges through to whatever writes or notifies at the end, and put any side branch (a gate, a store that's only read and written along the way, an optional LLM call) right after the point on the main line where it actually gets reached, not off to one side. If `pattern-classifier` already wrote a first pass at `tour_order`, treat it as a draft and correct it against the real edges rather than leaving it unchecked.
+
 ## Summary
 
 In your reply to whoever called you (not just the JSON), explain in plain ELI5 language how the pieces of this build communicate, delegate, execute, and share context, in that order. Keep it to a few sentences per idea: first how components hand things to each other (communicate/delegate), then what actually runs where (execute), then any place they read or write shared state (share context). Point out anything odd you noticed while tracing this, a component that never gets called, a silent dependency on an external service nobody mentioned, a place where error handling is missing between two steps.

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vibe-to-fde/gaps",
+  "title": "Gap audit produced by /vibe-to-fde:gaps, documented from the shape gap-auditor.md writes",
+  "type": "object",
+  "required": ["build_id", "generated_at", "has_llm", "applicable_sections", "gaps", "strengths", "summary"],
+  "properties": {
+    "build_id": { "type": "string", "description": "matches build.id in the companion analysis JSON" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "has_llm": { "type": "boolean" },
+    "applicable_sections": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["harness", "loop", "evals", "observability", "safety", "release", "reliability"] },
+      "description": "reliability only for a has_llm: false build; any of the LLM sections may also apply for a has_llm: true build"
+    },
+    "gaps": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": ["gap_id", "section", "title", "severity", "severity_reason", "component_ids", "evidence", "eli5", "field_definition", "why_it_matters_here", "smallest_fix", "how_to_measure", "resources", "status", "learner_notes"],
+        "properties": {
+          "gap_id": { "type": "string", "description": "kebab-case, unique within the build" },
+          "section": { "type": "string", "enum": ["harness", "loop", "evals", "observability", "safety", "release", "reliability"] },
+          "title": { "type": "string", "description": "short, specific title naming the checklist item" },
+          "severity": { "type": "string", "enum": ["critical", "high", "medium", "low"] },
+          "severity_reason": { "type": "string", "description": "why this severity, per the skill's blast-radius/correctness/cost/quality/polish ordering" },
+          "component_ids": { "type": "array", "items": { "type": "string" }, "description": "ids from the analysis this gap touches" },
+          "evidence": { "type": "array", "items": { "type": "string" }, "description": "path:line" },
+          "eli5": { "type": "string", "description": "everyday analogy, said before the field term" },
+          "field_definition": { "type": "string", "description": "what an FDE actually calls this" },
+          "why_it_matters_here": { "type": "string", "description": "concrete, tied to this build's own code and evidence, not generic" },
+          "smallest_fix": { "type": "string", "description": "the minimal change in plain words, no code yet" },
+          "how_to_measure": { "type": "string", "description": "the number they would report after fixing it" },
+          "resources": { "type": "array", "items": { "type": "string" }, "description": "ids from skills/learning-resources/resources.yaml" },
+          "status": { "type": "string", "enum": ["open", "fixed", "skipped"] },
+          "learner_notes": { "type": "string" },
+          "lesson": {
+            "type": "object",
+            "description": "everything a hub gap card needs to teach this gap: real code first, then plain words, then the field term, then why it matters, then a self-check",
+            "properties": {
+              "where": { "type": "string", "description": "one plain sentence introducing the code: which file, which function or block, and what its job is" },
+              "snippet_path": { "type": "string", "description": "path:start-end for the snippet below, matching one of the gap's evidence entries" },
+              "snippet": { "type": "string", "description": "the actual code, verbatim, 3 to 10 lines, copied from the cited evidence" },
+              "plain_words": { "type": "string", "description": "the everyday analogy, no jargon" },
+              "field_term": { "type": "string", "description": "the one term the learner should walk away with" },
+              "field_definition": { "type": "string" },
+              "why_it_matters_here": { "type": "string" },
+              "smallest_fix": { "type": "string", "description": "the smallest fix, in plain words" },
+              "how_to_measure": { "type": "string" },
+              "check_question": { "type": "string", "description": "asks how they would measure the fix, or what breaks without it; never yes/no" },
+              "check_answer": { "type": "string", "description": "a model answer in two or three sentences, shown on reveal" }
+            }
+          }
+        }
+      }
+    },
+    "strengths": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "evidence", "why_it_is_credible"],
+        "properties": {
+          "title": { "type": "string" },
+          "evidence": { "type": "array", "items": { "type": "string" } },
+          "why_it_is_credible": { "type": "string" }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["one_sentence", "counts_by_severity", "top_three_gap_ids"],
+      "properties": {
+        "one_sentence": { "type": "string", "description": "the shape of this build's gaps, in plain words" },
+        "counts_by_severity": {
+          "type": "object",
+          "required": ["critical", "high", "medium", "low"],
+          "properties": {
+            "critical": { "type": "integer" },
+            "high": { "type": "integer" },
+            "medium": { "type": "integer" },
+            "low": { "type": "integer" }
+          }
+        },
+        "top_three_gap_ids": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

@@ -73,3 +73,7 @@ Copy the exact error text you see and send it to the repo owner; that is the fas
 ## One more thing
 
 This is an early version of the plugin. If something feels confusing, slow, or wrong, that is useful information, not a bother, tell the repo owner. Your feedback shapes what the next version looks like.
+
+## How to read what the coach says
+
+Lines that start with **Working:** are the coach telling you what it is doing in the background (reading your code, drawing the map). You do not need to respond to those. Plain paragraphs are teaching. Anything that starts with **Your turn:** is a question or an action for you, and it is always the last thing in the message. If a message ends with **Nothing needed from you yet**, just wait.

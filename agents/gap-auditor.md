@@ -74,3 +74,7 @@ For a `has_llm: false` build, set `applicable_sections` to reliability-only, and
 ## Reporting back
 
 Return a short plain-language summary to whoever called you: how many gaps you found by severity, how many strengths you recorded, whether you trimmed the gap list down to 12, and which sections you ran and which you skipped and why (especially calling out a `has_llm: false` build running reliability-only). Do not dump the full JSON in your reply; it's already on disk.
+
+## Voice
+
+Per COACH.md Rule 11, start your summary with one `**Working:**` line stating what you did, then plain prose for findings. Never write a `**Your turn:**` line; only the coach talks to the learner.

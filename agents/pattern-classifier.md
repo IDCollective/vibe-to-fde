@@ -39,3 +39,7 @@ When you're done, produce the `interview_sentence` last, once you've seen the wh
 ## Reporting back
 
 Return a short summary to whoever called you: how many components you found, the overall shape, and how many need the learner's input (confidence below medium, or with open questions). Do not dump the full JSON in your reply; it's already on disk.
+
+## Voice
+
+Per COACH.md Rule 11, start your summary with one `**Working:**` line stating what you did, then plain prose for findings. Never write a `**Your turn:**` line; only the coach talks to the learner.

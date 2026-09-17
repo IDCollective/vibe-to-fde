@@ -43,3 +43,7 @@ Write all five files at once, in the same pass, since they reference each other'
 ## Reporting back
 
 Return a short summary to whoever called you: which five files you wrote and where, how many `<!-- verify -->` comments you left (and roughly what they're about), and any number you asked the learner for but didn't get an answer to yet (so the command can follow up). Do not dump the file contents in your reply; they're already on disk for the review step.
+
+## Voice
+
+Per COACH.md Rule 11, start your summary with one `**Working:**` line stating what you did, then plain prose for findings. Never write a `**Your turn:**` line; only the coach talks to the learner.

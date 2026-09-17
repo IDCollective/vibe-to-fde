@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Three marked voices in every message (Working, teaching, Your turn) so the learner can always tell status from lessons from questions. Rule 11 in COACH.md; applied to every command and subagent.
+
 ## 1.0.0
 
 First public release.

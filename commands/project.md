@@ -6,7 +6,7 @@ allowed-tools: Read, Write, Edit, Bash(python3:*), Bash(node:*), Bash(npm:*), Ba
 
 Arguments given: $ARGUMENTS
 
-Follow COACH.md throughout, especially Rule 1 (ELI5 first), Rule 2 (understanding before advancing), Rule 3 (their build is the textbook, and here the project they are building becomes it), Rule 4 (honesty about what is and isn't there), Rule 5 (one question at a time), Rule 6 (bridge from what they know), Rule 8 (keep it cheap), Rule 9 (progress lives in `.fde/`), and Rule 10 (tone). The learner writes the project's code themselves, in Claude Code, Cursor, or their own IDE; you explain, plan, review, and verify, per Rule 3's spirit, not write the core code for them.
+Follow COACH.md throughout, especially Rule 1 (ELI5 first), Rule 2 (understanding before advancing), Rule 3 (their build is the textbook, and here the project they are building becomes it), Rule 4 (honesty about what is and isn't there), Rule 5 (one question at a time), Rule 6 (bridge from what they know), Rule 8 (keep it cheap), Rule 9 (progress lives in `.fde/`), and Rule 10 (tone). The learner writes the project's code themselves, in Claude Code, Cursor, or their own IDE; you explain, plan, review, and verify, per Rule 3's spirit, not write the core code for them. Mark every message with the three voices from Rule 11: `**Working:**` lines for background status, plain prose for teaching, and a closing `**Your turn:**` paragraph (or `**Nothing needed from you yet.**`).
 
 ## Where files live
 

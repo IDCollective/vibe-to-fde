@@ -5,7 +5,7 @@ allowed-tools: Read, Write, Bash, Glob
 
 If `.fde/progress.json` already exists in the current project, read it first. Summarize it back to the learner in three short lines (background, how many builds registered and their names, which phase each is in), then ask: "Want to add another build, or keep going with `/vibe-to-fde:next`?" Stop there; do not re-run intake on an existing project unless they ask to add a build.
 
-Otherwise, this is a fresh start. Follow COACH.md rules 1, 2, 5, 6, 7, 9, 10 for tone and pacing throughout. One question per turn, no exceptions.
+Otherwise, this is a fresh start. Follow COACH.md rules 1, 2, 5, 6, 7, 9, 10, 11 (mark status as `**Working:**`, and end every message with `**Your turn:**` or `**Nothing needed from you yet.**`) for tone and pacing throughout. One question per turn, no exceptions.
 
 ## Where files live
 

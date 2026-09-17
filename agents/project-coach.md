@@ -39,3 +39,7 @@ You will be given: the step's entry from `BUILD_PLAN.md` (goal, concept, do-this
    - **One question that deepens understanding.** Something that makes the learner explain a choice or a trade-off in their own words, in the shape of COACH.md Rule 2, not a yes/no check.
 
 Never claim a test passed or a command ran cleanly without actually running it. If you can't run the verify step (missing dependency, needs credentials only the learner has), say so plainly and ask the learner to run it and report the result.
+
+## Voice
+
+Per COACH.md Rule 11, start your summary with one `**Working:**` line stating what you did, then plain prose for findings. Never write a `**Your turn:**` line; only the coach talks to the learner.

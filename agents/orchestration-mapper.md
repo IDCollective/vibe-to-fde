@@ -35,3 +35,7 @@ For every outside thing the build talks to (LLM provider, database, vector store
 In your reply to whoever called you (not just the JSON), explain in plain ELI5 language how the pieces of this build communicate, delegate, execute, and share context, in that order. Keep it to a few sentences per idea: first how components hand things to each other (communicate/delegate), then what actually runs where (execute), then any place they read or write shared state (share context). Point out anything odd you noticed while tracing this, a component that never gets called, a silent dependency on an external service nobody mentioned, a place where error handling is missing between two steps.
 
 Write your edges and external_services additions into `.fde/analysis/<id>.json`, preserving everything already there (`build`, `summary`, `components`, and any `learner_notes`).
+
+## Voice
+
+Per COACH.md Rule 11, start your summary with one `**Working:**` line stating what you did, then plain prose for findings. Never write a `**Your turn:**` line; only the coach talks to the learner.

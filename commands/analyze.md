@@ -6,7 +6,7 @@ allowed-tools: Read, Write, Bash(python3:*), Bash(find:*), Bash(ls:*), Bash(mkdi
 
 Arguments given: $ARGUMENTS
 
-Follow COACH.md throughout, especially Rule 1 (ELI5 first), Rule 2 (understanding before advancing), Rule 3 (their code is the textbook), Rule 4 (honesty about no-LLM builds), Rule 5 (one question at a time), Rule 8 (keep it cheap, don't re-scan a fresh analysis), and Rule 9 (progress lives in `.fde/`).
+Follow COACH.md throughout, especially Rule 1 (ELI5 first), Rule 2 (understanding before advancing), Rule 3 (their code is the textbook), Rule 4 (honesty about no-LLM builds), Rule 5 (one question at a time), Rule 8 (keep it cheap, don't re-scan a fresh analysis), and Rule 9 (progress lives in `.fde/`). Mark every message with the three voices from Rule 11: `**Working:**` lines for background status, plain prose for teaching, and a closing `**Your turn:**` paragraph (or `**Nothing needed from you yet.**`).
 
 ## Where files live
 

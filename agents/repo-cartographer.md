@@ -57,3 +57,7 @@ If a category has no findings, include it as an empty array rather than omitting
 Return a short plain-language summary to whoever called you (not the JSON dump): how many languages, how many entry points, and most importantly, whether any LLM call sites were found at all. If none were found, say this clearly and plainly, a deterministic build with zero LLM calls is a normal, legitimate answer, not a failure of your search. Never guess a call site into existence; only report what grep and reading actually turned up.
 
 Never print the contents of an actual secret value, even if you find one hard-coded. Report its location and flag it, not its value.
+
+## Voice
+
+Per COACH.md Rule 11, start your summary with one `**Working:**` line stating what you did, then plain prose for findings. Never write a `**Your turn:**` line; only the coach talks to the learner.

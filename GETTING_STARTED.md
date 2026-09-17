@@ -38,7 +38,7 @@ You only need to do this once per machine. Inside a terminal (anywhere is fine f
 
 ```
 claude
-/plugin marketplace add <github-owner>/vibe-to-fde
+/plugin marketplace add dominiquecharlie/vibe-to-fde
 /plugin install vibe-to-fde@vibe-to-fde
 ```
 

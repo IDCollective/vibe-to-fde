@@ -20,7 +20,7 @@ This repo can be public or private. Either way, pick one of two ways in:
 
 ```
 claude
-/plugin marketplace add <github-owner>/vibe-to-fde
+/plugin marketplace add dominiquecharlie/vibe-to-fde
 /plugin install vibe-to-fde@vibe-to-fde
 ```
 
@@ -101,7 +101,7 @@ Want to add a pattern, fix a rough edge, or improve a coaching flow? See `CONTRI
 
 This is an early release, tested end to end on two example builds (`examples/price-alert-toy` and `examples/speedtest-toy`). It has not yet been run against a wide range of real builds. If you try it on your own, feedback on what confused you or broke is exactly what shapes the next version, more useful than praise.
 
-Note for the repo owner: once this repo has a GitHub home, add `"repository"` and `"homepage"` fields with its URL to `.claude-plugin/plugin.json` so the plugin manager can link to it.
+The plugin manifest links to this repository at https://github.com/dominiquecharlie/vibe-to-fde.
 
 ## License
 

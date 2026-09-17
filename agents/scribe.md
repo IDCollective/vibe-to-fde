@@ -14,7 +14,7 @@ You will be given: the plugin root (`${CLAUDE_PLUGIN_ROOT}`), the build root (or
 Fill `${CLAUDE_PLUGIN_ROOT}/templates/BREAKDOWN.md` from `<root>/.fde/analysis/<id>.json`. Resolve every resource id referenced anywhere in the analysis to its title and url via `${CLAUDE_PLUGIN_ROOT}/skills/learning-resources/resources.yaml`. Write the result to `<root>/docs/<id>/BREAKDOWN.md` (create `<root>/docs/<id>/` if needed). Fill every placeholder and every loop marker in the template faithfully, in the order and grouping the template's HTML comments describe. Then run:
 
 ```
-python3 "${CLAUDE_PLUGIN_ROOT}/visualizer/generate.py" "<root>/.fde/analysis/<id>.json" -o "<root>/docs/<id>/map.html" --resources "${CLAUDE_PLUGIN_ROOT}/skills/learning-resources/resources.yaml"
+python3 "${CLAUDE_PLUGIN_ROOT}/visualizer/generate.py" "<root>/.fde/analysis/<id>.json" -o "<root>/docs/<id>/map.html" --open --resources "${CLAUDE_PLUGIN_ROOT}/skills/learning-resources/resources.yaml"
 ```
 
 with `<root>` and `<id>` substituted for the real values.

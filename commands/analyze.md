@@ -50,7 +50,7 @@ If there are no such components, skip this step and say so.
 
 Delegate to the `scribe` subagent (job `render-breakdown`), giving it the plugin root, the build root, and the build id. It fills `${CLAUDE_PLUGIN_ROOT}/templates/BREAKDOWN.md` from the analysis JSON, writes `<root>/docs/<id>/BREAKDOWN.md`, and generates `<root>/docs/<id>/map.html`. Every term that appears in BREAKDOWN.md gets defined ELI5 first per Rule 1, and its "terms used in this document" glossary section lists every term actually used, not the whole glossary.
 
-Tell the learner to open `<root>/docs/<id>/map.html` in their browser, and that clicking any box explains that piece in plain language.
+The scribe opens the map in the learner's browser automatically. Tell them, in one Working line, that the map just opened in a browser tab (and where the file lives in case it did not: `<root>/docs/<id>/map.html`, double-click to open), and that clicking any box explains that piece in plain language. Do not paste an `open` command for them to run. End that message with a `**Your turn:**` asking them to confirm they can see the map, and wait. Only after they confirm does the walkthrough begin, in a new message. Never restart or repeat a walkthrough section once you have started it; if you realize you left something out, add it after, in its own paragraph.
 
 ## 7. Walk through the map together
 

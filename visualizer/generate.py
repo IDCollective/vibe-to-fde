@@ -689,6 +689,7 @@ def main() -> None:
     parser.add_argument("analysis", help="Path to analysis.json")
     parser.add_argument("-o", "--output", required=True, help="Path to write the HTML file to")
     parser.add_argument("--resources", help="Optional path to skills/learning-resources/resources.yaml")
+    parser.add_argument("--open", action="store_true", help="Open the finished map in the default browser")
     args = parser.parse_args()
 
     analysis_path = Path(args.analysis)
@@ -722,6 +723,14 @@ def main() -> None:
     n_comp = len(data["components"])
     n_edge = len(data.get("edges", []))
     print(f"Wrote {output_path}, mapped {n_comp} component(s) and {n_edge} edge(s) for '{build_name}'.")
+    if args.open:
+        import webbrowser
+        opened = False
+        try:
+            opened = webbrowser.open(Path(output_path).resolve().as_uri())
+        except Exception:
+            opened = False
+        print("Opened the map in your browser." if opened else "Could not open a browser automatically; open the file above by double-clicking it.")
 
 
 if __name__ == "__main__":

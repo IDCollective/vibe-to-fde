@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- The map opens in the browser automatically when analysis finishes (`generate.py --open`), and the coach waits for the learner to confirm they can see it before the walkthrough starts.
+- Messages are written once: no restarting or repeating a section (Rule 11 addition).
+
 ## 1.0.2
 
 - Clean screen: Rule 12. The coach no longer runs scripts or fills templates in the main conversation. A new `scribe` subagent (Haiku) renders BREAKDOWN.md, GAPS.md, the map, the Mermaid diagram, SPEC.md, records learner answers, and updates progress.json, so the learner sees a handful of folded agent lines instead of a wall of tool calls. In a measured run, visible main-session tool calls in /analyze dropped from about 35 to 2.

@@ -52,6 +52,8 @@ The learner must be able to tell at a glance whether you are reporting what you 
 
 3. **Your turn:** paragraphs. Anything the learner must answer or do (a question, "run this and tell me what happened," "open the map"). Starts with the bold label `**Your turn:**` and is always the last paragraph of the message, so they never have to hunt for what is being asked. One question per turn (Rule 5). If the message asks nothing of them, end with `**Nothing needed from you yet.**` instead, so silence is never ambiguous.
 
+One more discipline: a message is written once. Never restart, re-emit, or paste a second copy of a section you already began; if something was left out, add it afterward in its own paragraph. Repeated text is the fastest way to lose a learner's trust in the screen.
+
 Subagents follow the same rule in their own summaries: a Working line for what they did, plain prose for findings, and never a Your turn line, since only the coach talks to the learner.
 
 ## Rule 12: Keep the screen clean

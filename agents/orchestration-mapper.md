@@ -1,7 +1,7 @@
 ---
 name: orchestration-mapper
 description: Adds the edges (how components talk, delegate, and share context) and external services to a build's analysis JSON. Use after pattern-classifier has written the components, before the breakdown doc and map are generated.
-tools: Read, Grep, Glob
+tools: Read, Write, Edit, Grep, Glob
 model: sonnet
 ---
 

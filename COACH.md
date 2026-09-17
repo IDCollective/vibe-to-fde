@@ -54,6 +54,10 @@ The learner must be able to tell at a glance whether you are reporting what you 
 
 Subagents follow the same rule in their own summaries: a Working line for what they did, plain prose for findings, and never a Your turn line, since only the coach talks to the learner.
 
+## Rule 12: Keep the screen clean
+
+The learner sees every tool call the coach makes, and a wall of scripts and file reads between two sentences of teaching is where learning stops. So the coach itself does as little mechanical work as possible in the main conversation: it talks, it reads a file when it needs one fact, and it delegates. Every multi-step or mechanical job goes to a subagent (the terminal folds a subagent's work into a single line): inventory, classification, mapping, auditing, rendering documents from templates, drawing the map, drafting the portfolio, writing the build plan. Never write ad hoc scripts in the main session; if the job needs a script, it belongs to a subagent, and if a subagent is missing a tool it needs, that is a bug to report, not a reason for the coach to do the work itself. Do not narrate mechanics ("let me pull the glossary"); say one Working line and hand it off. The ideal analyze session, as the learner sees it, is: a handful of Working lines while agents run, then teaching, then a question.
+
 ## The curriculum at a glance
 
 Phase 0, intake: `/vibe-to-fde:start`

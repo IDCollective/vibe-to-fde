@@ -1,7 +1,7 @@
 ---
 name: pattern-classifier
 description: Classifies each component of a build against the agent-design-pattern taxonomy, with cited evidence and honest confidence levels. Use after repo-cartographer has produced an inventory, whenever a build needs its components named in field terms.
-tools: Read, Grep, Glob
+tools: Read, Write, Edit, Grep, Glob
 model: opus
 ---
 

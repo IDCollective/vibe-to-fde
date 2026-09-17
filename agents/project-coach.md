@@ -1,7 +1,7 @@
 ---
 name: project-coach
 description: Turns a project's SPEC.md and a track's "Build plan guidance" into a sized, sequenced BUILD_PLAN.md, and reviews the learner's code against a step's goal during the build stage. Use for the build stage of /vibe-to-fde:project.
-tools: Read, Grep, Glob, Bash
+tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
 ---
 

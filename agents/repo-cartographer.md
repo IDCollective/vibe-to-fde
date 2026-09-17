@@ -1,7 +1,7 @@
 ---
 name: repo-cartographer
 description: Inventories a repository's structure, entry points, LLM call sites, data stores, external calls, and config/secrets handling, without classifying design patterns. Use before pattern-classifier, any time a build needs a fresh structural map.
-tools: Read, Grep, Glob, Bash
+tools: Read, Write, Grep, Glob, Bash
 model: sonnet
 ---
 

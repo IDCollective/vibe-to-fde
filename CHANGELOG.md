@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Clean screen: Rule 12. The coach no longer runs scripts or fills templates in the main conversation. A new `scribe` subagent (Haiku) renders BREAKDOWN.md, GAPS.md, the map, the Mermaid diagram, SPEC.md, records learner answers, and updates progress.json, so the learner sees a handful of folded agent lines instead of a wall of tool calls. In a measured run, visible main-session tool calls in /analyze dropped from about 35 to 2.
+- Classifier, mapper, gap auditor, and cartographer now have Write and Edit, so they save their own output instead of the coach doing it by hand.
+
 ## 1.0.1
 
 - Three marked voices in every message (Working, teaching, Your turn) so the learner can always tell status from lessons from questions. Rule 11 in COACH.md; applied to every command and subagent.

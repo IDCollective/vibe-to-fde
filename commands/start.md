@@ -1,6 +1,6 @@
 ---
 description: Phase 0 intake. Register your build(s) and get oriented before the coaching starts.
-allowed-tools: Read, Write, Bash, Glob
+allowed-tools: Read, Write, Bash(git clone:*), Glob
 ---
 
 If `.fde/progress.json` already exists in the current project, read it first. Summarize it back to the learner in three short lines (background, how many builds registered and their names, which phase each is in), then ask: "Want to add another build, or keep going with `/vibe-to-fde:next`?" Stop there; do not re-run intake on an existing project unless they ask to add a build.
@@ -9,7 +9,7 @@ Otherwise, this is a fresh start. Follow COACH.md rules 1, 2, 5, 6, 7, 9, 10, 11
 
 ## Where files live
 
-The build's root folder is home base. Everything this plugin writes goes under that root: `<root>/.fde/progress.json`, `<root>/.fde/analysis/`, and `<root>/docs/<id>/`. If `.fde/progress.json` exists in the current folder, the current folder is the root. If it does not, check whether the learner named a folder in this conversation; if so, use that path as `<root>` for every path below. If neither, ask one question: "Which folder is the build in? Paste the full path (on a Mac you can drag the folder into the terminal window to paste its path)." Then use that as `<root>`. Never write `.fde/` into a folder that is not the build's root. For this command specifically, the folder path the learner gives in question 1 below becomes `<root>`.
+The build's root folder is home base. Everything this plugin writes goes under that root: `<root>/.fde/progress.json`, `<root>/.fde/analysis/`, and `<root>/docs/<id>/`. If `.fde/progress.json` exists in the current folder (check with one Read or Glob, never `ls`), the current folder is the root. If it does not, check whether the learner named a folder in this conversation; if so, use that path as `<root>` for every path below. If neither, ask one question: "Which folder is the build in? Paste the full path (on a Mac you can drag the folder into the terminal window to paste its path)." Then use that as `<root>`. Never write `.fde/` into a folder that is not the build's root. For this command specifically, the folder path the learner gives in question 1 below becomes `<root>`.
 
 ## Opening
 

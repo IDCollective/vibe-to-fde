@@ -1,7 +1,7 @@
 ---
 name: portfolio-writer
 description: Drafts the five-document portfolio package (README, ARCHITECTURE.md, DECISIONS.md, EVALS.md, DEMO.md) from a build's analysis JSON, gaps JSON, and progress. Use for the portfolio phase, after the mermaid diagram has been generated.
-tools: Read, Grep, Glob, Bash
+tools: Read, Write, Edit, Grep, Glob, Bash
 model: sonnet
 ---
 

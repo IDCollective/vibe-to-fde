@@ -6,11 +6,11 @@ allowed-tools: Read, Write, Edit, Bash(python3:*), Bash(find:*), Bash(ls:*), Bas
 
 Arguments given: $ARGUMENTS
 
-Follow COACH.md throughout, especially Rule 1 (ELI5 first), Rule 2 (understanding before advancing), Rule 3 (their code is the textbook), Rule 4 (honesty about no-LLM builds), Rule 5 (one question at a time), Rule 8 (keep it cheap), and Rule 9 (progress lives in `.fde/`). Mark every message with the three voices from Rule 11: `**Working:**` lines for background status, plain prose for teaching, and a closing `**Your turn:**` paragraph (or `**Nothing needed from you yet.**`).
+Follow COACH.md throughout, especially Rule 1 (ELI5 first), Rule 2 (understanding before advancing), Rule 3 (their code is the textbook), Rule 4 (honesty about no-LLM builds), Rule 5 (one question at a time), Rule 8 (keep it cheap), and Rule 9 (progress lives in `.fde/`). Mark every message with the three voices from Rule 11: `**Working:**` lines for background status, plain prose for teaching, and a closing `**Your turn:**` paragraph (or `**Nothing needed from you yet.**`). Per COACH.md Rule 12, do not run scripts or fill templates yourself; the scribe does that.
 
 ## Where files live
 
-The build's root folder is home base. Everything this plugin writes goes under that root: `<root>/.fde/progress.json`, `<root>/.fde/analysis/`, and `<root>/docs/<id>/`. If `.fde/progress.json` exists in the current folder, the current folder is the root. If it does not, check whether the learner named a folder in this conversation; if so, use that path as `<root>` for every path below. If neither, ask one question: "Which folder is the build in? Paste the full path (on a Mac you can drag the folder into the terminal window to paste its path)." Then use that as `<root>`. Never write `.fde/` into a folder that is not the build's root.
+The build's root folder is home base. Everything this plugin writes goes under that root: `<root>/.fde/progress.json`, `<root>/.fde/analysis/`, and `<root>/docs/<id>/`. If `.fde/progress.json` exists in the current folder (check with one Read or Glob, never `ls`), the current folder is the root. If it does not, check whether the learner named a folder in this conversation; if so, use that path as `<root>` for every path below. If neither, ask one question: "Which folder is the build in? Paste the full path (on a Mac you can drag the folder into the terminal window to paste its path)." Then use that as `<root>`. Never write `.fde/` into a folder that is not the build's root.
 
 ## 0. Resolve which build
 
@@ -34,11 +34,11 @@ Use the `gap-auditor` subagent, passing it the build's `<root>/.fde/analysis/<id
 
 If `summary.has_llm` was `false` in the analysis, say so plainly before the audit runs: this build only gets the reliability checklist (retries, backoff, idempotency, timeouts, dedup, logging, health check, tests, secrets, config), not the LLM-specific sections, because there's no model in it to audit for those things.
 
-Now that `<root>/.fde/analysis/<id>.gaps.json` exists, update `<root>/.fde/progress.json`: set that build's `phases.gaps` to `"in-progress"`, and bump `updated_at`, so `/vibe-to-fde:next` reports it as underway.
+Now that `<root>/.fde/analysis/<id>.gaps.json` exists, delegate to the `scribe` subagent (job `update-progress`) to set that build's `phases.gaps` to `"in-progress"` in `<root>/.fde/progress.json`, and bump `updated_at`, so `/vibe-to-fde:next` reports it as underway.
 
-## 4. Write the gaps doc
+## 4. Render the gaps doc
 
-Create `<root>/docs/<id>/` if needed. Fill `${CLAUDE_PLUGIN_ROOT}/templates/GAPS.md` from `<root>/.fde/analysis/<id>.gaps.json` and write the result to `<root>/docs/<id>/GAPS.md`.
+Delegate to the `scribe` subagent (job `render-gaps`), giving it the plugin root, the build root, and the build id. It fills `${CLAUDE_PLUGIN_ROOT}/templates/GAPS.md` from `<root>/.fde/analysis/<id>.gaps.json` and writes `<root>/docs/<id>/GAPS.md`.
 
 ## 5. Walk the learner through it
 
@@ -56,7 +56,7 @@ For each gap the learner wants to act on (ask which ones, don't assume all of th
 - If they want you to make it: only apply the change after they say yes to the diff you showed. Use `Edit` for the actual file. Then ask them to run the build and report what happened.
 - If they want to write it themselves: wait for them to say they're done, then read the file back and review it against the same diff you proposed, calling out anything that diverges and whether that's fine or worth revisiting.
 
-After a fix lands (either way) and they've run the build and reported the result, update that gap's entry in `<root>/.fde/analysis/<id>.gaps.json`: set `status` to `"fixed"` and fill `learner_notes` with what actually happened (their reported result, the before/after number if they have one). Re-render `<root>/docs/<id>/GAPS.md` from the updated JSON.
+After a fix lands (either way) and they've run the build and reported the result, delegate to the `scribe` subagent (job `update-progress`) to update that gap's entry in `<root>/.fde/analysis/<id>.gaps.json`: set `status` to `"fixed"` and fill `learner_notes` with what actually happened (their reported result, the before/after number if they have one). Then delegate to `scribe` again (job `render-gaps`) to re-render `<root>/docs/<id>/GAPS.md` from the updated JSON.
 
 ## 7. The two-minute answer
 
@@ -68,9 +68,9 @@ Once the learner has worked through the gaps they chose to act on, ask 2 or 3 qu
 
 ## 9. Deciding what's done
 
-A gap can be closed two ways: fixed, or consciously skipped. Skipping is allowed for any gap, but every `critical` and `high` severity gap needs either a `status` of `"fixed"` or `"skipped"` with a real written reason in `learner_notes` before this phase can complete; skipping with a reason is itself a portfolio talking point, not a failure, say that plainly. For any remaining open critical or high gap, ask the learner directly whether they want to fix it now or skip it with a reason, and record whichever they choose.
+A gap can be closed two ways: fixed, or consciously skipped. Skipping is allowed for any gap, but every `critical` and `high` severity gap needs either a `status` of `"fixed"` or `"skipped"` with a real written reason in `learner_notes` before this phase can complete; skipping with a reason is itself a portfolio talking point, not a failure, say that plainly. For any remaining open critical or high gap, ask the learner directly whether they want to fix it now or skip it with a reason, and delegate to `scribe` (job `update-progress`) to record whichever they choose in `<root>/.fde/analysis/<id>.gaps.json`.
 
-Once every critical and high gap has a status of `fixed` or `skipped` (with a reason), update `<root>/.fde/progress.json`: set that build's `phases.gaps` to `complete`, and bump `updated_at`.
+Once every critical and high gap has a status of `fixed` or `skipped` (with a reason), delegate to the `scribe` subagent (job `update-progress`) to set that build's `phases.gaps` to `complete` in `<root>/.fde/progress.json`, and bump `updated_at`.
 
 ## 10. Wrap up
 

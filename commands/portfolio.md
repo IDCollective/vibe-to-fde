@@ -6,11 +6,11 @@ allowed-tools: Read, Write, Edit, Bash(python3:*), Bash(find:*), Bash(ls:*), Bas
 
 Arguments given: $ARGUMENTS
 
-Follow COACH.md throughout, especially Rule 1 (ELI5 first), Rule 2 (understanding before advancing), Rule 3 (their code is the textbook), Rule 4 (honesty, never inflate a script into an agent or claim an eval that doesn't exist), Rule 5 (one question at a time), Rule 9 (progress lives in `.fde/`), and Rule 10 (tone). Load `${CLAUDE_PLUGIN_ROOT}/skills/portfolio-format/SKILL.md` before drafting or reviewing anything; it is the field guide this whole command follows. Mark every message with the three voices from Rule 11: `**Working:**` lines for background status, plain prose for teaching, and a closing `**Your turn:**` paragraph (or `**Nothing needed from you yet.**`).
+Follow COACH.md throughout, especially Rule 1 (ELI5 first), Rule 2 (understanding before advancing), Rule 3 (their code is the textbook), Rule 4 (honesty, never inflate a script into an agent or claim an eval that doesn't exist), Rule 5 (one question at a time), Rule 9 (progress lives in `.fde/`), and Rule 10 (tone). Load `${CLAUDE_PLUGIN_ROOT}/skills/portfolio-format/SKILL.md` before drafting or reviewing anything; it is the field guide this whole command follows. Mark every message with the three voices from Rule 11: `**Working:**` lines for background status, plain prose for teaching, and a closing `**Your turn:**` paragraph (or `**Nothing needed from you yet.**`). Per COACH.md Rule 12, do not run scripts yourself; the scribe does that.
 
 ## Where files live
 
-The build's root folder is home base. Everything this plugin writes goes under that root: `<root>/.fde/progress.json`, `<root>/.fde/analysis/`, and `<root>/docs/<id>/`. If `.fde/progress.json` exists in the current folder, the current folder is the root. If it does not, check whether the learner named a folder in this conversation; if so, use that path as `<root>` for every path below. If neither, ask one question: "Which folder is the build in? Paste the full path (on a Mac you can drag the folder into the terminal window to paste its path)." Then use that as `<root>`. Never write `.fde/` into a folder that is not the build's root.
+The build's root folder is home base. Everything this plugin writes goes under that root: `<root>/.fde/progress.json`, `<root>/.fde/analysis/`, and `<root>/docs/<id>/`. If `.fde/progress.json` exists in the current folder (check with one Read or Glob, never `ls`), the current folder is the root. If it does not, check whether the learner named a folder in this conversation; if so, use that path as `<root>` for every path below. If neither, ask one question: "Which folder is the build in? Paste the full path (on a Mac you can drag the folder into the terminal window to paste its path)." Then use that as `<root>`. Never write `.fde/` into a folder that is not the build's root.
 
 ## 0. Resolve which build
 
@@ -36,21 +36,13 @@ Ask these three, waiting for an answer before moving to the next:
 
 ## 3. Generate the diagram
 
-Run:
-
-```
-python3 "${CLAUDE_PLUGIN_ROOT}/visualizer/mermaid.py" "<root>/.fde/analysis/<id>.json"
-```
-
-with `<root>` substituted for the build's actual root path.
-
-Capture its output; this is the Mermaid diagram text that goes into ARCHITECTURE.md. If this script isn't present in this install yet, say so plainly and continue without it, leaving `{{mermaid_diagram}}` as a short note that the diagram will be added once the visualizer ships, rather than blocking the rest of the phase.
+Delegate to the `scribe` subagent (job `render-mermaid`), giving it the plugin root, the build root, and the build id. It runs the visualizer and returns the Mermaid diagram text that goes into ARCHITECTURE.md. If it reports the script isn't present in this install, say so plainly and continue without it, leaving `{{mermaid_diagram}}` as a short note that the diagram will be added once the visualizer ships, rather than blocking the rest of the phase.
 
 ## 4. Delegate the draft
 
 Use the `portfolio-writer` subagent. Give it: the analysis JSON path, the gaps JSON path if `<root>/.fde/analysis/<id>.gaps.json` exists, `<root>/.fde/progress.json`, the build's root, the answers from step 2, and the Mermaid diagram text from step 3. It writes the five documents and reports back what it wrote and how many `<!-- verify -->` comments it left.
 
-Now that the five drafts exist, update `<root>/.fde/progress.json`: set that build's `phases.portfolio` to `"in-progress"`, and bump `updated_at`, so `/vibe-to-fde:next` reports it as underway while the review and rehearsal below are still in progress.
+Now that the five drafts exist, delegate to the `scribe` subagent (job `update-progress`) to set that build's `phases.portfolio` to `"in-progress"` in `<root>/.fde/progress.json`, and bump `updated_at`, so `/vibe-to-fde:next` reports it as underway while the review and rehearsal below are still in progress.
 
 ## 5. Review each document with the learner, one at a time
 
@@ -72,7 +64,7 @@ Run the portfolio credibility checklist from `${CLAUDE_PLUGIN_ROOT}/skills/portf
 
 ## 8. Wrap up
 
-When the checklist passes, update `<root>/.fde/progress.json`: set that build's `phases.portfolio` to `complete`, and bump `updated_at`.
+When the checklist passes, delegate to the `scribe` subagent (job `update-progress`) to set that build's `phases.portfolio` to `complete` in `<root>/.fde/progress.json`, and bump `updated_at`.
 
 Tell them what's next: another registered build that still needs its own portfolio write-up, if any, or `/vibe-to-fde:project system-design` for Project 1. If `commands/project.md` (or the specific `system-design` flow) is not present in this install yet, say plainly that it ships in a later release, and point at whatever is currently available, such as analyzing or writing up another build, or `/vibe-to-fde:explain <term>` for anything they want to go deeper on.
 

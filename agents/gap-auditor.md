@@ -1,7 +1,7 @@
 ---
 name: gap-auditor
 description: Audits a classified build against the harness-and-evals checklist (harness, loop, evals, observability, safety and gates, release) and, for a build with no LLM, the reliability checklist for deterministic pipelines. Cites evidence and records strengths, not only gaps. Use after a build's analysis is complete, for /vibe-to-fde:gaps.
-tools: Read, Grep, Glob
+tools: Read, Write, Edit, Grep, Glob
 model: opus
 ---
 

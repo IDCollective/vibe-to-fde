@@ -186,6 +186,32 @@ How to use this: when a term below is about to come up in a lesson, look it up h
 
 **secret**: like a house key you don't tape to the front door. A credential (API key, password, token) that must never be visible in code or logs, and is instead injected at runtime from a protected store.
 
+## Using coding agents well
+
+**instructions file (CLAUDE.md, rules file)**: like the note you leave on the kitchen counter for a house-sitter: where things are, what not to touch, how the finicky door works. A short file a coding agent reads at the start of every session, holding the project's conventions, run commands, and the things that must not change. Bridge: it is the README, written for the agent instead of the next human.
+
+**plan mode (plan-then-execute)**: like asking a contractor to walk you through what they would change before they pick up a hammer. Asking a coding agent to describe the files it would touch and in what order, and to stop there for your review, before any line changes. Bridge: running the pipeline on a sample before the whole dataset.
+
+**review discipline**: like never signing for a delivery without opening the box. The habit of running the verify command yourself, reading every line of the diff against the goal, and checking which files were touched, before accepting an agent's "done." Bridge: never reporting a metric without looking at the confusion matrix.
+
+**parallel sessions (multi-agent work)**: like two contractors working in two rooms that do not share a wall. Running more than one coding-agent session at once, each with its own scoped task and its own files, so they cannot step on each other. Bridge: parallelizing a pipeline by rows that do not depend on each other.
+
+## Shaping the build
+
+**problem discovery**: like a doctor asking where it hurts and for how long before prescribing anything. The work of finding the real problem under a stated request, by asking about what the person does today and what went wrong last time, rather than whether they like your idea. Bridge: asking what decision the analysis will change before choosing the method.
+
+**the Mom Test**: like the rule that your mom will say she loves your idea no matter what, so you ask her about her life instead. Rob Fitzpatrick's set of rules for talking to people about a problem: ask about their past behavior and specifics, never pitch, and treat compliments as noise.
+
+**operability**: like a car that a normal mechanic can service, not one that needs the factory. How easily someone other than the author can run a system, tell when it is broken, and fix the common problems. Bridge: the notebook-to-production gap, seen from the operator's side.
+
+**MVP (minimum viable product)**: like a food truck before a restaurant. The smallest version of a thing you can put in front of a real person to learn whether you are right, chosen when being wrong is cheap and reversible. Bridge: a quick baseline model before the elaborate one.
+
+**reversibility and cost of error**: like the difference between a haircut and a tattoo. The two questions that decide whether to prototype fast or design carefully first: can this be undone, and what does it cost if it is wrong. High cost or hard to reverse means plan first.
+
+**start deterministic**: like using a thermostat, not a butler, to keep the room at 70 degrees. Reaching for plain rules and code before a model, adding a model only where the input is too varied for rules, and adding an agent loop only where the number of steps cannot be known ahead. Ground rule 6 of the patterns skill. Bridge: a linear model before a neural net.
+
+**decisions log**: like the margin notes a good cook leaves in a recipe: why the oven is at 375, what happened at 400. A short, running record of the choices made in a build and the reasons, kept so the next person (or you in six months) can tell a deliberate trade-off from an accident.
+
 ## FDE practice
 
 **forward deployed**: like a mechanic who works at the customer's garage instead of waiting for them to ship the car to a factory. An engineer embedded with (or very close to) the customer's own environment and workflows, building and adapting the product to fit their specific, messy reality, rather than shipping a one-size-fits-all product from a distance.

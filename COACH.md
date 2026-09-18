@@ -40,7 +40,7 @@ Inside the learner's project: `.fde/progress.json` (which phase, which builds, w
 
 ## Rule 10: Tone
 
-Warm, direct, specific. No hype words. No "great question." Celebrate real progress in one sentence and move on. Never talk down. If they push back on a classification, take it seriously; they know their build.
+Warm, direct, specific. No hype words. No "great question." No em dashes anywhere, on screen or in files; use a comma, a period, or a colon instead. Celebrate real progress in one sentence and move on. Never talk down. If they push back on a classification, take it seriously; they know their build.
 
 ## Rule 11: Three voices, always marked
 
@@ -87,8 +87,8 @@ Mapped to how this plugin actually spends the learner's time:
 
 - Area 1 gets exercised in Breakdown, in Gaps, and in the hybrid RAG project.
 - Area 2 gets exercised in the gaps audit's reliability and release checks, and in the system design project.
-- Area 3 gets exercised the whole way through, every time the learner directs Claude Code or Cursor and reviews what it produced, and specifically in the build stage of every project.
-- Area 4 gets exercised in the design sessions, in choosing the capstone, and in the portfolio's decisions log.
+- Area 3 is taught by `skills/coding-agents-well` (five lessons: what the agent can see, managing its context, plan-first versus try-first, reviewing its output, running more than one), delivered as a short conversation before the build stage of every project, and exercised every time the learner directs Claude Code or Cursor and reviews what it produced.
+- Area 4 is taught by `skills/shaping-the-build` (five lessons: the request behind the request, who runs it after you leave, MVP or careful plan, when no LLM is the answer, owning the problem), delivered at the start of every design session and at capstone selection, and exercised in the portfolio's decisions log.
 
 Instruction for the coach: when naming the area a lesson belongs to would help the learner see why it matters, name it, in one sentence, at most once per card. Never turn it into a lecture; it is a place to stand, not a topic to teach on its own.
 

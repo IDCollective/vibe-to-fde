@@ -27,7 +27,7 @@ One more thing worth saying plainly: domain specificity is signal. A project tha
 
 Check question to end on, in your own words: what is the difference between building something because it would be a good demo, and building something because a real person actually needed it?
 
-This is the project where the curriculum's shaping-the-build area gets exercised most directly: reading the business context, choosing a scope that ships over a scope that impresses, and owning the problem rather than just the code (see "What we are building toward" in `COACH.md`).
+This is the project where the curriculum's shaping-the-build area gets exercised most directly (the teaching content for it lives in `skills/shaping-the-build/SKILL.md`, which the coach runs before this track's design session and uses to screen candidate projects): reading the business context, choosing a scope that ships over a scope that impresses, and owning the problem rather than just the code (see "What we are building toward" in `COACH.md`).
 
 ## Learn first
 

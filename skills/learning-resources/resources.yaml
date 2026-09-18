@@ -92,7 +92,7 @@
   url: https://www.anthropic.com/engineering/building-effective-agents
   type: article
   source: Anthropic
-  tags: [agent-design-patterns]
+  tags: [agent-design-patterns, shaping-the-build]
   why: "Anthropic's own field guide to when to use a simple prompt chain versus a full autonomous agent - the closest thing to a 'menu' of agent patterns and when each one is worth the extra complexity."
   level: intermediate
   checked: 2026-09-16
@@ -845,3 +845,104 @@
   why: "Explains why you'd first grab, say, the top 100 candidates with a fast search, then have a slower but much more accurate model ('cross-encoder') re-sort just those 100 - fast first pass, careful second pass."
   level: intermediate
   checked: 2026-09-16
+
+# Using coding agents well and shaping the build (areas 3 and 4 of the AI Engineering Skills Map). Added 2026-09-17; each YouTube entry verified via oEmbed, each page fetched.
+
+- id: anthropic-claude-code-best-practices
+  title: "Best practices for Claude Code"
+  url: https://code.claude.com/docs/en/best-practices
+  type: docs
+  source: "Anthropic"
+  tags: [coding-agents]
+  why: "Explains how to manage Claude Code's context with CLAUDE.md files, when to plan before\
+  \ coding, and how to run several sessions at once."
+  level: beginner
+  checked: 2026-09-17
+
+- id: claude-code-common-workflows
+  title: "Common workflows"
+  url: https://code.claude.com/docs/en/common-workflows
+  type: docs
+  source: "Anthropic"
+  tags: [coding-agents]
+  why: "Gives ready-to-use prompt patterns for pointing Claude Code at the right files for\
+  \ everyday tasks like debugging, refactoring, and PRs."
+  level: beginner
+  checked: 2026-09-17
+
+- id: willison-not-all-ai-vibe-coding
+  title: "Not all AI-assisted programming is vibe coding (but vibe coding rocks)"
+  url: https://simonwillison.net/2025/Mar/19/vibe-coding/
+  type: article
+  source: "Simon Willison"
+  tags: [coding-agents]
+  why: "Draws a clear line between letting an agent write code you never read and reviewing\
+  \ everything it produces before trusting it."
+  level: beginner
+  checked: 2026-09-17
+
+- id: karpathy-software-changing-again
+  title: "Andrej Karpathy: Software Is Changing (Again)"
+  url: https://www.youtube.com/watch?v=LCEmiRjPEtQ
+  type: youtube
+  source: "Y Combinator"
+  tags: [coding-agents]
+  why: "Gives a big-picture view of how AI agents are changing what it means to write software,\
+  \ useful context before diving into daily agent habits."
+  level: beginner
+  checked: 2026-09-17
+
+- id: anthropic-mastering-claude-code-30-min
+  title: "Mastering Claude Code in 30 minutes"
+  url: https://www.youtube.com/watch?v=6eBSHbLKuN0
+  type: youtube
+  source: "Anthropic"
+  tags: [coding-agents]
+  why: "A hands-on walkthrough of directing Claude Code, reviewing what it does, and using\
+  \ its context features well."
+  level: beginner
+  checked: 2026-09-17
+
+- id: paul-graham-do-things-that-dont-scale
+  title: "Do Things that Don't Scale"
+  url: https://www.paulgraham.com/ds.html
+  type: article
+  source: "Paul Graham"
+  tags: [shaping-the-build]
+  why: "Explains why doing extra manual work at first, instead of building the polished version,\
+  \ is often the smarter way to find out if something is worth building."
+  level: beginner
+  checked: 2026-09-17
+
+- id: yc-seibel-how-to-plan-an-mvp
+  title: "Michael Seibel - How to Plan an MVP"
+  url: https://www.youtube.com/watch?v=1hHMwLxN6EM
+  type: youtube
+  source: "Y Combinator"
+  tags: [shaping-the-build]
+  why: "Walks through how to decide what the smallest useful first version of a product should\
+  \ actually include."
+  level: beginner
+  checked: 2026-09-17
+
+- id: fitzpatrick-mom-test
+  title: "The Mom Test"
+  url: https://www.momtestbook.com/
+  type: article
+  source: "Rob Fitzpatrick"
+  tags: [shaping-the-build]
+  why: "Teaches how to talk to the people who asked for something so you understand the real\
+  \ business problem instead of just the stated request."
+  level: beginner
+  checked: 2026-09-17
+
+- id: cagan-svpg-product-discovery
+  title: "Product Discovery"
+  url: https://www.svpg.com/product-discovery/
+  type: article
+  source: "Marty Cagan, Silicon Valley Product Group (SVPG)"
+  tags: [shaping-the-build]
+  why: "Explains why figuring out what to build is a creative, exploratory process, not something\
+  \ you can fully plan out in advance."
+  level: intermediate
+  checked: 2026-09-17

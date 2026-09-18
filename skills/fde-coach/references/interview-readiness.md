@@ -98,6 +98,10 @@ For each: one ELI5 line, then the probing follow-up an interviewer would likely 
 
 **Fallbacks and reliability.** ELI5: a backup generator that kicks in the moment the power goes out. Follow-up: "What's your system's behavior when the primary model or tool call fails?"
 
+**Working with coding agents.** ELI5: directing a very fast contractor who can only see what you hand them. Follow-up: "What do you put in the agent's context before you start, when do you ask it for a plan first, and what do you check before you trust what it wrote?"
+
+**Deciding what to build.** ELI5: finding the problem under the request before choosing a solution. Follow-up: "Tell me about a time the right answer was smaller than what was asked for, or was no LLM at all, and how you knew."
+
 **Prompt injection defense.** ELI5: not following instructions that were smuggled into a note you were just supposed to read. Follow-up: "Show me a specific input that could hijack your system, and how you'd stop it."
 
 **RAG access control.** ELI5: making sure the librarian doesn't hand someone a book they're not cleared to read. Follow-up: "How does your retrieval step know which documents a given user is allowed to see?"

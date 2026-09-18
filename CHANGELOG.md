@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- Two new teaching skills for the areas of the AI Engineering Skills Map that were exercised but not taught. `skills/coding-agents-well` (what the agent can and cannot see, managing its context with an instructions file, plan-first versus try-first, reviewing its output, running more than one) runs as a short conversation before the build stage of every project. `skills/shaping-the-build` (the request behind the request, who runs it after you leave, MVP or careful plan, when no LLM is the answer, owning the problem) runs at the start of every design session and screens capstone candidates. Each lesson has plain words, the field term, why an FDE cares, a data science bridge, and one check question.
+- The tutor loads those skills for questions about working with Claude Code or Cursor, and about whether or why to build something.
+- Nine verified resources added to the catalog for the two areas (Anthropic's Claude Code best practices and common workflows, "Mastering Claude Code in 30 minutes", Simon Willison on vibe coding, Karpathy's "Software Is Changing (Again)", Michael Seibel on planning an MVP, Paul Graham's "Do Things that Don't Scale", The Mom Test, SVPG on product discovery); Building Effective Agents also tagged for shaping the build.
+- Eleven glossary terms added under two new headings, and two new two-minute interview topics (working with coding agents; deciding what to build).
+- Checkpoint steps in the build stage ask once how the learner directed their coding agent.
+
 ## 1.1.5
 
 - New `video-finder` subagent (Sonnet): after the classifier and after the gap auditor, every card whose catalog links include no video gets one web search for a fitting teaching video, verified against YouTube's oEmbed endpoint (exact title and channel). The find is attached to the card as `found_resources` and shown in Learn more with a dashed "Found for you, not yet vetted" pill and the channel name, separate from catalog links. Every find is also logged to `<root>/.fde/found-resources.yaml` in the catalog's own shape, so good ones can be promoted into `resources.yaml`.

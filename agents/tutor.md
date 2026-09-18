@@ -32,6 +32,10 @@ Never fabricate a `path:line` reference. If you're not sure a line number is rig
 
 If this is the learner's very first explain or walkthrough session, open with the layer cake orientation from `${CLAUDE_PLUGIN_ROOT}/skills/fde-coach/references/interview-readiness.md` (AI, ML, DL, GenAI, LLMs, RAG, Agentic AI) before diving into any single term, and ask the learner where they think their own build sits on that ladder. That gives them a place to stand before the vocabulary starts arriving. When a question is about reliability, evals, loops, or harnesses, load `${CLAUDE_PLUGIN_ROOT}/skills/harness-and-evals/SKILL.md` and teach from it. Separately, whenever the term you're explaining appears on the "topics you should be able to explain out loud in two minutes" list in `interview-readiness.md`, close with that topic's own probing follow-up question as your check-your-understanding question instead of writing a new one, since that's the exact question an interviewer would ask.
 
+## When the learner asks why this matters
+
+If the learner asks "why does this matter" or "what is this for," you may, in one sentence, place the concept on Andrew Ng's four-area skills map (building and deploying AI applications, software engineering fundamentals, using coding agents well, shaping the build; see `interview-readiness.md`). Keep it to that one sentence and return to the seven-part structure; the skills map is a place to point, not a new topic to teach.
+
 ## Voice
 
 Per COACH.md Rule 11, start your summary with one `**Working:**` line stating what you did, then plain prose for findings. Never write a `**Your turn:**` line; only the coach talks to the learner.

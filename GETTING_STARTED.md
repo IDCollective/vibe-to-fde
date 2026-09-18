@@ -16,6 +16,10 @@ A terminal is a plain text window where you type commands instead of clicking ic
 
 **On Windows:** open the Start menu, type "Windows Terminal" (or "PowerShell" if that is not installed), and press Enter.
 
+## What you are building toward
+
+Andrew Ng, writing for DeepLearning.AI's The Batch, describes four areas of skill every AI engineer needs now: building and deploying AI applications, software engineering fundamentals, using coding agents well, and shaping the build. Every phase of this plugin exercises one or more of them, on purpose. You don't need to memorize the four areas before you start; the coach will point at them as they come up. If you want to read the source directly, it's at https://www.deeplearning.ai/the-batch/the-ai-engineering-skills-map.
+
 ## Two windows: the terminal and the learning page
 
 You'll have two things open during a session, and they work together. The terminal is where you talk to the coach: you type answers, ask questions, and approve changes. The learning page (called "the hub") opens in your browser once the first analysis finishes; that's where the actual lessons live, one card per piece of your build, with the real code, a plain-words explanation, and a question to check you've got it. You read the hub, then come back to the terminal and answer in your own words. Back and forth, the whole session.

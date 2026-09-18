@@ -388,7 +388,7 @@
   checked: 2026-09-16
 
 - id: youtube-fde-cognition-jia-wu
-  title: "How Forward Deployed Engineering is done at Cognition — Jia Wu"
+  title: "How Forward Deployed Engineering is done at Cognition - Jia Wu"
   url: https://www.youtube.com/watch?v=RVxym6mmIns
   type: youtube
   source: AI Engineer
@@ -396,6 +396,16 @@
   why: "A conference talk from Cognition (the company behind the AI coding agent Devin) on how they structure and run their forward-deployed engineering work in practice."
   level: intermediate
   checked: 2026-09-16
+
+- id: deeplearning-ai-engineering-skills-map
+  title: "The AI Engineering Skills Map, Part 1"
+  url: https://www.deeplearning.ai/the-batch/the-ai-engineering-skills-map
+  type: article
+  source: "Andrew Ng, The Batch (DeepLearning.AI)"
+  tags: [fde-role, curriculum, interview-prep, ai-engineering-skills-map]
+  why: "The four skills every AI engineer needs today, laid out by the person who taught most of the field machine learning in the first place. This whole curriculum is built to cover these four."
+  level: beginner
+  checked: 2026-09-17
 
 - id: tds-software-engineering-best-practices-for-data-scientists
   title: "Software Engineering Best Practices for Data Scientists"

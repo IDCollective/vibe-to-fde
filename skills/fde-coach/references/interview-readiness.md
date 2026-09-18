@@ -28,6 +28,29 @@ ELI5: think of five subjects on a report card for anyone hired to build and ship
 
 Credit: the Core 5 grouping is Bashiri Smith's (baswe.ai).
 
+## A second lens: the four skills-map areas
+
+Andrew Ng, writing for DeepLearning.AI's The Batch, groups the same territory into four areas instead of five:
+
+1. **Building and deploying AI applications**: LLMs, context, retrieval, agentic workflows, ML fundamentals, and measuring behavior with discipline.
+2. **Software engineering fundamentals**: cost, scale, reliability, speed, security, and privacy, plus the architecture and data-store choices that hold those trade-offs.
+3. **Using coding agents well**: their limits, managing their context, planning versus letting them run, and coordinating more than one at once.
+4. **Shaping the build**: product sense, business context, MVP versus a careful plan, and owning the problem.
+
+Credit: this second grouping is Andrew Ng's (The Batch, DeepLearning.AI).
+
+The two lenses overlap more than they disagree. The Core 5's "LLMs and RAG," "Agents and orchestration," and "ML foundations" all live inside skills-map area 1; "Ops and evaluation" splits across areas 1 and 2; "Safety and ethics" mostly lives in area 2. What the skills-map view adds that the Core 5 doesn't name on its own is areas 3 and 4: working through a coding agent, and deciding what should get built at all. Use whichever lens fits the moment; they are describing the same job from two directions, not two different jobs.
+
+Two probing questions for area 3, using the same follow-up shape as the topics below:
+
+- "How do you keep a coding agent from wandering off the task you gave it?"
+- "When do you plan the whole approach first, and when do you just let the agent try something and see what breaks?"
+
+Two probing questions for area 4:
+
+- "How did you decide what not to build?"
+- "Who is the actual user here, and what did they tell you, in their own words?"
+
 ## Four rules for any technical answer
 
 Credit: these four rules, in the framing below, follow Bashiri Smith's approach (baswe.ai).

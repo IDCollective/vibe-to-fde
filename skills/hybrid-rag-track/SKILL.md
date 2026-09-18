@@ -55,6 +55,8 @@ RAG systems need a loop, not just a straight pipeline, because "no good chunk fo
 
 Check question before moving on: "If your retriever's top score for a query is low, what should your system do, and where in the code does that decision actually live?"
 
+This project is the main place the curriculum's building-and-deploying-AI-applications area gets exercised: retrieval, agentic behavior in the loop gate and retry, and the disciplined, split evaluation this track insists on (see "What we are building toward" in `COACH.md`).
+
 ## Learn first
 
 Work through these in order. Each one earns its spot: read or watch it, then write down the terms listed after it before moving to the next.

@@ -29,6 +29,8 @@ Two more things make an FDE credible in that whiteboard moment, beyond just nami
 
 **Naming the failure mode before being asked.** What happens when the cache is wrong? When a server dies mid-request? When traffic spikes 10x? Say it out loud before the interviewer or the customer has to dig for it. It reads as someone who has actually run something, not just built it once and walked away.
 
+This project is where the curriculum's software engineering fundamentals area gets exercised directly: the trade-offs among cost, scale, reliability, speed, security, and privacy, and the architecture and data-store decisions that hold them (see "What we are building toward" in `COACH.md`, credited there to Andrew Ng, The Batch, DeepLearning.AI).
+
 Check question to end on, in your own words: if your notebook's `predict()` function suddenly had to serve one thousand people at once instead of just you, what's the first thing that would break?
 
 ## Learn first

@@ -235,8 +235,21 @@ def compute_layers(components: list, edges: list) -> dict:
     return layer
 
 
-def layout_components(components: list, edges: list) -> dict:
-    """Return {component_id: (x, y, w, h)} in SVG user units."""
+def layout_components(
+    components: list,
+    edges: list,
+    box_w: int = 200,
+    box_h: int = 84,
+    col_gap: int = 90,
+    row_gap: int = 40,
+    margin_x: int = 40,
+    margin_y: int = 40,
+) -> dict:
+    """Return {component_id: (x, y, w, h)} in SVG user units.
+
+    box_w/box_h/col_gap/row_gap/margin_x/margin_y default to this module's
+    own on-disk map size; a caller (e.g. hub.py) may pass larger values to
+    render a bigger diagram without changing this file's own behavior."""
     layer = compute_layers(components, edges)
     ids = [c["component_id"] for c in components]
     first_seen = {cid: i for i, cid in enumerate(ids)}
@@ -246,10 +259,6 @@ def layout_components(components: list, edges: list) -> dict:
         by_layer.setdefault(layer[cid], []).append(cid)
     for lyr in by_layer:
         by_layer[lyr].sort(key=lambda c: first_seen[c])
-
-    box_w, box_h = 200, 84
-    col_gap, row_gap = 90, 40
-    margin_x, margin_y = 40, 40
 
     positions = {}
     max_rows = max((len(v) for v in by_layer.values()), default=1)
@@ -300,8 +309,22 @@ def wrap_label(name: str, max_chars: int = 22) -> list:
     return lines[:2] if len(lines) <= 2 else lines[:1] + [lines[1][: max_chars - 1] + "…"]
 
 
-def render_svg(components: list, edges: list) -> str:
-    positions, total_w, total_h = layout_components(components, edges)
+def render_svg(
+    components: list,
+    edges: list,
+    box_w: int = 200,
+    box_h: int = 84,
+    col_gap: int = 90,
+    row_gap: int = 40,
+    margin_x: int = 40,
+    margin_y: int = 40,
+    label_max_chars: int = 22,
+) -> str:
+    positions, total_w, total_h = layout_components(
+        components, edges,
+        box_w=box_w, box_h=box_h, col_gap=col_gap, row_gap=row_gap,
+        margin_x=margin_x, margin_y=margin_y,
+    )
     comp_by_id = {c["component_id"]: c for c in components}
 
     parts = []
@@ -347,7 +370,7 @@ def render_svg(components: list, edges: list) -> str:
             continue
         x, y, w, h = positions[cid]
         colors = color_for(c)
-        lines = wrap_label(c.get("name", cid))
+        lines = wrap_label(c.get("name", cid), label_max_chars)
         text_y = y + h / 2 - (len(lines) - 1) * 8
         text_lines = "".join(
             f'<tspan x="{x + w / 2:.1f}" dy="{"0" if j == 0 else "16"}">{esc(line)}</tspan>'

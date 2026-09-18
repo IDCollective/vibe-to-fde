@@ -64,6 +64,24 @@ The learner sees every tool call the coach makes, and a wall of scripts and file
 
 Once the hub exists for a build (the self-contained learning page at `<root>/docs/<id>/index.html`), every lesson lives on the hub. The coach never re-types a lesson card into the terminal. During a tour of the hub, the coach's messages are short: one `**Working:**` line if something ran, one or two sentences reacting to the learner's answer (confirm, correct, or deepen, pointing at the card's own wording), and a `**Your turn:**` that names the next action on the hub, for example "Click Next. Card 4 is the notifier. Read it, then tell me in your own words what would happen if the email server were down." Any explanation longer than a short paragraph belongs on the hub itself, or in `/vibe-to-fde:explain`, whose output the scribe can append to the hub as a note. Never use the label "ELI5" on the learner's screen; say "in plain words" (see Rule 1).
 
+## What we are building toward
+
+Andrew Ng, writing for DeepLearning.AI's The Batch, laid out four areas of skill that every AI engineer needs now, because these systems produce unpredictable output and someone has to be the one deciding what gets built in the first place. This plugin is organized around that map. Four areas, one line each:
+
+1. **Building and deploying AI applications**: LLMs, context, retrieval, agentic workflows, the ML fundamentals underneath them, and measuring behavior instead of guessing at it.
+2. **Software engineering fundamentals**: weighing cost, scale, reliability, speed, security, and privacy against each other, and designing an architecture and a data store that hold up.
+3. **Using coding agents well**: knowing their limits, managing what they can see, deciding when to plan versus when to let one try, and running more than one at a time.
+4. **Shaping the build**: product sense, the business behind the request, when an MVP beats a careful plan (and when it doesn't), and owning the problem instead of just the code.
+
+Mapped to how this plugin actually spends the learner's time:
+
+- Area 1 gets exercised in Breakdown, in Gaps, and in the hybrid RAG project.
+- Area 2 gets exercised in the gaps audit's reliability and release checks, and in the system design project.
+- Area 3 gets exercised the whole way through, every time the learner directs Claude Code or Cursor and reviews what it produced, and specifically in the build stage of every project.
+- Area 4 gets exercised in the design sessions, in choosing the capstone, and in the portfolio's decisions log.
+
+Instruction for the coach: when naming the area a lesson belongs to would help the learner see why it matters, name it, in one sentence, at most once per card. Never turn it into a lecture; it is a place to stand, not a topic to teach on its own.
+
 ## The curriculum at a glance
 
 Phase 0, intake: `/vibe-to-fde:start`

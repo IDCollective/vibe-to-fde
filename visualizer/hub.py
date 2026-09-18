@@ -42,6 +42,58 @@ REQUIRED_GAP_KEYS = ["gap_id", "title", "severity", "status"]
 PHASE_LABELS = ["Intake", "Breakdown", "Gaps", "Portfolio", "Project 1", "Project 2", "Project 3"]
 PORTFOLIO_FILES = ["README.md", "ARCHITECTURE.md", "DECISIONS.md", "EVALS.md", "DEMO.md"]
 
+# Welcome tab: the six phases past intake, in curriculum order, each with one
+# plain line. Statuses are read off the same phase strip the rest of the
+# page uses (phases[1:], skipping Intake).
+WELCOME_PHASES = [
+    ("Breakdown", "The coach reads your code and turns each piece into a lesson."),
+    ("Gaps", "Together you find what is missing, before it becomes a lesson learned the hard way."),
+    ("Portfolio", "Turn what you now understand into words a hiring FDE can trust."),
+    ("Project 1: system design", "Design a small system on paper before you touch a line of code."),
+    ("Project 2: hybrid RAG", "Build a retrieval system with evals and loop engineering, for real this time."),
+    ("Project 3: your capstone", "Pick your own build and prove you can do this without a guide."),
+]
+
+# Welcome tab: the four skill areas from Andrew Ng's AI Engineering Skills
+# Map (DeepLearning.AI, August 2026), each in plain words, with the phases
+# of this curriculum that exercise it.
+SKILLS_MAP = [
+    (
+        "Building and deploying AI applications",
+        "Turning a model call into a working, monitored system, not just a demo.",
+        "Project 1, Project 2, and Project 3",
+    ),
+    (
+        "Software engineering fundamentals, such as cost, reliability, and security tradeoffs",
+        "The boring decisions that keep a build alive after the demo ends.",
+        "Gaps, Project 1, and Project 2",
+    ),
+    (
+        "Using coding agents well",
+        "Directing an AI collaborator with clear intent, instead of chatting until something works.",
+        "Every phase of this curriculum, most of all Project 1 through Project 3",
+    ),
+    (
+        "Shaping the build, meaning deciding what should be built at all",
+        "Knowing when an LLM helps, when it gets in the way, and when nothing beats a cron job.",
+        "Portfolio and Project 3",
+    ),
+]
+
+SKILLS_MAP_URL = "https://www.deeplearning.ai/the-batch/the-ai-engineering-skills-map"
+
+# Welcome tab: the card headings explained in one line each, in the order
+# they appear on a lesson card.
+CARD_HEADING_HELP = [
+    ("Where this lives", "The file and function this concept comes from, in your own build."),
+    ("In plain words", "The everyday analogy, before any jargon."),
+    ("The field term", "The word FDEs actually use for this, and its short definition."),
+    ("Why it matters for an FDE", "The reason this piece would matter in a real deployment, not just on a test."),
+    ("Bridge from data science", "How this maps to something you already know."),
+    ("Check yourself", "A question to answer out loud in the terminal, with a model answer if you want to peek."),
+    ("Learn more", "Outside reading, only where it exists."),
+]
+
 
 def fail(msg: str) -> None:
     print(f"error: {msg}", file=sys.stderr)
@@ -524,11 +576,113 @@ footer.page-footer{
   color:var(--muted); font-size:12.5px; padding:24px 20px 40px; text-align:center;
 }
 
+.how-this-link{
+  background:none; border:1px solid var(--border); color:var(--muted); border-radius:999px;
+  padding:5px 12px; font-size:12.5px; cursor:pointer; margin-left:10px;
+}
+.how-this-link:hover{color:var(--text); background:var(--pill-bg);}
+header.top .title-row{display:flex; align-items:center; flex-wrap:wrap; gap:4px;}
+
+/* ---- Welcome tab ---- */
+.welcome-section{margin-bottom:28px;}
+.welcome-section h2{font-size:18px; margin:0 0 8px;}
+.welcome-section h3{font-size:14.5px; margin:16px 0 6px; color:var(--accent-strong);}
+.welcome-section p{margin:0 0 10px; font-size:15px;}
+.welcome-note{color:var(--muted); font-style:italic;}
+
+.welcome-illustration{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:14px 0;}
+.step-box{
+  background:var(--pill-bg); border:1px solid var(--border); border-radius:10px;
+  padding:14px 12px; font-size:13.5px; flex:1; min-width:120px; text-align:center;
+}
+.step-num{
+  display:block; font-size:19px; font-weight:700; color:var(--accent-strong); margin-bottom:4px;
+}
+.step-arrow{font-size:20px; color:var(--muted); flex-shrink:0;}
+@media (max-width: 560px){
+  .welcome-illustration{flex-direction:column;}
+  .step-arrow{transform:rotate(90deg);}
+}
+
+.welcome-phase-list{list-style:none; padding:0; margin:0;}
+.welcome-phase-list li{
+  display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-bottom:1px solid var(--border);
+}
+.welcome-phase-list li:last-child{border-bottom:none;}
+.welcome-phase-list .phase-dot{margin-top:5px;}
+.welcome-phase-list li[data-status="complete"] .phase-dot{background:var(--status-complete);}
+.welcome-phase-list li[data-status="in-progress"] .phase-dot{background:var(--status-progress);}
+.welcome-phase-desc{display:block; color:var(--muted); font-size:13.5px; margin-top:2px;}
+
+.skills-list{list-style:none; padding:0; margin:0;}
+.skills-list li{padding:10px 0; border-bottom:1px solid var(--border);}
+.skills-list li:last-child{border-bottom:none;}
+.skills-list h4{margin:0 0 4px; font-size:14.5px;}
+.skills-list p{margin:0 0 4px; font-size:14px;}
+.skills-list .exercised-in{color:var(--muted); font-size:12.5px; margin:0;}
+.skills-credit{color:var(--muted); font-size:13px; margin-top:12px;}
+
+.card-help-list{list-style:none; padding:0; margin:0;}
+.card-help-list li{padding:8px 0; border-bottom:1px solid var(--border);}
+.card-help-list li:last-child{border-bottom:none;}
+.card-help-list strong{color:var(--accent-strong);}
+
+/* ---- Map intro panel ---- */
+.map-intro{
+  background:var(--card-bg); border:1px solid var(--border); border-radius:12px;
+  margin-bottom:16px; overflow:hidden;
+}
+.map-intro-toggle{
+  width:100%; text-align:left; background:none; border:none; padding:14px 18px;
+  font-size:15px; font-weight:600; cursor:pointer; color:var(--text);
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+.map-intro-toggle:hover{background:var(--pill-bg);}
+.map-intro-toggle .chevron{color:var(--muted); font-size:12px;}
+.map-intro-body{padding:0 18px 18px;}
+.map-intro-body.collapsed{display:none;}
+.map-intro-body p{margin:0 0 8px; font-size:14px;}
+.map-intro .legend{margin:8px 0 14px;}
+
+/* ---- Map toolbar + zoom/pan viewport ---- */
+.map-toolbar{display:flex; gap:8px; margin-bottom:10px;}
+.diagram-viewport{
+  overflow:hidden; border:1px solid var(--border); border-radius:10px;
+  height:68vh; min-height:520px; position:relative; background:var(--panel-bg);
+  touch-action:none; cursor:grab;
+}
+.diagram-viewport.dragging{cursor:grabbing;}
+.diagram-pan{
+  transform-origin:0 0; width:100%; height:100%; display:flex; align-items:flex-start;
+  will-change:transform;
+}
+.diagram-pan svg#diagram-svg{width:100%; height:auto; max-width:none; display:block;}
+.diagram-pan .node-label{font-size:16px; font-weight:600;}
+.diagram-pan .node-kind{font-size:12px;}
+
+/* ---- Ask the coach block ---- */
+.ask-coach-block{
+  background:var(--pill-bg); border:1px solid var(--accent); border-radius:12px;
+  padding:18px 20px; margin-top:18px;
+}
+.ask-coach-block h4{margin:0 0 6px; font-size:16px; color:var(--accent-strong);}
+.ask-coach-block p{margin:0 0 12px; font-size:14.5px; color:var(--text);}
+.ask-coach-btn{
+  display:inline-block; background:var(--accent); color:#fff; border:1px solid var(--accent-strong);
+  border-radius:8px; padding:11px 20px; font-size:15px; font-weight:600; cursor:pointer;
+}
+.ask-coach-btn:hover{filter:brightness(1.08);}
+.ask-coach-cmd{
+  margin:12px 0 0; background:var(--code-bg); border-radius:8px; padding:9px 12px;
+  font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:13px; overflow-x:auto;
+}
+
 @media (max-width: 560px){
   main{padding:14px;}
   header.top{padding:12px 14px;}
   .tab-btn{padding:8px 10px; font-size:13px;}
   .card{padding:14px;}
+  .diagram-viewport{height:52vh;}
 }
 """
 
@@ -587,6 +741,38 @@ BASE_JS = r"""
     });
   }
 
+  // "Ask the coach" blocks on lesson and gap cards: a prominent button that
+  // copies the command and swaps its own label for a few seconds instead of
+  // adding a separate status span.
+  function wireAskCoachButtons(root){
+    (root || document).querySelectorAll(".ask-coach-btn").forEach(function(btn){
+      if (btn._wired) return;
+      btn._wired = true;
+      var originalLabel = btn.textContent;
+      btn.addEventListener("click", function(){
+        var text = btn.getAttribute("data-copy");
+        function afterCopy(){
+          btn.textContent = "Copied. Now paste it in your terminal and press Enter.";
+          window.clearTimeout(btn._resetTimer);
+          btn._resetTimer = window.setTimeout(function(){ btn.textContent = originalLabel; }, 4000);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(afterCopy).catch(afterCopy);
+        } else {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          } catch (err) { /* ignore, still show the paste hint */ }
+          afterCopy();
+        }
+      });
+    });
+  }
+
   // ---- Tabs ----
   var tabButtons = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
   var panels = {};
@@ -595,7 +781,16 @@ BASE_JS = r"""
     panels[id] = document.getElementById("panel-" + id);
   });
 
+  var WELCOMED_KEY = "vibe-to-fde-hub:welcomed";
+  var lastTabKey = storageKey.replace(":card", ":last-tab");
+
+  // Set once setupMapZoom has run (below). Called whenever the Map tab
+  // becomes the active panel, so the diagram opens readable and centered
+  // instead of at whatever pan/zoom it was last left at.
+  var mapOnShow = null;
+
   function showTab(id){
+    if (!panels[id]) return;
     tabButtons.forEach(function(btn){
       var isSel = btn.getAttribute("data-tab") === id;
       btn.setAttribute("aria-selected", isSel ? "true" : "false");
@@ -603,11 +798,31 @@ BASE_JS = r"""
     Object.keys(panels).forEach(function(k){
       if (panels[k]) panels[k].classList.toggle("active", k === id);
     });
+    try {
+      window.localStorage.setItem(lastTabKey, id);
+      window.localStorage.setItem(WELCOMED_KEY, "1");
+    } catch (err) { /* localStorage unavailable */ }
+    if (id === "map" && typeof mapOnShow === "function") mapOnShow();
   }
 
   tabButtons.forEach(function(btn){
     btn.addEventListener("click", function(){ showTab(btn.getAttribute("data-tab")); });
   });
+
+  var howThisLink = document.getElementById("how-this-link");
+  if (howThisLink) howThisLink.addEventListener("click", function(){ showTab("welcome"); });
+
+  // First open ever: land on Welcome (already the panel marked active in
+  // the HTML, so nothing to do). After that, reopen on whichever tab the
+  // learner last had open.
+  (function chooseInitialTab(){
+    var welcomed = false;
+    try { welcomed = window.localStorage.getItem(WELCOMED_KEY) === "1"; } catch (err) { welcomed = false; }
+    if (!welcomed) return;
+    var last = null;
+    try { last = window.localStorage.getItem(lastTabKey); } catch (err) { last = null; }
+    showTab(last && panels[last] ? last : "overview");
+  })();
 
   // ---- Resources ----
   function renderResources(item){
@@ -704,9 +919,13 @@ BASE_JS = r"""
       html += "<section><h4>Learn more</h4>" + renderResources(c) + "</section>";
     }
 
-    html += "<section>";
-    html += "<button class=\"copy-btn\" data-copy=\"/vibe-to-fde:explain " + esc(c.component_id) + "\">Ask the coach about this</button>";
-    html += "</section>";
+    var explainCmd = "/vibe-to-fde:explain " + c.component_id;
+    html += "<div class=\"ask-coach-block\">";
+    html += "<h4>Want to dig into any of this more?</h4>";
+    html += "<p>Ask the coach in your terminal about this piece.</p>";
+    html += "<button class=\"ask-coach-btn\" data-copy=\"" + esc(explainCmd) + "\">Copy the command</button>";
+    html += "<pre class=\"ask-coach-cmd\">" + esc(explainCmd) + "</pre>";
+    html += "</div>";
 
     html += "<div class=\"tour-controls\">";
     html += "<button class=\"secondary-btn\" id=\"tour-prev\"" + (currentIndex === 0 ? " disabled" : "") + ">Prev</button>";
@@ -721,6 +940,7 @@ BASE_JS = r"""
     html += "</div>";
     lessonHost.innerHTML = html;
     wireCopyButtons(lessonHost);
+    wireAskCoachButtons(lessonHost);
 
     var revealBtn = lessonHost.querySelector(".reveal-btn");
     if (revealBtn){
@@ -784,11 +1004,175 @@ BASE_JS = r"""
     });
   });
 
-  // ---- Overview: start the tour ----
+  // ---- Overview: start the tour (goes to the map first) ----
   var startBtn = document.getElementById("start-tour-btn");
   if (startBtn){
-    startBtn.addEventListener("click", function(){ goToCard(0); showTab("lessons"); });
+    startBtn.addEventListener("click", function(){ showTab("map"); });
   }
+
+  // ---- Welcome tab: go straight to the overview ----
+  var goOverviewBtn = document.getElementById("go-overview-btn");
+  if (goOverviewBtn){
+    goOverviewBtn.addEventListener("click", function(){ showTab("overview"); });
+  }
+
+  // ---- Map tab: collapsible "how to read this map" intro, remembered ----
+  (function setupMapIntro(){
+    var toggle = document.getElementById("map-intro-toggle");
+    var body = document.getElementById("map-intro-body");
+    if (!toggle || !body) return;
+    var introKey = "vibe-to-fde-hub:" + buildId + ":map-intro-open";
+    var open = true;
+    try {
+      var stored = window.localStorage.getItem(introKey);
+      if (stored === "0") open = false;
+    } catch (err) { /* ignore */ }
+    function setOpen(o){
+      open = o;
+      body.classList.toggle("collapsed", !open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      try { window.localStorage.setItem(introKey, open ? "1" : "0"); } catch (err) { /* ignore */ }
+    }
+    setOpen(open);
+    toggle.addEventListener("click", function(){ setOpen(!open); });
+  })();
+
+  // ---- Map tab: "Begin the cards" jumps straight to lesson card 1 ----
+  var beginCardsBtn = document.getElementById("begin-cards-btn");
+  if (beginCardsBtn){
+    beginCardsBtn.addEventListener("click", function(){ goToCard(0); showTab("lessons"); });
+  }
+
+  // ---- Map tab: zoom controls + drag to pan ----
+  (function setupMapZoom(){
+    var viewport = document.getElementById("diagram-viewport");
+    var pan = document.getElementById("diagram-pan");
+    if (!viewport || !pan) return;
+
+    var MIN_READABLE_BOX_PX = 230;
+    var state = { scale: 1, x: 0, y: 0 };
+    function apply(){
+      pan.style.transform = "translate(" + state.x + "px," + state.y + "px) scale(" + state.scale + ")";
+    }
+    function zoomBy(factor){
+      state.scale = Math.max(0.4, Math.min(3, state.scale * factor));
+      apply();
+    }
+    function fitAll(){
+      state = { scale: 1, x: 0, y: 0 };
+      apply();
+    }
+
+    function findNode(componentId){
+      var nodes = pan.querySelectorAll(".node");
+      for (var i = 0; i < nodes.length; i++){
+        if (nodes[i].getAttribute("data-component-id") === componentId) return nodes[i];
+      }
+      return null;
+    }
+
+    // The component to open on: the first stop on the tour, or (when there
+    // is no tour) the leftmost box in the diagram, i.e. the entry point.
+    function pickDefaultComponentId(){
+      if (tourIds && tourIds.length) return tourIds[0];
+      var nodes = pan.querySelectorAll(".node");
+      var best = null, bestX = Infinity;
+      nodes.forEach(function(n){
+        var rectEl = n.querySelector(".node-rect");
+        if (!rectEl) return;
+        var x = parseFloat(rectEl.getAttribute("x"));
+        if (!isNaN(x) && x < bestX){ bestX = x; best = n.getAttribute("data-component-id"); }
+      });
+      return best;
+    }
+
+    // Zoom to `scale` (or, if omitted, whatever makes a box at least
+    // MIN_READABLE_BOX_PX wide on screen) and pan so the given component's
+    // box is centered in the viewport. Measures against the "Fit all"
+    // (scale 1, no pan) layout, since that is what "a box at that zoom" means.
+    function centerOn(componentId, forcedScale){
+      var node = findNode(componentId);
+      var rectEl = node && node.querySelector(".node-rect");
+      if (!rectEl) return false;
+
+      var prevScale = state.scale, prevX = state.x, prevY = state.y;
+      state.scale = 1; state.x = 0; state.y = 0;
+      apply();
+
+      var vpRect = viewport.getBoundingClientRect();
+      var panRect = pan.getBoundingClientRect();
+      var boxRect = rectEl.getBoundingClientRect();
+      var boxWidthAtFit = boxRect.width;
+      if (!boxWidthAtFit){
+        state.scale = prevScale; state.x = prevX; state.y = prevY;
+        apply();
+        return false;
+      }
+
+      var targetScale = typeof forcedScale === "number"
+        ? forcedScale
+        : Math.max(1, MIN_READABLE_BOX_PX / boxWidthAtFit);
+      var centerX = boxRect.left - panRect.left + boxRect.width / 2;
+      var centerY = boxRect.top - panRect.top + boxRect.height / 2;
+
+      state.scale = targetScale;
+      state.x = vpRect.width / 2 - centerX * targetScale;
+      state.y = vpRect.height / 2 - centerY * targetScale;
+      apply();
+      return true;
+    }
+
+    // "Readable": the default legible view, centered on the first tour
+    // node (or the leftmost entry node when there is no tour).
+    function readable(){
+      var id = pickDefaultComponentId();
+      if (!id || !centerOn(id)) fitAll();
+    }
+
+    var zoomInBtn = document.getElementById("zoom-in-btn");
+    var zoomOutBtn = document.getElementById("zoom-out-btn");
+    var zoomFitBtn = document.getElementById("zoom-fit-btn");
+    var zoomReadableBtn = document.getElementById("zoom-readable-btn");
+    if (zoomInBtn) zoomInBtn.addEventListener("click", function(){ zoomBy(1.25); });
+    if (zoomOutBtn) zoomOutBtn.addEventListener("click", function(){ zoomBy(1 / 1.25); });
+    if (zoomFitBtn) zoomFitBtn.addEventListener("click", fitAll);
+    if (zoomReadableBtn) zoomReadableBtn.addEventListener("click", readable);
+
+    var dragging = false, startX = 0, startY = 0, startPanX = 0, startPanY = 0;
+    viewport.addEventListener("pointerdown", function(evt){
+      dragging = true;
+      startX = evt.clientX;
+      startY = evt.clientY;
+      startPanX = state.x;
+      startPanY = state.y;
+      viewport.classList.add("dragging");
+      try { viewport.setPointerCapture(evt.pointerId); } catch (err) { /* ignore */ }
+    });
+    viewport.addEventListener("pointermove", function(evt){
+      if (!dragging) return;
+      state.x = startPanX + (evt.clientX - startX);
+      state.y = startPanY + (evt.clientY - startY);
+      apply();
+    });
+    function endDrag(){
+      dragging = false;
+      viewport.classList.remove("dragging");
+    }
+    viewport.addEventListener("pointerup", endDrag);
+    viewport.addEventListener("pointerleave", endDrag);
+    viewport.addEventListener("pointercancel", endDrag);
+
+    // Called (via mapOnShow, wired into showTab) every time the Map tab
+    // becomes visible: center on wherever the tour currently is, so a
+    // learner mid-tour lands back on the box they were reading about.
+    mapOnShow = function(){
+      var id = tourIds && tourIds.length ? tourIds[currentIndex] : null;
+      if (!id || !centerOn(id)) readable();
+    };
+    // The Map tab may already be the active panel (e.g. it was the last
+    // tab a returning learner had open, restored before this script ran).
+    if (panels.map && panels.map.classList.contains("active")) mapOnShow();
+  })();
 
   // ---- Gaps tab ----
   document.querySelectorAll(".gap-card .reveal-btn").forEach(function(btn){
@@ -801,6 +1185,7 @@ BASE_JS = r"""
   });
 
   wireCopyButtons(document);
+  wireAskCoachButtons(document);
 
   // ---- Footer: press R to reload ----
   document.addEventListener("keydown", function(evt){
@@ -829,6 +1214,7 @@ def render_phase_strip(phases: list) -> str:
 
 def render_tabs(has_gaps: bool) -> str:
     tabs = [
+        ("welcome", "Welcome"),
         ("overview", "Overview"),
         ("map", "Map"),
         ("lessons", "Lessons"),
@@ -837,10 +1223,75 @@ def render_tabs(has_gaps: bool) -> str:
         ("terms", "Terms"),
     ]
     buttons = "".join(
-        f'<button class="tab-btn" role="tab" data-tab="{tid}" aria-selected="{"true" if tid == "overview" else "false"}">{esc(label)}</button>'
+        f'<button class="tab-btn" role="tab" data-tab="{tid}" aria-selected="{"true" if tid == "welcome" else "false"}">{esc(label)}</button>'
         for tid, label in tabs
     )
     return f'<div class="tabs" role="tablist" aria-label="Sections">{buttons}</div>'
+
+
+def render_welcome_tab(phases: list) -> str:
+    phase_items = "".join(
+        f'<li data-status="{esc(st["status"])}"><span class="phase-dot"></span>'
+        f'<div><strong>{esc(label)}</strong><span class="welcome-phase-desc">{esc(desc)}</span></div></li>'
+        for (label, desc), st in zip(WELCOME_PHASES, phases[1:])
+    )
+
+    skills_items = "".join(
+        f'<li><h4>{esc(title)}</h4><p>{esc(line)}</p>'
+        f'<p class="exercised-in">Exercised in: {esc(where)}</p></li>'
+        for title, line, where in SKILLS_MAP
+    )
+
+    card_help_items = "".join(
+        f'<li><strong>{esc(heading)}</strong>: {esc(line)}</li>'
+        for heading, line in CARD_HEADING_HELP
+    )
+
+    return f"""
+    <div class="welcome-section">
+      <h2>What this is</h2>
+      <p>This is a learning page built from your own code: the coach in your terminal read your build and turned every piece of it into a lesson. Nothing here is generic. Every card, term and question on this page points back at a file you actually wrote.</p>
+    </div>
+
+    <div class="welcome-section">
+      <h2>How a session works</h2>
+      <p>Two windows, one session. The terminal is where you talk to the coach and type your answers. This page is where you read.</p>
+      <div class="welcome-illustration">
+        <div class="step-box"><span class="step-num">1</span>Read a card here</div>
+        <div class="step-arrow">&rarr;</div>
+        <div class="step-box"><span class="step-num">2</span>Answer in the terminal</div>
+        <div class="step-arrow">&rarr;</div>
+        <div class="step-box"><span class="step-num">3</span>Click Next</div>
+      </div>
+      <p class="welcome-note">The coach waits for you. There is no clock.</p>
+    </div>
+
+    <div class="welcome-section">
+      <h2>Where you are going</h2>
+      <p>Six phases, in order, after you have told the coach where your code lives:</p>
+      <ul class="welcome-phase-list">{phase_items}</ul>
+    </div>
+
+    <div class="welcome-section">
+      <h2>What you are building toward</h2>
+      <p>This curriculum is built around four skill areas from Andrew Ng's AI Engineering Skills Map:</p>
+      <ul class="skills-list">{skills_items}</ul>
+      <p class="skills-credit">Framework credit: Andrew Ng, DeepLearning.AI, August 2026. <a href="{esc(SKILLS_MAP_URL)}" target="_blank" rel="noopener">Read the original</a>.</p>
+    </div>
+
+    <div class="welcome-section">
+      <h2>How to read a card</h2>
+      <p>Every lesson and gap card on this page uses the same headings:</p>
+      <ul class="card-help-list">{card_help_items}</ul>
+    </div>
+
+    <div class="welcome-section">
+      <h2>Asking the coach</h2>
+      <p>Any time you want to go deeper than a card, use the big "Ask the coach" button on that card. It copies a command. Switch to your terminal, paste it, and press Enter.</p>
+    </div>
+
+    <button class="primary-btn" id="go-overview-btn">Go to this build's overview</button>
+    """
 
 
 def render_overview(data: dict) -> str:
@@ -880,9 +1331,41 @@ def render_overview(data: dict) -> str:
 
 
 def render_map_tab(components: list, edges: list) -> str:
-    svg = generate.render_svg(components, edges)
+    svg = generate.render_svg(
+        components, edges,
+        box_w=260, box_h=100, col_gap=120, row_gap=56,
+        margin_x=50, margin_y=50, label_max_chars=26,
+    )
     legend = generate.render_legend()
-    return f'<div class="diagram-wrap">{legend}{svg}</div>'
+
+    intro = f"""
+    <div class="map-intro">
+      <button class="map-intro-toggle" id="map-intro-toggle" aria-expanded="true">
+        How to read this map <span class="chevron">&#9662;</span>
+      </button>
+      <div class="map-intro-body" id="map-intro-body">
+        <p>Boxes are the pieces of your code the coach found.</p>
+        <p>Arrows show who calls whom, and what travels along the way.</p>
+        <p>Colors mean the kind of piece:</p>
+        {legend}
+        <p>The tour visits the boxes in the order the code actually runs. Click any box any time to jump straight to its lesson card.</p>
+        <button class="primary-btn" id="begin-cards-btn">Begin the cards</button>
+      </div>
+    </div>
+    """
+
+    toolbar = """
+    <div class="map-toolbar">
+      <button class="secondary-btn" id="zoom-in-btn" aria-label="Zoom in">+</button>
+      <button class="secondary-btn" id="zoom-out-btn" aria-label="Zoom out">&minus;</button>
+      <button class="secondary-btn" id="zoom-fit-btn">Fit all</button>
+      <button class="secondary-btn" id="zoom-readable-btn">Readable</button>
+    </div>
+    """
+
+    viewport = f'<div class="diagram-viewport" id="diagram-viewport"><div class="diagram-pan" id="diagram-pan">{svg}</div></div>'
+
+    return intro + toolbar + viewport
 
 
 def render_gap_card(g: dict) -> str:
@@ -941,7 +1424,14 @@ def render_gap_card(g: dict) -> str:
         body += f'<section><h4>Learn more</h4><ul>{items}</ul></section>'
 
     copy_text = f'/vibe-to-fde:gaps {esc(g.get("gap_id", ""))} {esc(g.get("title", ""))}'
-    body += f'<section><button class="copy-btn" data-copy="{copy_text}">Ask the coach about this</button></section>'
+    body += (
+        '<div class="ask-coach-block">'
+        '<h4>Want to dig into any of this more?</h4>'
+        '<p>Ask the coach in your terminal about this piece.</p>'
+        f'<button class="ask-coach-btn" data-copy="{copy_text}">Copy the command</button>'
+        f'<pre class="ask-coach-cmd">{copy_text}</pre>'
+        '</div>'
+    )
 
     if is_skipped and g.get("learner_notes"):
         body += f'<p class="gap-note">Skipped: {esc(g["learner_notes"])}</p>'
@@ -1033,6 +1523,7 @@ def render_html(
     hub_json = json.dumps(hub_data)
     hub_json_safe = hub_json.replace("</script", "<\\/script")
 
+    welcome_html = render_welcome_tab(phases)
     overview_html = render_overview(data)
     map_html = render_map_tab(data["components"], data.get("edges", []))
     gaps_html = render_gaps_tab(gaps_data, build.get("id", ""))
@@ -1051,12 +1542,16 @@ def render_html(
 </head>
 <body>
 <header class="top">
-  <h1>{esc(build_name)}</h1>
+  <div class="title-row">
+    <h1>{esc(build_name)}</h1>
+    <button class="how-this-link" id="how-this-link">How this works</button>
+  </div>
   {phase_strip_html}
   {tabs_html}
 </header>
 <main>
-  <section id="panel-overview" class="tabpanel active">{overview_html}</section>
+  <section id="panel-welcome" class="tabpanel active">{welcome_html}</section>
+  <section id="panel-overview" class="tabpanel">{overview_html}</section>
   <section id="panel-map" class="tabpanel">{map_html}</section>
   <section id="panel-lessons" class="tabpanel"><div id="lesson-card-host"></div></section>
   <section id="panel-gaps" class="tabpanel">{gaps_html}</section>

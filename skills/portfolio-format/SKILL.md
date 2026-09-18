@@ -57,6 +57,7 @@ Run this as the knowledge check at the end of `/vibe-to-fde:portfolio`. Each lin
 - **Decisions explained.** ELI5: you can say why, not just what. Spot it: DECISIONS.md has real entries with alternatives considered, not just a changelog of dates.
 - **Clean repo hygiene.** ELI5: you would not be embarrassed if someone opened this folder right now. Spot it: a README, a `.gitignore`, no secrets committed, a license.
 - **Commit history that tells a story.** ELI5: someone could read your commit log like a diary of how the build actually came together, not one giant "final version" commit. Spot it: more than one commit, with messages that describe what changed and why.
+- **"What I'd do next" framed against the skills map.** ELI5: a hiring manager reading one paragraph should see the range of what you already know you're missing, not just the next feature. Spot it: the README's "what I'd do next" can be sorted against Andrew Ng's four skills-map areas (building and deploying AI applications, software engineering fundamentals, using coding agents well, shaping the build), so a reader sees which areas the next step would touch, not just a laundry list.
 
 ## Anti-patterns that hurt you
 

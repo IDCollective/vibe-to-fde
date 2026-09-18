@@ -92,6 +92,8 @@ for r in by_tag("loop-engineering", level="intermediate"):
 
 ## Curriculum anchors
 
+**The framing resource for the whole plugin: `deeplearning-ai-engineering-skills-map`.** This is Andrew Ng's four-area map of what an AI engineer needs to know, and it is the frame this entire curriculum hangs on: every phase, project, and track below exercises one or more of its four areas. Point a learner here early, and again whenever they ask why a given lesson matters in the bigger picture.
+
 These are the specific resources Phase 4 (system design) and Phase 5 (hybrid RAG) are built around, pulled straight from `resources.yaml` by id. Use these ids specifically when a command references "the system design curriculum" or "the hybrid RAG project", don't substitute a different resource for these four/anchor slots without telling the learner you're deviating from the plan.
 
 **System design (Phase 4), the four required anchors:**

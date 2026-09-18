@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1
+
+- Welcome page: the hub now opens on a landing page that explains what the page is, how a session works across the two windows, the six phases, what you are building toward (the four areas of Andrew Ng's AI Engineering Skills Map, credited and linked), how to read a card, and how to ask the coach. A "How this works" link in the header brings it back any time.
+- The tour goes Overview, then Map (with a "How to read this map" panel and a "Begin the cards" button), then Lessons.
+- The map opens at a readable zoom centered on the first piece, with zoom, "Fit all", "Readable", and drag to pan; bigger boxes and labels.
+- "Ask the coach" is now a prominent block on every lesson and gap card, with the command shown and a copy button.
+- The skills map is woven into the coaching rules, interview readiness, the tracks, and the resource catalog.
+
 ## 1.1.0, the Learning Hub
 
 - Teaching moves to a generated web page. `visualizer/hub.py` builds `docs/<build>/index.html`, a self-contained classroom with Overview (the whole picture, the honest LLM badge, the interview sentence), Map, Lessons (a card tour, one component per card: the real code first, then plain words, the field term, why it matters, a data-science bridge, a self-check with a reveal, and resources), Gaps (strengths first, then gap cards with the smallest fix and how to measure it), Portfolio, and Terms. Progress strip, keyboard navigation, dark mode, phone layout, resume where you left off.

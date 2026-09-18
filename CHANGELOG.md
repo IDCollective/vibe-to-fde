@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.4
+
+- The classifier and gap auditor include one video resource per card whenever the catalog has a fitting one, so every card offers a quick-watch option beside the reading.
+
 ## 1.1.3
 
 - Learn more sections show each resource with an icon and a type pill (Video, quick watch; Article; Code to read; Docs; Paper; Community; Creator), videos in a warmer color so the quick option stands out.

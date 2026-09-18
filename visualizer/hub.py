@@ -91,7 +91,11 @@ CARD_HEADING_HELP = [
     ("Why it matters for an FDE", "The reason this piece would matter in a real deployment, not just on a test."),
     ("Bridge from data science", "How this maps to something you already know."),
     ("Check yourself", "A question to answer out loud in the terminal, with a model answer if you want to peek."),
-    ("Learn more", "Outside reading, only where it exists."),
+    (
+        "Learn more",
+        "Outside reading, only where it exists. Do these before you click Next. "
+        "A video is the quick option; an article or code is the deeper one.",
+    ),
 ]
 
 
@@ -134,9 +138,83 @@ def attach_resources_resolved_list(items: list, resources_by_id: dict) -> None:
         for rid in ids:
             r = resources_by_id.get(rid)
             if r:
-                resolved.append({"title": r.get("title", rid), "url": r.get("url", ""), "why": r.get("why", "")})
+                resolved.append({
+                    "title": r.get("title", rid),
+                    "url": r.get("url", ""),
+                    "why": r.get("why", ""),
+                    "type": r.get("type", ""),
+                    "level": r.get("level", ""),
+                })
         if resolved:
             item["resources_resolved"] = resolved
+
+
+# ---------------------------------------------------------------------------
+# Resource icons: one small inline SVG per resources.yaml `type`, drawn with
+# currentColor so it inherits the surrounding text color in both light and
+# dark mode. Used by both the Python-rendered gap cards and the Welcome
+# tab's "Read the original" link; the JS side (BASE_JS) carries its own
+# copy of the same markup for lesson cards, since those render client-side.
+# ---------------------------------------------------------------------------
+
+RESOURCE_ICON_SVG_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'
+
+RESOURCE_ICONS = {
+    "youtube": f'<svg {RESOURCE_ICON_SVG_ATTRS}><rect x="3" y="5" width="18" height="14" rx="3"/>'
+               f'<path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/></svg>',
+    "github": f'<svg {RESOURCE_ICON_SVG_ATTRS}><path d="M9 6L4 12l5 6"/><path d="M15 6l5 6-5 6"/></svg>',
+    "article": f'<svg {RESOURCE_ICON_SVG_ATTRS}><rect x="5" y="3" width="14" height="18" rx="1.5"/>'
+               f'<line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/>'
+               f'<line x1="8" y1="16" x2="13" y2="16"/></svg>',
+    "docs": f'<svg {RESOURCE_ICON_SVG_ATTRS}><path d="M4 5.5C4 4.7 4.7 4 5.5 4H12v16H5.5C4.7 20 4 19.3 4 18.5V5.5z"/>'
+            f'<path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H12v16h6.5c.8 0 1.5-.7 1.5-1.5V5.5z"/></svg>',
+    "paper": f'<svg {RESOURCE_ICON_SVG_ATTRS}><path d="M7 3h7l4 4v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/>'
+             f'<path d="M14 3v4h4"/><line x1="8.5" y1="12" x2="15.5" y2="12"/>'
+             f'<line x1="8.5" y1="15.5" x2="15.5" y2="15.5"/></svg>',
+    "community": f'<svg {RESOURCE_ICON_SVG_ATTRS}><circle cx="8.5" cy="8" r="2.5"/><circle cx="16" cy="9" r="2.2"/>'
+                 f'<path d="M3.5 19c0-2.8 2.2-5 5-5s5 2.2 5 5"/><path d="M13.5 14.3c2 .2 3.5 1.9 3.5 4"/></svg>',
+    "social": f'<svg {RESOURCE_ICON_SVG_ATTRS}><path d="M4 5.5C4 4.7 4.7 4 5.5 4h13c.8 0 1.5.7 1.5 1.5v9c0 .8-.7 1.5-1.5 1.5H9l-4 4v-4H5.5C4.7 15 4 14.3 4 13.5v-8z"/></svg>',
+}
+RESOURCE_ICON_DEFAULT = f'<svg {RESOURCE_ICON_SVG_ATTRS}><path d="M10 14a3.5 3.5 0 005 0l2-2a3.5 3.5 0 00-5-5l-1 1"/>' \
+                        f'<path d="M14 10a3.5 3.5 0 00-5 0l-2 2a3.5 3.5 0 005 5l1-1"/></svg>'
+
+RESOURCE_LABELS = {
+    "youtube": "Video",
+    "github": "Code to read",
+    "article": "Article",
+    "docs": "Docs",
+    "paper": "Paper",
+    "community": "Community",
+    "social": "Creator",
+}
+RESOURCE_LABEL_DEFAULT = "Resource"
+
+
+def render_resource_row(r: dict) -> str:
+    """One "Learn more" row: icon, linked title, a type pill, and the why
+    line in muted text. No bullet points. Videos get a warmer pill and a
+    short "quick watch" hint, since a rough time estimate isn't tracked."""
+    rtype = r.get("type", "")
+    icon = RESOURCE_ICONS.get(rtype, RESOURCE_ICON_DEFAULT)
+    label = RESOURCE_LABELS.get(rtype, RESOURCE_LABEL_DEFAULT)
+    is_video = rtype == "youtube"
+    pill_class = "pill pill-video" if is_video else "pill"
+    pill_label = "Video, quick watch" if is_video else label
+    why_html = f'<p class="resource-why">{esc(r["why"])}</p>' if r.get("why") else ""
+    return (
+        '<div class="resource-row">'
+        f'<span class="resource-icon" aria-hidden="true">{icon}</span>'
+        '<div class="resource-body">'
+        f'<a href="{esc(r.get("url", ""))}" target="_blank" rel="noopener">{esc(r.get("title", ""))}</a> '
+        f'<span class="{pill_class}">{esc(pill_label)}</span>'
+        f'{why_html}'
+        '</div></div>'
+    )
+
+
+def render_resource_list(resources_resolved: list) -> str:
+    rows = "".join(render_resource_row(r) for r in resources_resolved)
+    return f'<div class="resource-list">{rows}</div>'
 
 
 # ---------------------------------------------------------------------------
@@ -363,7 +441,7 @@ BASE_CSS = """
   --card-bg:#ffffff; --pill-bg:#eef1f5; --pill-text:#3a424c;
   --sev-high:#a8471f; --sev-medium:#c2681d; --sev-low:#5a6472; --sev-critical:#7a1f1f;
   --status-complete:#2f7a4f; --status-progress:#c2681d; --status-none:#8a94a3;
-  --focus:#1f5aa8;
+  --focus:#1f5aa8; --pill-video-bg:#c2681d;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -374,7 +452,7 @@ BASE_CSS = """
     --card-bg:#1c2229; --pill-bg:#242c34; --pill-text:#c8d0d9;
     --sev-high:#e08a3d; --sev-medium:#e0a23d; --sev-low:#9aa5b1; --sev-critical:#e0603d;
     --status-complete:#4fae74; --status-progress:#e0a23d; --status-none:#5a6472;
-    --focus:#7fb0ff;
+    --focus:#7fb0ff; --pill-video-bg:#e08a3d;
   }
 }
 :root[data-theme="light"]{
@@ -382,14 +460,14 @@ BASE_CSS = """
   --border:#d7dce2; --accent:#3b5570; --accent-strong:#274056; --header-bg:#eef1f5;
   --edge-stroke:#8a94a3; --edge-text:#5a6472; --link:#1f5aa8;
   --code-bg:#eef1f5; --badge-yes-bg:#c2681d; --badge-no-bg:#3b5570;
-  --card-bg:#ffffff; --pill-bg:#eef1f5; --pill-text:#3a424c;
+  --card-bg:#ffffff; --pill-bg:#eef1f5; --pill-text:#3a424c; --pill-video-bg:#c2681d;
 }
 :root[data-theme="dark"]{
   --bg:#14181d; --panel-bg:#1c2229; --text:#e7ecf1; --muted:#9aa5b1;
   --border:#333c46; --accent:#7fa8cc; --accent-strong:#a9cdec; --header-bg:#1a2027;
   --edge-stroke:#6b7684; --edge-text:#9aa5b1; --link:#7fb0ff;
   --code-bg:#12161a; --badge-yes-bg:#e08a3d; --badge-no-bg:#5a6472;
-  --card-bg:#1c2229; --pill-bg:#242c34; --pill-text:#c8d0d9;
+  --card-bg:#1c2229; --pill-bg:#242c34; --pill-text:#c8d0d9; --pill-video-bg:#e08a3d;
 }
 *{box-sizing:border-box;}
 html,body{margin:0;}
@@ -543,6 +621,21 @@ p code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-siz
 .pill.status-fixed{background:var(--status-complete); color:#fff;}
 .pill.status-open{background:var(--pill-bg); color:var(--pill-text);}
 .pill.status-skipped{background:var(--pill-bg); color:var(--pill-text);}
+.pill.pill-video{background:var(--pill-video-bg); color:#fff;}
+
+.resource-list{display:flex; flex-direction:column; gap:10px; margin:0;}
+.resource-row{
+  display:flex; gap:10px; align-items:flex-start; padding:10px 12px;
+  border:1px solid var(--border); border-radius:10px; background:var(--panel-bg);
+}
+.resource-icon{flex-shrink:0; width:20px; height:20px; color:var(--accent); margin-top:2px;}
+.resource-icon svg{width:100%; height:100%; display:block;}
+.resource-icon.inline-icon{
+  width:14px; height:14px; display:inline-block; vertical-align:-2px; margin-right:2px;
+}
+.resource-body{flex:1; min-width:0;}
+.resource-body a{font-weight:600;}
+.resource-why{margin:4px 0 0; color:var(--muted); font-size:13px;}
 
 details.gap-card{
   background:var(--card-bg); border:1px solid var(--border); border-radius:12px;
@@ -907,12 +1000,69 @@ BASE_JS = r"""
   })();
 
   // ---- Resources ----
+  // Same icons and labels as hub.py's RESOURCE_ICONS / RESOURCE_LABELS, kept
+  // in sync by hand since lesson cards render client-side while gap cards
+  // and the Welcome tab render server-side.
+  var RESOURCE_ICON_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+  var RESOURCE_TYPES = {
+    youtube: {
+      label: "Video",
+      icon: "<svg " + RESOURCE_ICON_ATTRS + "><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"3\"/>" +
+        "<path d=\"M10 9l5 3-5 3V9z\" fill=\"currentColor\" stroke=\"none\"/></svg>"
+    },
+    github: {
+      label: "Code to read",
+      icon: "<svg " + RESOURCE_ICON_ATTRS + "><path d=\"M9 6L4 12l5 6\"/><path d=\"M15 6l5 6-5 6\"/></svg>"
+    },
+    article: {
+      label: "Article",
+      icon: "<svg " + RESOURCE_ICON_ATTRS + "><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"1.5\"/>" +
+        "<line x1=\"8\" y1=\"8\" x2=\"16\" y2=\"8\"/><line x1=\"8\" y1=\"12\" x2=\"16\" y2=\"12\"/>" +
+        "<line x1=\"8\" y1=\"16\" x2=\"13\" y2=\"16\"/></svg>"
+    },
+    docs: {
+      label: "Docs",
+      icon: "<svg " + RESOURCE_ICON_ATTRS + "><path d=\"M4 5.5C4 4.7 4.7 4 5.5 4H12v16H5.5C4.7 20 4 19.3 4 18.5V5.5z\"/>" +
+        "<path d=\"M20 5.5c0-.8-.7-1.5-1.5-1.5H12v16h6.5c.8 0 1.5-.7 1.5-1.5V5.5z\"/></svg>"
+    },
+    paper: {
+      label: "Paper",
+      icon: "<svg " + RESOURCE_ICON_ATTRS + "><path d=\"M7 3h7l4 4v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z\"/>" +
+        "<path d=\"M14 3v4h4\"/><line x1=\"8.5\" y1=\"12\" x2=\"15.5\" y2=\"12\"/>" +
+        "<line x1=\"8.5\" y1=\"15.5\" x2=\"15.5\" y2=\"15.5\"/></svg>"
+    },
+    community: {
+      label: "Community",
+      icon: "<svg " + RESOURCE_ICON_ATTRS + "><circle cx=\"8.5\" cy=\"8\" r=\"2.5\"/><circle cx=\"16\" cy=\"9\" r=\"2.2\"/>" +
+        "<path d=\"M3.5 19c0-2.8 2.2-5 5-5s5 2.2 5 5\"/><path d=\"M13.5 14.3c2 .2 3.5 1.9 3.5 4\"/></svg>"
+    },
+    social: {
+      label: "Creator",
+      icon: "<svg " + RESOURCE_ICON_ATTRS + "><path d=\"M4 5.5C4 4.7 4.7 4 5.5 4h13c.8 0 1.5.7 1.5 1.5v9c0 .8-.7 1.5-1.5 1.5H9l-4 4v-4H5.5C4.7 15 4 14.3 4 13.5v-8z\"/></svg>"
+    },
+    _default: {
+      label: "Resource",
+      icon: "<svg " + RESOURCE_ICON_ATTRS + "><path d=\"M10 14a3.5 3.5 0 005 0l2-2a3.5 3.5 0 00-5-5l-1 1\"/>" +
+        "<path d=\"M14 10a3.5 3.5 0 00-5 0l-2 2a3.5 3.5 0 005 5l1-1\"/></svg>"
+    }
+  };
+
+  function renderResourceRow(r){
+    var meta = RESOURCE_TYPES[r.type] || RESOURCE_TYPES._default;
+    var isVideo = r.type === "youtube";
+    var pillClass = "pill" + (isVideo ? " pill-video" : "");
+    var pillLabel = isVideo ? "Video, quick watch" : meta.label;
+    return "<div class=\"resource-row\"><span class=\"resource-icon\" aria-hidden=\"true\">" + meta.icon + "</span>" +
+      "<div class=\"resource-body\">" +
+      "<a href=\"" + esc(r.url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(r.title) + "</a> " +
+      "<span class=\"" + pillClass + "\">" + esc(pillLabel) + "</span>" +
+      (r.why ? "<p class=\"resource-why\">" + esc(r.why) + "</p>" : "") +
+      "</div></div>";
+  }
+
   function renderResources(item){
     if (item.resources_resolved && item.resources_resolved.length){
-      return "<ul>" + item.resources_resolved.map(function(r){
-        return "<li><a href=\"" + esc(r.url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(r.title) + "</a>" +
-          (r.why ? " - " + esc(r.why) : "") + "</li>";
-      }).join("") + "</ul>";
+      return "<div class=\"resource-list\">" + item.resources_resolved.map(renderResourceRow).join("") + "</div>";
     }
     return "<p>Nothing linked yet.</p>";
   }
@@ -1531,10 +1681,11 @@ def render_welcome_tab(phases: list) -> str:
           <h3 class="session-rhythm-heading">This page (browser)</h3>
           <ol class="session-rhythm-steps">
             <li><span class="rhythm-num">1</span><span>Read the card, top to bottom.</span></li>
-            <li><span class="rhythm-num">2</span><span>At the bottom, "Check yourself" asks you one question. Think about it. You can peek at the model answer, but try first.</span></li>
-            <li class="rhythm-empty"><span class="rhythm-num">3</span><span>placeholder</span></li>
+            <li><span class="rhythm-num">2</span><span>At the bottom of the card, Learn more lists a short video or reading picked for that piece. Do it before you answer, if it is there. It is chosen to make the next question easier.</span></li>
+            <li><span class="rhythm-num">3</span><span>"Check yourself" asks you one question. Think about it. You can peek at the model answer, but try first.</span></li>
             <li class="rhythm-empty"><span class="rhythm-num">4</span><span>placeholder</span></li>
-            <li><span class="rhythm-num">5</span><span>Click Next. Repeat.</span></li>
+            <li class="rhythm-empty"><span class="rhythm-num">5</span><span>placeholder</span></li>
+            <li><span class="rhythm-num">6</span><span>Click Next. Repeat.</span></li>
           </ol>
         </div>
         <div class="session-rhythm-col">
@@ -1542,9 +1693,10 @@ def render_welcome_tab(phases: list) -> str:
           <ol class="session-rhythm-steps">
             <li class="rhythm-empty"><span class="rhythm-num">1</span><span>placeholder</span></li>
             <li class="rhythm-empty"><span class="rhythm-num">2</span><span>placeholder</span></li>
-            <li><span class="rhythm-num">3</span><span>Type your answer to that question in the terminal, in your own words, and press Enter.</span></li>
-            <li><span class="rhythm-num">4</span><span>The coach replies in a few sentences: confirms, corrects, or adds one idea. Then it says which card is next.</span></li>
-            <li class="rhythm-empty"><span class="rhythm-num">5</span><span>placeholder</span></li>
+            <li class="rhythm-empty"><span class="rhythm-num">3</span><span>placeholder</span></li>
+            <li><span class="rhythm-num">4</span><span>Type your answer to that question in the terminal, in your own words, and press Enter.</span></li>
+            <li><span class="rhythm-num">5</span><span>The coach replies in a few sentences: confirms, corrects, or adds one idea. Then it says which card is next.</span></li>
+            <li class="rhythm-empty"><span class="rhythm-num">6</span><span>placeholder</span></li>
           </ol>
         </div>
       </div>
@@ -1572,7 +1724,7 @@ def render_welcome_tab(phases: list) -> str:
       <h2>What you are building toward</h2>
       <p>This curriculum is built around four skill areas from Andrew Ng's AI Engineering Skills Map:</p>
       <ul class="skills-list">{skills_items}</ul>
-      <p class="skills-credit">Framework credit: Andrew Ng, DeepLearning.AI, August 2026. <a href="{esc(SKILLS_MAP_URL)}" target="_blank" rel="noopener">Read the original</a>.</p>
+      <p class="skills-credit">Framework credit: Andrew Ng, DeepLearning.AI, August 2026. <span class="resource-icon inline-icon" aria-hidden="true">{RESOURCE_ICONS["article"]}</span><a href="{esc(SKILLS_MAP_URL)}" target="_blank" rel="noopener">Read the original</a>.</p>
     </div>
 
     <div class="welcome-section">
@@ -1712,12 +1864,7 @@ def render_gap_card(g: dict) -> str:
 
     resources_resolved = g.get("resources_resolved")
     if resources_resolved:
-        items = "".join(
-            f'<li><a href="{esc(r["url"])}" target="_blank" rel="noopener">{esc(r["title"])}</a>'
-            f'{" - " + esc(r["why"]) if r.get("why") else ""}</li>'
-            for r in resources_resolved
-        )
-        body += f'<section><h4>Learn more</h4><ul>{items}</ul></section>'
+        body += f'<section><h4>Learn more</h4>{render_resource_list(resources_resolved)}</section>'
 
     copy_text = f'/vibe-to-fde:gaps {esc(g.get("gap_id", ""))} {esc(g.get("title", ""))}'
     body += (
@@ -1854,6 +2001,7 @@ def render_html(
       <div>
         <p>Read the card here, then answer its "Check yourself" question out loud in the terminal, in your own words.</p>
         <p>The coach replies there and tells you which card to open next; then click Next here.</p>
+        <p>If a card has a Learn more section, do that short video or reading before you answer. It is chosen to make the question easier.</p>
       </div>
       <button class="lessons-intro-dismiss" id="lessons-intro-dismiss">Got it</button>
     </div>

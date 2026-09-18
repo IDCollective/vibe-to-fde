@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3
+
+- Learn more sections show each resource with an icon and a type pill (Video, quick watch; Article; Code to read; Docs; Paper; Community; Creator), videos in a warmer color so the quick option stands out.
+- The Welcome page and the Lessons note say to do the card's Learn more item before answering and before clicking Next.
+
 ## 1.1.2
 
 - A mini-map strip at the top of every lesson and gap card, centered on that piece, with its neighbors readable, arrows in and out named, and a link to the full map.

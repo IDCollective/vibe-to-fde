@@ -169,7 +169,13 @@ def attach_resources_resolved(data: dict, resources_by_id: dict) -> None:
         for rid in ids:
             r = resources_by_id.get(rid)
             if r:
-                resolved.append({"title": r.get("title", rid), "url": r.get("url", ""), "why": r.get("why", "")})
+                resolved.append({
+                    "title": r.get("title", rid),
+                    "url": r.get("url", ""),
+                    "why": r.get("why", ""),
+                    "type": r.get("type", ""),
+                    "level": r.get("level", ""),
+                })
         if resolved:
             c["resources_resolved"] = resolved
 

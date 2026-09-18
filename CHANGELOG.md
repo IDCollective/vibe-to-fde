@@ -5,6 +5,7 @@
 - New `video-finder` subagent (Sonnet): after the classifier and after the gap auditor, every card whose catalog links include no video gets one web search for a fitting teaching video, verified against YouTube's oEmbed endpoint (exact title and channel). The find is attached to the card as `found_resources` and shown in Learn more with a dashed "Found for you, not yet vetted" pill and the channel name, separate from catalog links. Every find is also logged to `<root>/.fde/found-resources.yaml` in the catalog's own shape, so good ones can be promoted into `resources.yaml`.
 - Schemas gain an optional `found_resources` array on components and gaps; BREAKDOWN.md and GAPS.md mark found videos "(found for you, not yet vetted)".
 - The Welcome page explains the not-yet-vetted label and asks the learner to tell the coach if a found video is a dud.
+- Welcome page layout: "How to read a card" now sits right after "How a session works"; "If you want to go deeper" lives inside the This page (browser) column, since it describes something on the page; "Where you are going" and "What you are building toward" sit side by side (stacked on a phone).
 
 ## 1.1.4
 

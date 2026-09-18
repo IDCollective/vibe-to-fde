@@ -728,6 +728,15 @@ header.top .title-row{display:flex; align-items:center; flex-wrap:wrap; gap:4px;
   color:#fff; font-size:11.5px; font-weight:700; display:flex; align-items:center;
   justify-content:center; margin-top:1px;
 }
+.rhythm-col-note{
+  padding:12px 14px; font-size:13.5px; color:var(--muted); border-top:1px solid var(--border);
+  background:var(--pill-bg);
+}
+.rhythm-col-note strong{color:var(--accent-strong);}
+.welcome-two-col{display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start;}
+@media (max-width: 720px){
+  .welcome-two-col{grid-template-columns:1fr;}
+}
 @media (max-width: 560px){
   .session-rhythm{grid-template-columns:1fr;}
   .session-rhythm-col + .session-rhythm-col{border-left:none; border-top:1px solid var(--border);}
@@ -1698,6 +1707,9 @@ def render_welcome_tab(phases: list) -> str:
             <li class="rhythm-empty"><span class="rhythm-num">5</span><span>placeholder</span></li>
             <li><span class="rhythm-num">6</span><span>Click Next. Repeat.</span></li>
           </ol>
+          <div class="rhythm-col-note">
+            <strong>If you want to go deeper.</strong> Any time you want more than a card gives you, use the big "Ask the coach" button on that card. It copies a command. Switch to your terminal, paste it, and press Enter.
+          </div>
         </div>
         <div class="session-rhythm-col">
           <h3 class="session-rhythm-heading">The coach (terminal)</h3>
@@ -1713,9 +1725,6 @@ def render_welcome_tab(phases: list) -> str:
       </div>
       <p class="session-tell">The Check yourself question on each card is the same question the coach is waiting for in the terminal. You do not need to copy it over; just answer it there.</p>
 
-      <h3 class="welcome-subhead">If you want to go deeper</h3>
-      <p>Any time you want to go deeper than a card, use the big "Ask the coach" button on that card. It copies a command. Switch to your terminal, paste it, and press Enter.</p>
-
       <h3 class="welcome-subhead">If you close the page</h3>
       <ul class="close-page-list">
         <li>Double-click <code>docs/&lt;id&gt;/index.html</code> to reopen this page. It remembers which card you were on.</li>
@@ -1726,22 +1735,24 @@ def render_welcome_tab(phases: list) -> str:
     </div>
 
     <div class="welcome-section">
-      <h2>Where you are going</h2>
-      <p>Six phases, in order, after you have told the coach where your code lives:</p>
-      <ul class="welcome-phase-list">{phase_items}</ul>
-    </div>
-
-    <div class="welcome-section">
-      <h2>What you are building toward</h2>
-      <p>This curriculum is built around four skill areas from Andrew Ng's AI Engineering Skills Map:</p>
-      <ul class="skills-list">{skills_items}</ul>
-      <p class="skills-credit">Framework credit: Andrew Ng, DeepLearning.AI, August 2026. <span class="resource-icon inline-icon" aria-hidden="true">{RESOURCE_ICONS["article"]}</span><a href="{esc(SKILLS_MAP_URL)}" target="_blank" rel="noopener">Read the original</a>.</p>
-    </div>
-
-    <div class="welcome-section">
       <h2>How to read a card</h2>
       <p>Every lesson and gap card on this page uses the same headings:</p>
       <ul class="card-help-list">{card_help_items}</ul>
+    </div>
+
+    <div class="welcome-two-col">
+      <div class="welcome-section">
+        <h2>Where you are going</h2>
+        <p>Six phases, in order, after you have told the coach where your code lives:</p>
+        <ul class="welcome-phase-list">{phase_items}</ul>
+      </div>
+
+      <div class="welcome-section">
+        <h2>What you are building toward</h2>
+        <p>This curriculum is built around four skill areas from Andrew Ng's AI Engineering Skills Map:</p>
+        <ul class="skills-list">{skills_items}</ul>
+        <p class="skills-credit">Framework credit: Andrew Ng, DeepLearning.AI, August 2026. <span class="resource-icon inline-icon" aria-hidden="true">{RESOURCE_ICONS["article"]}</span><a href="{esc(SKILLS_MAP_URL)}" target="_blank" rel="noopener">Read the original</a>.</p>
+      </div>
     </div>
 
     <button class="primary-btn" id="go-overview-btn">Go to this build's overview</button>

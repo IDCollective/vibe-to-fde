@@ -16,6 +16,8 @@ Only recommend a URL if it is either:
 
 If you recommend a resource from case 2, say so explicitly, "I found this one just now, it's not in our pre-checked list, so double-check it still works." Never present a case-2 link as if it came from the checked list, and never guess at a URL because it "sounds like it should exist." A wrong link handed to a learner costs them real time and costs the plugin their trust.
 
+The `video-finder` subagent is the one systematic case-2 path: when a card's catalog links include no video, it runs one search, verifies the candidate against YouTube's oEmbed endpoint (`https://www.youtube.com/oembed?url=<video url>&format=json`, which returns the exact title and channel), attaches it to the card as `found_resources` with `vetted: false`, and logs it to `<root>/.fde/found-resources.yaml`. Promoting a find into `resources.yaml` is a human decision made after watching it: copy the entry over, drop `found_for` and `vetted`, and set `checked` to that day.
+
 ## Schema
 
 Each entry in `resources.yaml` has:

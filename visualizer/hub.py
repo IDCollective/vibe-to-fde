@@ -145,6 +145,7 @@ def attach_resources_resolved_list(items: list, resources_by_id: dict) -> None:
                     "type": r.get("type", ""),
                     "level": r.get("level", ""),
                 })
+        resolved.extend(generate.found_resources_resolved(item))
         if resolved:
             item["resources_resolved"] = resolved
 
@@ -200,13 +201,17 @@ def render_resource_row(r: dict) -> str:
     is_video = rtype == "youtube"
     pill_class = "pill pill-video" if is_video else "pill"
     pill_label = "Video, quick watch" if is_video else label
+    found_html = ""
+    if r.get("found") and not r.get("vetted"):
+        found_html = '<span class="pill pill-found" title="The coach found this on the web for this card and checked that the link is real, but nobody has watched it through yet.">Found for you, not yet vetted</span>'
+    source_html = f' <span class="resource-source">{esc(r["source"])}</span>' if r.get("found") and r.get("source") else ""
     why_html = f'<p class="resource-why">{esc(r["why"])}</p>' if r.get("why") else ""
     return (
         '<div class="resource-row">'
         f'<span class="resource-icon" aria-hidden="true">{icon}</span>'
         '<div class="resource-body">'
         f'<a href="{esc(r.get("url", ""))}" target="_blank" rel="noopener">{esc(r.get("title", ""))}</a> '
-        f'<span class="{pill_class}">{esc(pill_label)}</span>'
+        f'<span class="{pill_class}">{esc(pill_label)}</span>{found_html}{source_html}'
         f'{why_html}'
         '</div></div>'
     )
@@ -622,6 +627,8 @@ p code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-siz
 .pill.status-open{background:var(--pill-bg); color:var(--pill-text);}
 .pill.status-skipped{background:var(--pill-bg); color:var(--pill-text);}
 .pill.pill-video{background:var(--pill-video-bg); color:#fff;}
+.pill.pill-found{background:transparent; border:1px dashed var(--muted); color:var(--muted); margin-left:6px; cursor:help;}
+.resource-source{color:var(--muted); font-size:12px; margin-left:6px;}
 
 .resource-list{display:flex; flex-direction:column; gap:10px; margin:0;}
 .resource-row{
@@ -1052,10 +1059,14 @@ BASE_JS = r"""
     var isVideo = r.type === "youtube";
     var pillClass = "pill" + (isVideo ? " pill-video" : "");
     var pillLabel = isVideo ? "Video, quick watch" : meta.label;
+    var foundHtml = (r.found && !r.vetted)
+      ? "<span class=\"pill pill-found\" title=\"The coach found this on the web for this card and checked that the link is real, but nobody has watched it through yet.\">Found for you, not yet vetted</span>"
+      : "";
+    var sourceHtml = (r.found && r.source) ? " <span class=\"resource-source\">" + esc(r.source) + "</span>" : "";
     return "<div class=\"resource-row\"><span class=\"resource-icon\" aria-hidden=\"true\">" + meta.icon + "</span>" +
       "<div class=\"resource-body\">" +
       "<a href=\"" + esc(r.url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(r.title) + "</a> " +
-      "<span class=\"" + pillClass + "\">" + esc(pillLabel) + "</span>" +
+      "<span class=\"" + pillClass + "\">" + esc(pillLabel) + "</span>" + foundHtml + sourceHtml +
       (r.why ? "<p class=\"resource-why\">" + esc(r.why) + "</p>" : "") +
       "</div></div>";
   }
@@ -1681,7 +1692,7 @@ def render_welcome_tab(phases: list) -> str:
           <h3 class="session-rhythm-heading">This page (browser)</h3>
           <ol class="session-rhythm-steps">
             <li><span class="rhythm-num">1</span><span>Read the card, top to bottom.</span></li>
-            <li><span class="rhythm-num">2</span><span>At the bottom of the card, Learn more lists a short video or reading picked for that piece. Do it before you answer, if it is there. It is chosen to make the next question easier.</span></li>
+            <li><span class="rhythm-num">2</span><span>At the bottom of the card, Learn more lists a short video or reading picked for that piece. Do it before you answer, if it is there. It is chosen to make the next question easier. A video marked "Found for you, not yet vetted" was found on the web for that card and checked to be a real link, but nobody has watched it through yet, so if it is a dud, tell the coach.</span></li>
             <li><span class="rhythm-num">3</span><span>"Check yourself" asks you one question. Think about it. You can peek at the model answer, but try first.</span></li>
             <li class="rhythm-empty"><span class="rhythm-num">4</span><span>placeholder</span></li>
             <li class="rhythm-empty"><span class="rhythm-num">5</span><span>placeholder</span></li>

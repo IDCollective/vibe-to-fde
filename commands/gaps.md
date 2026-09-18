@@ -34,6 +34,8 @@ Use the `gap-auditor` subagent, passing it the build's `<root>/.fde/analysis/<id
 
 If `summary.has_llm` was `false` in the analysis, say so plainly before the audit runs: this build only gets the reliability checklist (retries, backoff, idempotency, timeouts, dedup, logging, health check, tests, secrets, config), not the LLM-specific sections, because there's no model in it to audit for those things.
 
+Then use the `video-finder` subagent, passing it the plugin root, the build root, the build id, and `gaps`. For every gap whose catalog resources include no video, it searches the web for one fitting video, verifies it against YouTube (exact title and channel), attaches it to the gap as `found_resources`, and logs it to `<root>/.fde/found-resources.yaml`. Say one `**Working:**` line before it runs and relay its two-line report afterward. If it finds nothing for a gap, that gap has reading only; do not search again yourself.
+
 Now that `<root>/.fde/analysis/<id>.gaps.json` exists, delegate to the `scribe` subagent (job `update-progress`) to set that build's `phases.gaps` to `"in-progress"` in `<root>/.fde/progress.json`, and bump `updated_at`, so `/vibe-to-fde:next` reports it as underway.
 
 ## 4. Render the gaps doc and hub

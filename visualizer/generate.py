@@ -176,8 +176,30 @@ def attach_resources_resolved(data: dict, resources_by_id: dict) -> None:
                     "type": r.get("type", ""),
                     "level": r.get("level", ""),
                 })
+        resolved.extend(found_resources_resolved(c))
         if resolved:
             c["resources_resolved"] = resolved
+
+
+def found_resources_resolved(item: dict) -> list:
+    """Videos the video-finder agent found on the open web for a card the
+    catalog did not cover. They render beside catalog links but carry
+    found=True so every renderer can label them 'not yet vetted'."""
+    out = []
+    for f in item.get("found_resources") or []:
+        if not isinstance(f, dict) or not f.get("url"):
+            continue
+        out.append({
+            "title": f.get("title") or f["url"],
+            "url": f["url"],
+            "why": f.get("why", ""),
+            "type": f.get("type", "youtube"),
+            "level": f.get("level", ""),
+            "source": f.get("source", ""),
+            "found": True,
+            "vetted": bool(f.get("vetted", False)),
+        })
+    return out
 
 
 # ---------------------------------------------------------------------------

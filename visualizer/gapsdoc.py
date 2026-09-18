@@ -203,7 +203,8 @@ def render_gap_section(g: dict) -> str:
     if resolved:
         for r in resolved:
             why = f" - {esc_md(r['why'])}" if r.get("why") else ""
-            lines.append(f"- [{esc_md(r['title'])}]({r.get('url', '')}){why}")
+            found = " (found for you, not yet vetted)" if r.get("found") and not r.get("vetted") else ""
+            lines.append(f"- [{esc_md(r['title'])}]({r.get('url', '')}){found}{why}")
     else:
         lines.append(NOT_RECORDED)
     lines.append("")

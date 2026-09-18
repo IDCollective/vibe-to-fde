@@ -54,6 +54,7 @@
           "overridden_by_learner": { "type": "boolean" },
           "override_reason": { "type": "string" },
           "resources": { "type": "array", "items": { "type": "string" }, "description": "ids from skills/learning-resources/resources.yaml" },
+          "found_resources": { "type": "array", "description": "videos the video-finder agent found on the open web for a card with no catalog video; shown on the hub as Found for you, not yet vetted", "items": { "type": "object", "required": ["title", "url", "type", "source", "vetted"], "properties": { "title": { "type": "string" }, "url": { "type": "string" }, "type": { "type": "string", "enum": ["youtube"] }, "source": { "type": "string" }, "why": { "type": "string" }, "found_at": { "type": "string" }, "vetted": { "type": "boolean" } } } },
           "lesson": {
             "type": "object",
             "description": "everything a hub lesson card needs to teach this component: real code first, then plain words, then the field term, then why it matters, then a self-check",

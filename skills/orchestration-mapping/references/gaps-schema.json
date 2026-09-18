@@ -33,6 +33,7 @@
           "smallest_fix": { "type": "string", "description": "the minimal change in plain words, no code yet" },
           "how_to_measure": { "type": "string", "description": "the number they would report after fixing it" },
           "resources": { "type": "array", "items": { "type": "string" }, "description": "ids from skills/learning-resources/resources.yaml" },
+          "found_resources": { "type": "array", "description": "videos the video-finder agent found on the open web for a card with no catalog video; shown on the hub as Found for you, not yet vetted", "items": { "type": "object", "required": ["title", "url", "type", "source", "vetted"], "properties": { "title": { "type": "string" }, "url": { "type": "string" }, "type": { "type": "string", "enum": ["youtube"] }, "source": { "type": "string" }, "why": { "type": "string" }, "found_at": { "type": "string" }, "vetted": { "type": "boolean" } } } },
           "status": { "type": "string", "enum": ["open", "fixed", "skipped"] },
           "learner_notes": { "type": "string" },
           "lesson": {

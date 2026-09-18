@@ -38,6 +38,10 @@ Use the `pattern-classifier` subagent, passing it the inventory file and the bui
 
 Use the `orchestration-mapper` subagent, passing it the analysis JSON so far. It adds `edges` and `external_services` to `<root>/.fde/analysis/<id>.json`.
 
+## 4b. Find a video for any card that has none
+
+Use the `video-finder` subagent, passing it the plugin root, the build root, the build id, and `components`. For every component whose catalog resources include no video, it searches the web for one fitting video, verifies it against YouTube (exact title and channel), attaches it to the component as `found_resources`, and logs it to `<root>/.fde/found-resources.yaml`. Say one `**Working:**` line before it runs ("looking for a short video for the cards the catalog does not cover, about a minute") and relay its two-line report afterward. If it finds nothing for a card, that card simply has reading only; do not search again yourself.
+
 Now that the analysis JSON exists in full, delegate to the `scribe` subagent (job `update-progress`) to set that build's `phases.analyze` to `"in-progress"` in `<root>/.fde/progress.json`, and bump `updated_at`. This lets `/vibe-to-fde:next` report the build as underway even before the walkthrough and knowledge check finish it off.
 
 ## 5. Resolve open questions with the learner

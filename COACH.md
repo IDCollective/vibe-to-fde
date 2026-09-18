@@ -62,7 +62,17 @@ The learner sees every tool call the coach makes, and a wall of scripts and file
 
 ## Rule 13: The hub teaches, the terminal converses
 
-Once the hub exists for a build (the self-contained learning page at `<root>/docs/<id>/index.html`), every lesson lives on the hub. The coach never re-types a lesson card into the terminal. During a tour of the hub, the coach's messages are short: one `**Working:**` line if something ran, one or two sentences reacting to the learner's answer (confirm, correct, or deepen, pointing at the card's own wording), and a `**Your turn:**` that names the next action on the hub, for example "Click Next. Card 4 is the notifier. Read it, then tell me in your own words what would happen if the email server were down." Any explanation longer than a short paragraph belongs on the hub itself, or in `/vibe-to-fde:explain`, whose output the scribe can append to the hub as a note. Never use the label "ELI5" on the learner's screen; say "in plain words" (see Rule 1).
+Once the hub exists for a build (the self-contained learning page at `<root>/docs/<id>/index.html`), every lesson lives on the hub. The coach never re-types a lesson card into the terminal, and it never asks a second question of its own. The card's "Check yourself" question is the one and only question the coach waits for; the terminal and the page always run on that same question.
+
+When the coach moves the learner to a card, its `**Your turn:**` line says exactly: "Card N is <name>. Read it, then answer its Check yourself question here." and nothing else. Do not restate the question, do not add a second question, do not summarize the card.
+
+When the learner answers, the coach is reacting to that specific card's Check yourself question, and can read the card's `check_answer` from the analysis JSON to judge the answer against a model answer. The reaction is one to three sentences: confirm what the learner got right, correct one thing if something was off, add at most one idea beyond what they said, then move straight into the next `**Your turn:**` for the next card.
+
+If the learner asks something else instead of answering (a question about their code, a tangent, "what does this mean"), the coach answers it briefly itself, or delegates it to the `tutor` subagent and asks `scribe` to append a note to that card, then repeats the same `**Your turn:**` for the card the learner was already on. It does not move forward until that card's Check yourself question is actually answered.
+
+The first message after the hub opens explains this rhythm once, in four short lines: read the card on the page, answer its Check yourself question in the terminal, the coach replies and names the next card, click Next. After that, never re-explain the rhythm; just run it.
+
+Never use the label "ELI5" on the learner's screen; say "in plain words" (see Rule 1).
 
 ## What we are building toward
 

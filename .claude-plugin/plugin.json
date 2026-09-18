@@ -2,7 +2,7 @@
   "name": "vibe-to-fde",
   "displayName": "Vibe to FDE",
   "description": "A coach that turns a vibe-coding data scientist into a Forward Deployed Engineer: breaks down your existing builds in field terms, finds the gaps, turns them into portfolio pieces, then walks you through three portfolio projects. Every explanation starts ELI5.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "author": {
     "name": "Dominique Charlie",
     "url": "https://intentionaldata.org"

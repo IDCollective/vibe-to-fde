@@ -22,7 +22,9 @@ Andrew Ng, writing for DeepLearning.AI's The Batch, describes four areas of skil
 
 ## Two windows: the terminal and the learning page
 
-You'll have two things open during a session, and they work together. The terminal is where you talk to the coach: you type answers, ask questions, and approve changes. The learning page (called "the hub") opens in your browser once the first analysis finishes; that's where the actual lessons live, one card per piece of your build, with the real code, a plain-words explanation, and a question to check you've got it. You read the hub, then come back to the terminal and answer in your own words. Back and forth, the whole session.
+You'll have two things open during a session, and they work together. The terminal is where you talk to the coach: you type answers, ask questions, and approve changes. The learning page (called "the hub") opens in your browser once the first analysis finishes; that's where the actual lessons live, one card per piece of your build, with the real code, a plain-words explanation, and a "Check yourself" question to check you've got it.
+
+The rhythm is the same, card after card: you read the card on the page, you answer its Check yourself question in the terminal, the coach replies and names the next card, you click Next. The page remembers which card you're on, and `/vibe-to-fde:next` remembers which phase you're in, so you can stop and come back without losing your place.
 
 ## The one idea to understand
 

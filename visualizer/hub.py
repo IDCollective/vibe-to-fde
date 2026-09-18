@@ -604,6 +604,84 @@ header.top .title-row{display:flex; align-items:center; flex-wrap:wrap; gap:4px;
   .step-arrow{transform:rotate(90deg);}
 }
 
+/* ---- "How a session works" two-column rhythm ---- */
+.session-rhythm{
+  display:grid; grid-template-columns:1fr 1fr; gap:1px; border:1px solid var(--border);
+  border-radius:10px; overflow:hidden; margin:14px 0;
+}
+.session-rhythm-col{background:var(--card-bg); padding:0;}
+.session-rhythm-col + .session-rhythm-col{border-left:1px solid var(--border);}
+.session-rhythm-heading{
+  margin:0; padding:10px 14px; font-size:13px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.03em; color:var(--accent-strong); background:var(--pill-bg);
+  border-bottom:1px solid var(--border);
+}
+.session-rhythm-steps{list-style:none; margin:0; padding:0;}
+.session-rhythm-steps li{
+  display:flex; gap:10px; align-items:flex-start; padding:12px 14px; font-size:13.5px;
+  border-bottom:1px solid var(--border); min-height:52px;
+}
+.session-rhythm-steps li:last-child{border-bottom:none;}
+.session-rhythm-steps li.rhythm-empty{visibility:hidden;}
+.rhythm-num{
+  flex-shrink:0; width:20px; height:20px; border-radius:50%; background:var(--accent);
+  color:#fff; font-size:11.5px; font-weight:700; display:flex; align-items:center;
+  justify-content:center; margin-top:1px;
+}
+@media (max-width: 560px){
+  .session-rhythm{grid-template-columns:1fr;}
+  .session-rhythm-col + .session-rhythm-col{border-left:none; border-top:1px solid var(--border);}
+}
+.session-tell{
+  background:var(--pill-bg); border-radius:8px; padding:10px 14px; font-size:14px; margin:10px 0;
+}
+.welcome-subhead{font-size:14.5px; font-weight:700; margin:18px 0 6px; color:var(--accent-strong);}
+.close-page-list{margin:0; padding-left:20px; font-size:14.5px;}
+.close-page-list li{margin-bottom:6px;}
+
+.lessons-intro-note{
+  background:var(--pill-bg); border:1px solid var(--accent); border-radius:10px;
+  padding:12px 16px; margin-bottom:16px; font-size:13.5px; display:flex;
+  gap:12px; align-items:flex-start; justify-content:space-between;
+}
+.lessons-intro-note p{margin:0 0 4px;}
+.lessons-intro-note p:last-child{margin-bottom:0;}
+.lessons-intro-dismiss{
+  background:none; border:1px solid var(--border); color:var(--muted); border-radius:6px;
+  padding:4px 9px; font-size:12px; cursor:pointer; flex-shrink:0;
+}
+.lessons-intro-dismiss:hover{background:var(--card-bg); color:var(--text);}
+
+/* ---- Mini-map on lesson/gap cards ---- */
+.mini-map{margin:0 0 14px;}
+.mini-map-band{
+  height:170px; width:100%; overflow:hidden; border:1px solid var(--border); border-radius:10px;
+  background:var(--panel-bg); pointer-events:none;
+}
+.mini-map-band svg{width:100%; height:100%; display:block;}
+.mini-map-band .node-label{font-size:13px;}
+.mini-map-band .node-kind{font-size:9px;}
+.mini-map-band .node.mm-dim{opacity:.55;}
+.mini-map-band .node.mm-neighbor .node-rect{stroke-width:2;}
+.mini-map-band .mm-focus-rect{
+  stroke-width:5 !important; stroke:var(--accent-strong) !important;
+  filter:drop-shadow(0 0 5px var(--accent)) drop-shadow(0 0 2px var(--accent-strong));
+}
+.mini-map-band .edge.mm-edge-dim{opacity:.22;}
+.mini-map-band .edge.mm-edge-dim .edge-label{opacity:0;}
+.mini-map-band .edge.mm-edge-active .edge-path{stroke-width:2.6; stroke:var(--accent-strong);}
+.mini-map-band .edge.mm-edge-active .edge-label{font-weight:700; fill:var(--accent-strong);}
+.mini-map-caption{color:var(--muted); font-size:12px; margin:6px 0 0;}
+.mini-map-link{
+  background:none; border:none; color:var(--link); font-size:12px; cursor:pointer;
+  padding:0; margin-top:3px; text-decoration:underline; display:inline-block;
+}
+
+.check-tell-prominent{
+  background:var(--pill-bg); border-left:3px solid var(--accent); border-radius:4px;
+  padding:8px 10px; margin:8px 0; font-size:13.5px; font-weight:600; color:var(--accent-strong);
+}
+
 .welcome-phase-list{list-style:none; padding:0; margin:0;}
 .welcome-phase-list li{
   display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-bottom:1px solid var(--border);
@@ -788,6 +866,10 @@ BASE_JS = r"""
   // becomes the active panel, so the diagram opens readable and centered
   // instead of at whatever pan/zoom it was last left at.
   var mapOnShow = null;
+  // Set by a mini-map's "Open the full map" link just before it switches
+  // to the Map tab, so mapOnShow centers on that component instead of the
+  // tour's current one. Cleared as soon as it is read.
+  var pendingMapFocus = null;
 
   function showTab(id){
     if (!panels[id]) return;
@@ -835,6 +917,172 @@ BASE_JS = r"""
     return "<p>Nothing linked yet.</p>";
   }
 
+  // ---- Mini-map: a compact, non-interactive crop of the full diagram,
+  // centered and highlighted on one component, for lesson and gap cards ----
+  var miniMapCounter = 0;
+
+  function rectBounds(rect){
+    return {
+      x: parseFloat(rect.getAttribute("x")),
+      y: parseFloat(rect.getAttribute("y")),
+      w: parseFloat(rect.getAttribute("width")),
+      h: parseFloat(rect.getAttribute("height"))
+    };
+  }
+
+  // Clones the full map's SVG and gives every id inside it a unique suffix,
+  // fixing up the marker and textPath references that point at those ids,
+  // so several mini-maps can exist in the DOM at once (one per gap card)
+  // without colliding.
+  function cloneDiagramSvg(suffix){
+    var main = document.getElementById("diagram-svg");
+    if (!main) return null;
+    var clone = main.cloneNode(true);
+    clone.removeAttribute("id");
+    clone.setAttribute("focusable", "false");
+    clone.setAttribute("aria-hidden", "true");
+    clone.querySelectorAll("marker[id]").forEach(function(m){
+      var oldId = m.id, newId = oldId + suffix;
+      m.id = newId;
+      clone.querySelectorAll("[marker-end=\"url(#" + oldId + ")\"]").forEach(function(el){
+        el.setAttribute("marker-end", "url(#" + newId + ")");
+      });
+    });
+    clone.querySelectorAll("path[id]").forEach(function(p){
+      var oldId = p.id, newId = oldId + suffix;
+      p.id = newId;
+      clone.querySelectorAll("textPath[href=\"#" + oldId + "\"]").forEach(function(tp){
+        tp.setAttribute("href", "#" + newId);
+      });
+    });
+    clone.querySelectorAll(".node, .edge").forEach(function(el){
+      el.removeAttribute("tabindex");
+      el.removeAttribute("role");
+    });
+    return clone;
+  }
+
+  // Highlights the target node, dims everything not touching it (keeping
+  // its immediate neighbors readable), highlights the edges that touch it,
+  // and crops the clone's viewBox to that neighborhood. Returns the names
+  // of upstream/downstream neighbors, or null if the target isn't drawn.
+  function styleMiniMap(clone, componentId){
+    var neighborIds = {};
+    var upstream = [], downstream = [];
+    DATA.edges.forEach(function(e){
+      if (e.to === componentId){
+        neighborIds[e.from] = true;
+        var fromC = DATA.components_by_id[e.from];
+        if (fromC) upstream.push(fromC.name);
+      }
+      if (e.from === componentId){
+        neighborIds[e.to] = true;
+        var toC = DATA.components_by_id[e.to];
+        if (toC) downstream.push(toC.name);
+      }
+    });
+
+    var boxes = [];
+    var targetRect = null;
+    clone.querySelectorAll(".node").forEach(function(node){
+      var cid = node.getAttribute("data-component-id");
+      var rect = node.querySelector(".node-rect");
+      if (!rect) return;
+      if (cid === componentId){
+        rect.classList.add("mm-focus-rect");
+        targetRect = rect;
+        boxes.push(rectBounds(rect));
+      } else if (neighborIds[cid]){
+        node.classList.add("mm-neighbor");
+        boxes.push(rectBounds(rect));
+      } else {
+        node.classList.add("mm-dim");
+      }
+    });
+    if (!targetRect) return null;
+
+    clone.querySelectorAll(".edge").forEach(function(edgeG){
+      var idx = parseInt(edgeG.getAttribute("data-edge-index"), 10);
+      var e = DATA.edges[idx];
+      if (e && (e.from === componentId || e.to === componentId)){
+        edgeG.classList.add("mm-edge-active");
+      } else {
+        edgeG.classList.add("mm-edge-dim");
+      }
+    });
+
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    boxes.forEach(function(b){
+      minX = Math.min(minX, b.x);
+      minY = Math.min(minY, b.y);
+      maxX = Math.max(maxX, b.x + b.w);
+      maxY = Math.max(maxY, b.y + b.h);
+    });
+    var padX = 50, padY = 50;
+    minX -= padX; minY -= padY; maxX += padX; maxY += padY;
+    clone.setAttribute(
+      "viewBox",
+      minX.toFixed(1) + " " + minY.toFixed(1) + " " + (maxX - minX).toFixed(1) + " " + (maxY - minY).toFixed(1)
+    );
+    clone.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    clone.removeAttribute("width");
+    clone.removeAttribute("height");
+
+    return { upstream: upstream, downstream: downstream };
+  }
+
+  // Builds the mini-map DOM node (band + caption + "Open the full map"
+  // link) for one component, or returns null when it can't be built (the
+  // component is unknown, or the full diagram hasn't drawn that box).
+  function buildMiniMap(componentId){
+    var c = DATA.components_by_id[componentId];
+    if (!c) return null;
+    miniMapCounter += 1;
+    var clone = cloneDiagramSvg("-mm" + miniMapCounter);
+    if (!clone) return null;
+    var info = styleMiniMap(clone, componentId);
+    if (!info) return null;
+
+    var wrap = document.createElement("div");
+    wrap.className = "mini-map";
+
+    var band = document.createElement("div");
+    band.className = "mini-map-band";
+    band.appendChild(clone);
+    wrap.appendChild(band);
+
+    var upstreamText = info.upstream.length ? info.upstream.map(esc).join(", ") : "none";
+    var downstreamText = info.downstream.length ? info.downstream.map(esc).join(", ") : "none";
+    var caption = document.createElement("p");
+    caption.className = "mini-map-caption";
+    caption.innerHTML = "Where this piece sits: <strong>" + esc(c.name) + "</strong>. " +
+      "Arrows in: " + upstreamText + ". Arrows out: " + downstreamText + ".";
+    wrap.appendChild(caption);
+
+    var link = document.createElement("button");
+    link.type = "button";
+    link.className = "mini-map-link";
+    link.textContent = "Open the full map";
+    link.addEventListener("click", function(){
+      pendingMapFocus = componentId;
+      showTab("map");
+    });
+    wrap.appendChild(link);
+
+    return wrap;
+  }
+
+  // Static gap cards each carry a placeholder div (server-rendered) naming
+  // the component to center on; fill each one in once, on load.
+  function hydrateGapMiniMaps(root){
+    (root || document).querySelectorAll(".mini-map-slot").forEach(function(slot){
+      var cid = slot.getAttribute("data-component-id");
+      var mm = cid ? buildMiniMap(cid) : null;
+      if (mm) slot.replaceWith(mm);
+      else slot.remove();
+    });
+  }
+
   // ---- Lessons tour ----
   var tourIds = (DATA.summary.tour_order && DATA.summary.tour_order.length)
     ? DATA.summary.tour_order.filter(function(id){ return !!DATA.components_by_id[id]; })
@@ -879,6 +1127,7 @@ BASE_JS = r"""
     var html = "";
     html += "<p class=\"breadcrumb\">" + neighborsLabel(currentIndex) + "</p>";
     html += "<div class=\"card\">";
+    html += "<div class=\"mini-map-slot\" data-component-id=\"" + esc(id) + "\"></div>";
     html += "<p class=\"card-label\">Card " + (currentIndex + 1) + " of " + n + "</p>";
     html += "<h3>" + esc(c.name) + "</h3>";
 
@@ -904,9 +1153,10 @@ BASE_JS = r"""
       html += "<section><h4>Bridge from data science</h4><p>" + prose(lesson.bridge) + "</p></section>";
     }
 
-    html += "<section><h4>Check yourself</h4><div class=\"check-block\">";
+    html += "<section><h4>Check yourself (answer this in the terminal)</h4><div class=\"check-block\">";
     if (lesson.check_question){
       html += "<p>" + prose(lesson.check_question) + "</p>";
+      html += "<p class=\"check-tell-prominent\">This is the question the coach is waiting for. Type your answer in the terminal.</p>";
       html += "<button class=\"secondary-btn reveal-btn\">Show a model answer</button>";
       html += "<div class=\"reveal-answer\"><p>" + prose(lesson.check_answer || "No model answer recorded yet.") + "</p></div>";
     } else {
@@ -941,6 +1191,7 @@ BASE_JS = r"""
     lessonHost.innerHTML = html;
     wireCopyButtons(lessonHost);
     wireAskCoachButtons(lessonHost);
+    hydrateGapMiniMaps(lessonHost);
 
     var revealBtn = lessonHost.querySelector(".reveal-btn");
     if (revealBtn){
@@ -1166,7 +1417,8 @@ BASE_JS = r"""
     // becomes visible: center on wherever the tour currently is, so a
     // learner mid-tour lands back on the box they were reading about.
     mapOnShow = function(){
-      var id = tourIds && tourIds.length ? tourIds[currentIndex] : null;
+      var id = pendingMapFocus || (tourIds && tourIds.length ? tourIds[currentIndex] : null);
+      pendingMapFocus = null;
       if (!id || !centerOn(id)) readable();
     };
     // The Map tab may already be the active panel (e.g. it was the last
@@ -1186,6 +1438,24 @@ BASE_JS = r"""
 
   wireCopyButtons(document);
   wireAskCoachButtons(document);
+  hydrateGapMiniMaps(document);
+
+  // ---- Lessons tab: dismissible first-visit note about the rhythm ----
+  (function setupLessonsIntroNote(){
+    var note = document.getElementById("lessons-intro-note");
+    var dismissBtn = document.getElementById("lessons-intro-dismiss");
+    if (!note) return;
+    var noteKey = "vibe-to-fde-hub:" + buildId + ":lessons-intro-dismissed";
+    var dismissed = false;
+    try { dismissed = window.localStorage.getItem(noteKey) === "1"; } catch (err) { dismissed = false; }
+    if (dismissed) note.style.display = "none";
+    if (dismissBtn){
+      dismissBtn.addEventListener("click", function(){
+        note.style.display = "none";
+        try { window.localStorage.setItem(noteKey, "1"); } catch (err) { /* ignore */ }
+      });
+    }
+  })();
 
   // ---- Footer: press R to reload ----
   document.addEventListener("keydown", function(evt){
@@ -1255,14 +1525,40 @@ def render_welcome_tab(phases: list) -> str:
 
     <div class="welcome-section">
       <h2>How a session works</h2>
-      <p>Two windows, one session. The terminal is where you talk to the coach and type your answers. This page is where you read.</p>
-      <div class="welcome-illustration">
-        <div class="step-box"><span class="step-num">1</span>Read a card here</div>
-        <div class="step-arrow">&rarr;</div>
-        <div class="step-box"><span class="step-num">2</span>Answer in the terminal</div>
-        <div class="step-arrow">&rarr;</div>
-        <div class="step-box"><span class="step-num">3</span>Click Next</div>
+      <p>Two windows, one session. This page is where you read. The terminal is where you talk to the coach and type your answers. The rhythm alternates between the two:</p>
+      <div class="session-rhythm">
+        <div class="session-rhythm-col">
+          <h3 class="session-rhythm-heading">This page (browser)</h3>
+          <ol class="session-rhythm-steps">
+            <li><span class="rhythm-num">1</span><span>Read the card, top to bottom.</span></li>
+            <li><span class="rhythm-num">2</span><span>At the bottom, "Check yourself" asks you one question. Think about it. You can peek at the model answer, but try first.</span></li>
+            <li class="rhythm-empty"><span class="rhythm-num">3</span><span>placeholder</span></li>
+            <li class="rhythm-empty"><span class="rhythm-num">4</span><span>placeholder</span></li>
+            <li><span class="rhythm-num">5</span><span>Click Next. Repeat.</span></li>
+          </ol>
+        </div>
+        <div class="session-rhythm-col">
+          <h3 class="session-rhythm-heading">The coach (terminal)</h3>
+          <ol class="session-rhythm-steps">
+            <li class="rhythm-empty"><span class="rhythm-num">1</span><span>placeholder</span></li>
+            <li class="rhythm-empty"><span class="rhythm-num">2</span><span>placeholder</span></li>
+            <li><span class="rhythm-num">3</span><span>Type your answer to that question in the terminal, in your own words, and press Enter.</span></li>
+            <li><span class="rhythm-num">4</span><span>The coach replies in a few sentences: confirms, corrects, or adds one idea. Then it says which card is next.</span></li>
+            <li class="rhythm-empty"><span class="rhythm-num">5</span><span>placeholder</span></li>
+          </ol>
+        </div>
       </div>
+      <p class="session-tell">The Check yourself question on each card is the same question the coach is waiting for in the terminal. You do not need to copy it over; just answer it there.</p>
+
+      <h3 class="welcome-subhead">If you want to go deeper</h3>
+      <p>Any time you want to go deeper than a card, use the big "Ask the coach" button on that card. It copies a command. Switch to your terminal, paste it, and press Enter.</p>
+
+      <h3 class="welcome-subhead">If you close the page</h3>
+      <ul class="close-page-list">
+        <li>Double-click <code>docs/&lt;id&gt;/index.html</code> to reopen this page. It remembers which card you were on.</li>
+        <li>In the terminal, <code>/vibe-to-fde:next</code> remembers which phase you are in.</li>
+      </ul>
+
       <p class="welcome-note">The coach waits for you. There is no clock.</p>
     </div>
 
@@ -1283,11 +1579,6 @@ def render_welcome_tab(phases: list) -> str:
       <h2>How to read a card</h2>
       <p>Every lesson and gap card on this page uses the same headings:</p>
       <ul class="card-help-list">{card_help_items}</ul>
-    </div>
-
-    <div class="welcome-section">
-      <h2>Asking the coach</h2>
-      <p>Any time you want to go deeper than a card, use the big "Ask the coach" button on that card. It copies a command. Switch to your terminal, paste it, and press Enter.</p>
     </div>
 
     <button class="primary-btn" id="go-overview-btn">Go to this build's overview</button>
@@ -1382,6 +1673,10 @@ def render_gap_card(g: dict) -> str:
     header += f' {esc(g.get("title", g.get("gap_id", "")))}'
 
     body = ""
+    component_ids = g.get("component_ids") or []
+    if component_ids:
+        body += f'<div class="mini-map-slot" data-component-id="{esc(component_ids[0])}"></div>'
+
     body += "<section><h4>Where this lives</h4>"
     body += f'<p>{esc(lesson["where"]) if lesson["where"] else "Not recorded yet."}</p>'
     if lesson["snippet"]:
@@ -1404,9 +1699,10 @@ def render_gap_card(g: dict) -> str:
 
     body += f'<section><h4>How you\'ll know it worked</h4><p>{esc(lesson["how_to_measure"] or g.get("how_to_measure", "") or "Not recorded yet.")}</p></section>'
 
-    body += '<section><h4>Check yourself</h4><div class="check-block">'
+    body += '<section><h4>Check yourself (answer this in the terminal)</h4><div class="check-block">'
     if lesson["check_question"]:
         body += f'<p>{esc(lesson["check_question"])}</p>'
+        body += '<p class="check-tell-prominent">This is the question the coach is waiting for. Type your answer in the terminal.</p>'
         body += '<button class="secondary-btn reveal-btn">Show a model answer</button>'
         body += f'<div class="reveal-answer"><p>{esc(lesson["check_answer"] or "No model answer recorded yet.")}</p></div>'
     else:
@@ -1553,7 +1849,16 @@ def render_html(
   <section id="panel-welcome" class="tabpanel active">{welcome_html}</section>
   <section id="panel-overview" class="tabpanel">{overview_html}</section>
   <section id="panel-map" class="tabpanel">{map_html}</section>
-  <section id="panel-lessons" class="tabpanel"><div id="lesson-card-host"></div></section>
+  <section id="panel-lessons" class="tabpanel">
+    <div class="lessons-intro-note" id="lessons-intro-note">
+      <div>
+        <p>Read the card here, then answer its "Check yourself" question out loud in the terminal, in your own words.</p>
+        <p>The coach replies there and tells you which card to open next; then click Next here.</p>
+      </div>
+      <button class="lessons-intro-dismiss" id="lessons-intro-dismiss">Got it</button>
+    </div>
+    <div id="lesson-card-host"></div>
+  </section>
   <section id="panel-gaps" class="tabpanel">{gaps_html}</section>
   <section id="panel-portfolio" class="tabpanel">{portfolio_html}</section>
   <section id="panel-terms" class="tabpanel"><h2>Terms</h2>{terms_html}</section>

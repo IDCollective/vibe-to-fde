@@ -38,14 +38,14 @@ Now that `<root>/.fde/analysis/<id>.gaps.json` exists, delegate to the `scribe` 
 
 ## 4. Render the gaps doc and hub
 
-Delegate to the `scribe` subagent (job `render-gaps`), giving it the plugin root, the build root, and the build id. It fills `${CLAUDE_PLUGIN_ROOT}/templates/GAPS.md` from `<root>/.fde/analysis/<id>.gaps.json`, writes `<root>/docs/<id>/GAPS.md`, and re-renders the hub at `<root>/docs/<id>/index.html` (job `render-hub`), opening it since this is the first hub render triggered by this command. Tell the learner in one `**Working:**` line that the hub opened and ask them, in the same message's `**Your turn:**`, to click the Gaps tab (or, if hub.py supports the `#gaps` URL fragment, say the hub opened straight to Gaps).
+Delegate to the `scribe` subagent (job `render-gaps`), giving it the plugin root, the build root, and the build id. It fills `${CLAUDE_PLUGIN_ROOT}/templates/GAPS.md` from `<root>/.fde/analysis/<id>.gaps.json`, writes `<root>/docs/<id>/GAPS.md`, and re-renders the hub at `<root>/docs/<id>/index.html` (job `render-hub`), opening it since this is the first hub render triggered by this command. Tell the learner in one `**Working:**` line that the hub opened. If this is the first time the hub has opened in this session, use the same message to explain the rhythm once, in four short lines: read the card on the page; answer its Check yourself question in the terminal; the coach replies and names the next card; click Next. End with a `**Your turn:**` asking them to click the Gaps tab (or, if hub.py supports the `#gaps` URL fragment, say the hub opened straight to Gaps).
 
 ## 5. Walk the learner through it, card by card on the hub
 
-Per COACH.md Rule 13, the lesson content lives on the hub cards, not retyped in chat:
+Per COACH.md Rule 13, the lesson content lives on the hub cards, not retyped in chat, and the card's own "Check yourself" question is the only question asked, never restated or duplicated:
 
 1. **Strengths first.** One `**Your turn:**`: "Read the strengths cards and tell me which one surprised you." Wait for their answer, react in one or two sentences.
-2. **The top three gaps, one card at a time**, using `summary.top_three_gap_ids` order. For each: a short message (at most three sentences) plus a `**Your turn:**` naming the gap card and asking them to answer its check question in their own words. React in one or two sentences, teach any missed idea in two sentences at most, then move to the next card.
+2. **The top three gaps, one card at a time**, using `summary.top_three_gap_ids` order. For each, the `**Your turn:**` line says exactly: "Card N is <name>. Read it, then answer its Check yourself question here." When they answer, react to that specific question's model answer (read the card's `check_answer` from the analysis JSON) in one to three sentences: confirm what was right, correct one thing if needed, add at most one idea, then move to the next card's `**Your turn:**`. If they ask something else instead of answering, answer it briefly (or delegate to the `tutor` subagent and append a note to the card), then repeat the same `**Your turn:**` for the card they were already on.
 
 If `summary.has_llm` is `false`, lean into COACH.md Rule 4 here explicitly: the reliability gaps are the whole lesson for this build, and being able to say "here's why I didn't add an LLM, and here's what I did harden instead" is itself an interview-ready line. Say that plainly, don't treat the shorter list as a lesser audit.
 

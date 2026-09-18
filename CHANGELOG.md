@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.2
+
+- A mini-map strip at the top of every lesson and gap card, centered on that piece, with its neighbors readable, arrows in and out named, and a link to the full map.
+- The Welcome page explains the session rhythm as a two-column sequence (browser, terminal), and says plainly that each card's Check yourself question is the one the coach is waiting for in the terminal.
+- Cards say "Check yourself (answer this in the terminal)" with a visible reminder line; the Lessons tab shows a dismissible two-line note the first time.
+- The coach's tour messages now use the card's Check yourself question as the only question (Rule 13), with fixed wording for moving between cards.
+
 ## 1.1.1
 
 - Welcome page: the hub now opens on a landing page that explains what the page is, how a session works across the two windows, the six phases, what you are building toward (the four areas of Andrew Ng's AI Engineering Skills Map, credited and linked), how to read a card, and how to ask the coach. A "How this works" link in the header brings it back any time.

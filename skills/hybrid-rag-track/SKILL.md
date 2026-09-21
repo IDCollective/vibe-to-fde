@@ -69,6 +69,9 @@ Work through these in order. Each one earns its spot: read or watch it, then wri
 6. **`ragas-docs`** (skim, ~20 min). The home base for a library built specifically to score a RAG pipeline's retrieval and generation, not just eyeball the outputs.
 7. **`github-hybrid-rag-example`** (read the code, ~45 min). A real repo combining contextual retrieval, hybrid search, and reranking. Read it for how the pieces actually connect, not to copy it wholesale.
 8. **`chroma-homepage`**, as the build reference for a simple, open-source place to store and query embeddings.
+9. **`hub-simple-rag-workflow`** (read the code, ~20 min). The smallest honest RAG, fully local, with its own small retrieval eval notebook. Read it before the skeleton step so the learner knows what "minimum" looks like.
+10. **`hub-corrective-rag`** (read the code, ~30 min). Two files that grade retrieved chunks, rewrite the query, and fall back to web search: the loop-engineering shape steps 6 and 7 of the build plan ask for, and a good place to spot the missing retry cap.
+11. **`hub-eval-and-observability`** (skim, ~20 min). Per-call tracing plus hallucination, context precision, and context recall scored on a real question set; the vocabulary for steps 3, 8, and 9.
 
 **Six terms to write down** as you go, in your own words: hybrid search, BM25, reciprocal rank fusion, reranking, recall at k, groundedness.
 
@@ -140,7 +143,7 @@ Every step below should take 30 to 120 minutes. ELI5 the concept before the lear
 4. **Add BM25 and RRF fusion.** Re-run the same harness and show the recall/MRR number move. If it doesn't move, that's a real finding, say why and look at which questions changed.
 5. **Add reranking.** Re-run the harness again and show the move. Note the added latency and decide if it's worth it for this project's latency budget.
 6. **Add the confidence gate and abstention.** Measure the false-refusal rate, how often the system abstains on a question it actually could have answered well, using the held-out slice.
-7. **Add the query-rewrite retry, hard capped at one.** Confirm in code, not just in the prompt, that it can only fire once per query.
+7. **Add the query-rewrite retry, hard capped at one.** Confirm in code, not just in the prompt, that it can only fire once per query. (`hub-corrective-rag` has the grade-then-rewrite shape and no cap; the learner's version is the one with the cap.)
 8. **Add citation validation.** Reject (or flag) any answer whose citations don't actually appear in the retrieved chunk set.
 9. **Add per-query traces.** One record per query: the query, retrieved chunk ids, scores, prompt version, tokens, latency.
 10. **One deliberate failure step.** Corrupt the index, or swap in a mismatched embedding model, and watch the evals from step 3 onward actually catch it. If nothing catches it, that's the most important finding in this whole build.

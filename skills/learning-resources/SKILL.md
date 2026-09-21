@@ -18,6 +18,12 @@ If you recommend a resource from case 2, say so explicitly, "I found this one ju
 
 The `video-finder` subagent is the one systematic case-2 path: when a card's catalog links include no video, it runs one search, verifies the candidate against YouTube's oEmbed endpoint (`https://www.youtube.com/oembed?url=<video url>&format=json`, which returns the exact title and channel), attaches it to the card as `found_resources` with `vetted: false`, and logs it to `<root>/.fde/found-resources.yaml`. Promoting a find into `resources.yaml` is a human decision made after watching it: copy the entry over, drop `found_for` and `vetted`, and set `checked` to that day.
 
+## Two special uses of the catalog
+
+Worked examples. Entries tagged `worked-example` (most are folders of the AI Engineering Hub, `github-ai-engineering-hub`) are small public projects where a pattern or a gap can be seen in real code. The patterns skill names one per pattern under "See it in real code". Offer one whenever the learner's own build lacks an example of the concept being taught, and say what the example usually gets wrong too.
+
+Where to start. When the learner asks a foundations question (how does the model work, what should I learn before frameworks), point at `ai-engineering-hub-roadmap`, `youtube-3blue1brown-neural-networks`, and `karpathy-zero-to-hero`, in that order, and keep it to one at a time.
+
 ## Schema
 
 Each entry in `resources.yaml` has:
@@ -57,6 +63,8 @@ When a component gets classified with a pattern (from `skills/agent-design-patte
 | general FDE-role context | `fde-role` |
 
 A component can span more than one row, a `react-tool-loop` that also does retrieval should pull from both `loop-engineering` and `hybrid-rag`.
+
+Every pattern id is also a tag on its `worked-example` entry (for example `hub-book-writer-flow` carries `planner-executor`), so always add the pattern id itself to the filter to pick up the see-it-in-real-code example.
 
 These cross-cutting tags don't map to a single classified pattern, but come up often enough to call out on their own:
 

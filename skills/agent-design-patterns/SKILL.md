@@ -10,6 +10,8 @@ This skill is the field guide the `pattern-classifier` agent and the `tutor` age
 
 Full detection heuristics with example code shapes are in `references/detection.md`. A worked example of a classified build is in `references/worked-example.md`.
 
+Every pattern below ends with a "See it in real code" pointer to a small public project in the resource catalog (most are folders of the AI Engineering Hub, `github-ai-engineering-hub`). Use them when the learner's own build lacks an example of a pattern (Rule 3 in COACH.md says to say so plainly and show the smallest example); read the named file for the shape, and treat what those projects usually lack (iteration caps, schema-checked outputs, evals) as teaching material too. A learner who asks where to even start, before patterns, gets `ai-engineering-hub-roadmap`.
+
 ## Ground rules for classification
 
 1. Classify at the component level, not the repo level. One repo can contain a deterministic pipeline, one single-pass LLM call, and one ReAct loop.
@@ -33,6 +35,8 @@ Usually lacks: retries with backoff, idempotency, structured logging, alert dedu
 
 Confidence: `high` when a repo-wide grep for LLM SDKs returns nothing.
 
+See it in real code: `hub-brand-monitoring` in the resource catalog; the platform bucketing in `main.py` is plain string matching with no model, sitting inside an otherwise agentic build; a deterministic step used exactly where it belongs.
+
 FDE lesson: The question "why did you not add an LLM here?" has a strong answer. Make the learner practice giving it.
 
 ### P1. single-pass-llm
@@ -47,6 +51,8 @@ Usually lacks: structured output (schema-validated response), input validation, 
 
 Confidence: `high` when a single call site is found with no loop or tool schema.
 
+See it in real code: `hub-guidelines-vs-traditional-prompt` in the resource catalog; `traditional_llm_prompt.py` is one enormous system prompt and one call, used on purpose as the weak side of an A/B against a real policy gate.
+
 ### P2. prompt-chain
 
 ELI5: A relay race. Runner one hands the baton to runner two. Each runner has one job.
@@ -59,6 +65,8 @@ Usually lacks: gates between steps (check step 1 before paying for step 2), per-
 
 Confidence: `high` when the sequence is visible in one file; `medium` when calls are split across modules and the data flow has to be traced.
 
+See it in real code: `hub-deploy-agentic-rag` in the resource catalog; `server.py` runs a researcher agent then a writer agent in a fixed order behind an API; the folder says agentic, the code says prompt chain, which is worth noticing out loud.
+
 ### P3. router
 
 ELI5: A receptionist who listens to why you came in and sends you to the right department.
@@ -70,6 +78,8 @@ Signatures: an LLM call whose output is matched against a small set of labels, t
 Usually lacks: a fallback route for "none of the above," logging of routing decisions, an eval of routing accuracy.
 
 Confidence: `high` when the label-to-handler mapping is explicit.
+
+See it in real code: `hub-conversational-support-flow` in the resource catalog; a router model classifies each message into one of four routes, one of which is a plain database lookup with no model, and the router and the conversation run on two different models (the model-routing sub-case).
 
 **Sub-case: model routing.** Like a call center sending simple questions to a junior rep and only pulling in a senior specialist when the junior rep is stuck, this is the same P3 pattern applied specifically to choosing which *model* handles a request, not just which handler or prompt. Signatures: a mapping from task type or a confidence score to model names (`{"simple": "small-model", "complex": "large-model"}`); a cheap model tried first, with escalation to a more expensive model when its confidence is low or it declines to answer; a fallback provider or model swapped in on an API error rather than on the content of the request. FDE lesson: this is one of the cheapest credibility wins a learner can show in an interview, it demonstrates cost-awareness without needing a single line of extra model capability, and interviewers notice when a candidate thought about spend before being asked.
 
@@ -85,6 +95,8 @@ Usually lacks: a hard iteration cap, a token or cost budget, tool error handling
 
 Confidence: `high` when the loop and tool schema are both found; `medium` when a framework (LangGraph, Agent SDK, CrewAI) hides the loop and only the tool definitions are visible.
 
+See it in real code: `hub-rag-sql-router` in the resource catalog; `workflow.py` shows the loop in the open: input, gather tool calls, run them, feed results back, repeat, with the model choosing document search or SQL per question.
+
 ### P5. planner-executor
 
 ELI5: A project manager writes the to-do list, then hands each item to a worker. The manager does not do the work.
@@ -96,6 +108,8 @@ Signatures: a prompt that asks for a plan, steps, or a task list (often as JSON)
 Usually lacks: plan validation before execution, a way to stop a bad plan early, per-step success criteria, handling of step dependencies.
 
 Confidence: `high` when plan generation and step execution are clearly separated; ask if the "plan" is just a single-pass output that is never iterated.
+
+See it in real code: `hub-book-writer-flow` in the resource catalog; `main.py` has one crew produce the outline (the plan) and a second crew write each chapter (the execution), dispatched concurrently over the plan.
 
 ### P6. reflection-critique
 
@@ -109,6 +123,8 @@ Usually lacks: a clear stopping rule (loops until budget runs out), a critic rub
 
 Confidence: `high` when critic and generator prompts are both visible.
 
+See it in real code: `hub-corrective-rag` in the resource catalog; `workflow.py` grades every retrieved chunk yes or no, rewrites the query, and falls back to web search when the grade is no; a critic wrapped around retrieval, in two files.
+
 ### P7. verified-agent
 
 ELI5: A student whose homework is checked by the answer key, not by another student. Rerun if wrong.
@@ -120,6 +136,8 @@ Signatures: `pydantic` or JSON-schema validation of model output with retry on `
 Usually lacks: a retry cap, logging of what failed and why, distinguishing "model was wrong" from "checker was wrong."
 
 Confidence: `high` when the validator and the retry loop are both visible; `medium` when validation exists but the retry path is unclear.
+
+See it in real code: `hub-context-engineering-workflow` in the resource catalog; `flow.py` declares a typed schema for the evaluator's output and validates it before the synthesizer sees it; also read `hub-rag-sql-router` for a trust score attached to each answer.
 
 ### P8. policy-approval-gated
 
@@ -133,7 +151,11 @@ Usually lacks: a written list of which actions are gated and why, an audit log o
 
 Confidence: `high` when a gate is explicit; `low` when "approval" is just a printed prompt the code ignores.
 
+See it in real code: `hub-build-code-harness` in the resource catalog; `code_harness.py` registers a hook that blocks file writes, test runs, and sandbox commands behind a real yes or no prompt; compare `hub-parlant-conversational-agent`, where the gate is a business rule in plain code the model cannot argue with.
+
 **Permission is not continuing authority.** ELI5: getting a permit to build a deck last spring doesn't mean you're still allowed to start digging today without checking whether the property line moved, the permit expired, or the neighbor filed an objection in the meantime. Being allowed to do something at the moment authority was granted (call that T0) is not the same as still being allowed to do it at the moment the action actually runs (T1), because the data, the policy, who delegated what, or the risk involved may all have changed in between. A mature policy gate re-checks at the execution boundary, right before the action fires, not only at the moment approval was first given, and it leaves evidence (an audit record) showing that the authority was still valid when the action actually ran, not just that it was valid once, earlier. The chain to look for in code: authorization (something was approved), delegation (who that approval actually covers), changing conditions (what could have shifted since), runtime reassessment (does the gate check again, right before execution), execution (the action fires), evidence (a record proving the reassessment happened). A build that only has the first and fifth links, approval once, then execution, whenever later, has a gate in name only.
+
+**Two shapes of gate, and what replaces one when nobody is there.** A gate can be blocking (the program stops and waits for a person at a prompt; simple, and it dies with the process, so it suits an interactive tool run by its author) or durable (the request is written to a store, the workflow pauses, and it resumes later when someone approves, surviving a restart; more work, and the only shape that fits a queue or a workflow others will use). Name which one a build has. And when an agent runs where no human is present (a scheduled job, a headless server), an approval prompt just hangs forever, so mature builds turn the prompt off on purpose and move the protection into the environment instead: least privilege on the credentials, a sandbox for anything that executes, network lockdown, and an audit log. That is a legitimate design, as long as the trade is written down. `hub-openclaw-secure-deployment` in the catalog is a worked example of exactly that trade.
 
 ### P9. orchestrator-workers
 
@@ -147,6 +169,8 @@ Usually lacks: a clear contract for what each worker returns, cost visibility ac
 
 Confidence: `high` when two or more agents and the delegation call are visible.
 
+See it in real code: `hub-build-code-harness` in the resource catalog; a manager agent delegates to explorer, coder, and tester agents in one readable file; `hub-context-engineering-workflow` shows the same shape with workers running in parallel.
+
 ### P10. memory-backed-agent
 
 ELI5: A waiter who remembers you like your coffee black, even weeks later.
@@ -158,6 +182,8 @@ Signatures: reads and writes to a store keyed by user or session before and afte
 Usually lacks: memory hygiene (what gets forgotten and when), a way to inspect what the agent remembers, privacy handling, tests for memory corruption.
 
 Confidence: `high` when the store and the read-before-write pattern are both visible.
+
+See it in real code: `hub-zep-memory-assistant` in the resource catalog; `agent.py` writes every assistant turn to memory and reads recalled facts into the system message before the next reply; write after, read before, in about forty lines.
 
 ## How the patterns combine
 

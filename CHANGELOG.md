@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0
+
+- The AI Engineering Hub (github.com/patchy631/ai-engineering-hub) now informs the teaching. Every pattern P0 to P10 in the patterns skill ends with a "See it in real code" pointer to a small public project where that pattern can be read line by line (brand-monitoring for a deterministic step inside an agentic build, book-writer-flow for planner-executor, corrective-rag for reflection wrapped around retrieval, build-code-harness for a real approval gate, zep-memory-assistant for memory, and so on), with a line on what each usually lacks.
+- New P8 note on the two shapes of approval gate (blocking versus durable and resumable) and on what replaces a gate when no human is present.
+- Gaps audit: worked examples per section (harness, safety, release, evals), a spot-the-gap example (a router that parses model output with eval()), a new "when no human is present, the environment is the gate" check, a new "owning a gap in writing" check, and an honest note that almost no public example enforces an iteration cap.
+- Hybrid RAG track: three hub examples added to Learn first (the smallest local RAG, corrective RAG for the loop-engineering steps, the Opik eval notebook for the metrics vocabulary). Capstone: the hub's project list offered as a menu of shapes, never clones. Coding agents skill: build-code-harness as a look inside a coding agent, plus Anthropic Academy's Claude Code course.
+- Catalog: 23 verified entries added (hub folders as worked examples, the hub's roadmap, Anthropic Academy course list and Claude Code in Action, Chip Huyen's AI Engineering companion repo, 3Blue1Brown's neural networks playlist). Classifier and auditor attach the matching worked example to a card when one exists; the tutor offers one when explaining a pattern.
+- Credits updated.
+
 ## 1.2.0
 
 - Two new teaching skills for the areas of the AI Engineering Skills Map that were exercised but not taught. `skills/coding-agents-well` (what the agent can and cannot see, managing its context with an instructions file, plan-first versus try-first, reviewing its output, running more than one) runs as a short conversation before the build stage of every project. `skills/shaping-the-build` (the request behind the request, who runs it after you leave, MVP or careful plan, when no LLM is the answer, owning the problem) runs at the start of every design session and screens capstone candidates. Each lesson has plain words, the field term, why an FDE cares, a data science bridge, and one check question.

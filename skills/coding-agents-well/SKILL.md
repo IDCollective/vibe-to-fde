@@ -92,6 +92,8 @@ Resolve these ids against `${CLAUDE_PLUGIN_ROOT}/skills/learning-resources/resou
 3. **`willison-not-all-ai-vibe-coding`** (about 10 minutes). The clearest statement of the line between vibe coding and engineering with an agent.
 4. **`claude-code-common-workflows`** (reference, skim). Ready-made prompt shapes for the everyday jobs: debugging, refactoring, tests.
 5. **`karpathy-software-changing-again`** (about 40 minutes, video, optional). The big-picture version of why this skill matters now.
+6. **`hub-build-code-harness`** (read the code, about 30 minutes, after Lesson 1). A coding agent rebuilt from scratch, with comments naming the sandbox, the memory, the planner, and the approval prompt. Reading it is the fastest way to stop treating your own coding agent as magic: it is a loop that explores, edits, tests, and asks.
+7. **`anthropic-academy-claude-code-in-action`** (free course, a few hours, optional). The long form of item 2, with exercises.
 
 Also relevant from elsewhere in the catalog: `anthropic-effective-context-engineering` (the same idea, one level down, inside agent systems).
 

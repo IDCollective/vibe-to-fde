@@ -91,7 +91,7 @@ The map is self-contained, so nothing else needs to be hosted for the link to wo
 
 ## Credits
 
-The Core 5 grouping and the four answer rules used throughout the coaching and portfolio flows come from Bashiri Smith ([baswe.ai](https://baswe.ai)). The workflow-versus-agent framing follows Anthropic's [Building Effective Agents](https://www.anthropic.com/research/building-effective-agents). The system design track draws on the [System Design Primer](https://github.com/donnemartin/system-design-primer). The resource catalog in `skills/learning-resources/resources.yaml` links out to the creators whose videos, articles, and repos it recommends; nothing from any of them is reproduced here, only cited and linked.
+The Core 5 grouping and the four answer rules used throughout the coaching and portfolio flows come from Bashiri Smith ([baswe.ai](https://baswe.ai)). The workflow-versus-agent framing follows Anthropic's [Building Effective Agents](https://www.anthropic.com/research/building-effective-agents). The system design track draws on the [System Design Primer](https://github.com/donnemartin/system-design-primer). The "See it in real code" examples beside every pattern, and several of the worked examples in the gaps audit, point at folders of the [AI Engineering Hub](https://github.com/patchy631/ai-engineering-hub) by Akshay Pachaar and the Daily Dose of Data Science team (MIT), whose roadmap also anchors the plugin's where-to-start advice. The resource catalog in `skills/learning-resources/resources.yaml` links out to the creators whose videos, articles, and repos it recommends; nothing from any of them is reproduced here, only cited and linked.
 
 ## Contributing
 

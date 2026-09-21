@@ -946,3 +946,273 @@
   \ you can fully plan out in advance."
   level: intermediate
   checked: 2026-09-17
+
+# From the AI Engineering Hub (github.com/patchy631/ai-engineering-hub, MIT) and its roadmap. Added 2026-09-20. Folder URLs verified against a clone of the repo; the tagged 'worked-example' entries are the per-pattern 'see it in real code' references used by the patterns skill. Nothing from the hub is reproduced here, only linked.
+
+- id: github-ai-engineering-hub
+  title: "AI Engineering Hub"
+  url: https://github.com/patchy631/ai-engineering-hub
+  type: github
+  source: "Akshay Pachaar, Daily Dose of Data Science"
+  tags: [worked-example, curriculum, capstone-ideas]
+  why: "A big, free collection of small runnable AI projects (RAG, agents, MCP, evals), sorted\
+  \ beginner to advanced, useful for seeing a pattern in real code and for capstone\
+  \ ideas."
+  level: beginner
+  checked: 2026-09-20
+
+- id: ai-engineering-hub-roadmap
+  title: "AI Engineering Roadmap"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/ai-engineering-roadmap
+  type: github
+  source: "Akshay Pachaar, Daily Dose of Data Science"
+  tags: [curriculum, prerequisites, llm-foundations]
+  why: "A sensible order for the things to learn before you lean on a framework: Python,\
+  \ a little math, how LLMs work inside, then agent patterns, then tools and protocols,\
+  \ then practice."
+  level: beginner
+  checked: 2026-09-20
+
+- id: anthropic-academy-courses
+  title: "Anthropic Academy courses (13 free courses)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/courses/anthropic-academy-courses
+  type: github
+  source: "Anthropic, listed by the AI Engineering Hub"
+  tags: [curriculum, coding-agents, mcp]
+  why: "One page listing Anthropic's free courses on Claude Code, MCP, agent skills, and\
+  \ the API, so you can pick the one that matches what you are about to build."
+  level: beginner
+  checked: 2026-09-20
+
+- id: anthropic-academy-claude-code-in-action
+  title: "Claude Code in Action"
+  url: https://anthropic.skilljar.com/claude-code-in-action
+  type: docs
+  source: "Anthropic Academy"
+  tags: [coding-agents]
+  why: "A free short course on directing Claude Code well: context, custom commands, and\
+  \ the habits that keep it useful."
+  level: beginner
+  checked: 2026-09-20
+
+- id: github-chiphuyen-aie-book
+  title: "AI Engineering (Chip Huyen) companion repo"
+  url: https://github.com/chiphuyen/aie-book
+  type: github
+  source: "Chip Huyen"
+  tags: [curriculum, llm-foundations, evals]
+  why: "Chapter summaries and resources for the book most AI engineers point to first, with\
+  \ a whole chapter on evaluation that pairs well with the gaps phase."
+  level: intermediate
+  checked: 2026-09-20
+
+- id: youtube-3blue1brown-neural-networks
+  title: "Neural networks (playlist)"
+  url: https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi
+  type: youtube
+  source: "3Blue1Brown"
+  tags: [llm-foundations, ml-foundations]
+  why: "The clearest pictures of what is happening inside a neural network and a transformer,\
+  \ for when you want to know what the model is actually doing before you trust it."
+  level: beginner
+  checked: 2026-09-20
+
+- id: hub-brand-monitoring
+  title: "Brand Monitoring (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/brand-monitoring
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, deterministic-pipeline, orchestrator-workers, agent-design-patterns]
+  why: "Sorts brand mentions by platform with plain string matching, no model needed for\
+  \ that part, then hands each bucket to a specialist crew: a clean example of a deterministic\
+  \ step inside an agentic build."
+  level: intermediate
+  checked: 2026-09-20
+
+- id: hub-guidelines-vs-traditional-prompt
+  title: "Guidelines vs Traditional Prompt (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/guidelines-vs-traditional-prompt
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, single-pass-llm, policy-approval-gated, safety, agent-design-patterns]
+  why: "The same chatbot built twice, once as one giant prompt and once with rules the model\
+  \ cannot talk around, run on the same five scenarios side by side."
+  level: advanced
+  checked: 2026-09-20
+
+- id: hub-deploy-agentic-rag
+  title: "Deploy Agentic RAG with LitServe (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/deploy-agentic-rag
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, prompt-chain, release, serving, agent-design-patterns]
+  why: "A 64-line file that puts two agents in a fixed order (research, then write) behind\
+  \ a private web API; despite the name it is a prompt chain, which is a useful thing\
+  \ to notice."
+  level: intermediate
+  checked: 2026-09-20
+
+- id: hub-conversational-support-flow
+  title: "Conversational Support Flow (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/conversational-support-flow
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, router, memory-backed-agent, safety, agent-design-patterns]
+  why: "A support bot that routes each message to a database lookup, a policy search, a web\
+  \ check, or plain chat, remembers the order you mentioned two messages ago, and,\
+  \ rarely, names its own missing safety gate in its README."
+  level: advanced
+  checked: 2026-09-20
+
+- id: hub-rag-sql-router
+  title: "RAG SQL Router (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/rag-sql-router
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, react-tool-loop, router, verified-agent, evals, agent-design-patterns]
+  why: "An explicit tool loop you can read line by line: the model picks document search\
+  \ or SQL per question, and a trust score checks the answer before it goes out."
+  level: intermediate
+  checked: 2026-09-20
+
+- id: hub-book-writer-flow
+  title: "Book Writer Flow (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/book-writer-flow
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, planner-executor, agent-design-patterns]
+  why: "One crew writes the outline (the plan), a second crew writes every chapter at once\
+  \ (the execution): the cleanest planner-executor split you will find in a small\
+  \ repo."
+  level: intermediate
+  checked: 2026-09-20
+
+- id: hub-corrective-rag
+  title: "Corrective RAG (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/corrective-rag
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, reflection-critique, hybrid-rag, loop-engineering, agent-design-patterns]
+  why: "Two files where the system grades its own retrieved chunks, rewrites the query, and\
+  \ falls back to web search when its documents came up short: loop engineering in\
+  \ RAG, small enough to read in one sitting."
+  level: intermediate
+  checked: 2026-09-20
+
+- id: hub-context-engineering-workflow
+  title: "Context Engineering Workflow (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/context-engineering-workflow
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, verified-agent, orchestrator-workers, harness-engineering, agent-design-patterns]
+  why: "Several researcher agents run at once, then an evaluator with a typed, schema-checked\
+  \ output decides what survives to the final answer; read it for the shape, not to\
+  \ run it (it needs five services)."
+  level: advanced
+  checked: 2026-09-20
+
+- id: hub-build-code-harness
+  title: "Build a Claude Code style harness (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/build-code-harness
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, policy-approval-gated, orchestrator-workers, harness-engineering, coding-agents, agent-design-patterns]
+  why: "Rebuilds a coding agent from scratch with a sandbox, memory, planning, checkpoints,\
+  \ and a real approval prompt before any file write or test run; the comments say\
+  \ which line is which harness idea, and it doubles as a look inside the tool you\
+  \ use every day."
+  level: advanced
+  checked: 2026-09-20
+
+- id: hub-zep-memory-assistant
+  title: "Zep Memory Assistant (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/zep-memory-assistant
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, memory-backed-agent, agent-design-patterns]
+  why: "One class that writes every turn to memory and reads facts back before the next reply:\
+  \ the textbook shape of a memory-backed agent in about forty lines."
+  level: intermediate
+  checked: 2026-09-20
+
+- id: hub-eval-and-observability
+  title: "Evaluation and Observability with Opik (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/eval-and-observability
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, evals, observability, hybrid-rag]
+  why: "A notebook that traces every call of a RAG app and scores it on a real question set\
+  \ with separate retrieval and answer metrics, which is exactly the vocabulary the\
+  \ gaps phase asks for."
+  level: intermediate
+  checked: 2026-09-20
+
+- id: hub-simple-rag-workflow
+  title: "Simple RAG Workflow (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/simple-rag-workflow
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, hybrid-rag, evals, beginner]
+  why: "The smallest honest version of ask-questions-about-your-documents, fully local, with\
+  \ its own small retrieval evaluation notebook; the right first RAG code to read."
+  level: beginner
+  checked: 2026-09-20
+
+- id: hub-parlant-conversational-agent
+  title: "Parlant Conversational Agent (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/parlant-conversational-agent
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, policy-approval-gated, safety, agent-design-patterns]
+  why: "A loan chatbot whose eligibility rules are plain code the model cannot bypass, with\
+  \ the conversation steps enforced as a state machine rather than a hopeful paragraph\
+  \ of instructions."
+  level: advanced
+  checked: 2026-09-20
+
+- id: hub-openclaw-secure-deployment
+  title: "OpenClaw Secure Deployment guide (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/openclaw-secure-deployment
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, safety, release, harness-engineering]
+  why: "A step-by-step guide to running an agent on a server nobody is watching, where the\
+  \ approval prompt is turned off on purpose and network lockdown plus sandboxing\
+  \ take its place."
+  level: advanced
+  checked: 2026-09-20
+
+- id: hub-database-memory-agent
+  title: "Database Memory Agent (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/database-memory-agent
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, router, harness-engineering, spot-the-gap]
+  why: "A useful spot-the-gap read: the router parses the model's tool choice with eval()\
+  \ instead of a checked JSON parse, exactly the harness mistake the gaps phase teaches\
+  \ you to catch."
+  level: intermediate
+  checked: 2026-09-20
+
+- id: hub-context-engineering-pipeline
+  title: "Context Engineering Pipeline (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/context-engineering-pipeline
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, harness-engineering, memory-backed-agent, context-engineering]
+  why: "A notebook that gathers context from documents, a tool, short-term chat, and long-term\
+  \ memory, then summarizes it to fit a token budget: the gather, curate, compress\
+  \ sequence made visible."
+  level: intermediate
+  checked: 2026-09-20
+
+- id: hub-agent-with-mcp-memory
+  title: "Agent with MCP tool and memory (AI Engineering Hub)"
+  url: https://github.com/patchy631/ai-engineering-hub/tree/main/agent-with-mcp-memory
+  type: github
+  source: "AI Engineering Hub"
+  tags: [worked-example, mcp, tool-use, observability]
+  why: "A ten-line MCP server exposing one tool, wired to an agent with memory and tracing;\
+  \ the smallest answer to what an MCP tool actually is."
+  level: intermediate
+  checked: 2026-09-20

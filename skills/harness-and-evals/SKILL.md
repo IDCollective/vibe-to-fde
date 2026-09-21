@@ -38,6 +38,8 @@ Unit of work: one loop. Before the loop starts, the goal and the success criteri
 
 Credit: this four-layer framing is adapted from a widely shared card by @realaization.
 
+One honest note about public examples: almost none of the small open-source agent projects a learner will find (including most of the AI Engineering Hub) enforce a hard iteration cap or a no-progress check in code; the loop lives inside a framework and the cap, if any, is a default nobody set. So when the audit flags this on the learner's build, say plainly that they are in good company and that fixing it is what separates their build from the tutorials it was copied from.
+
 ## The gap audit checklist
 
 Use this when running `/vibe-to-fde:gaps`. Every item gets a one-line ELI5 and a way to spot it in the actual code, not just in the prompt.
@@ -53,6 +55,8 @@ Use this when running `/vibe-to-fde:gaps`. Every item gets a one-line ELI5 and a
 - **Idempotency keys.** ELI5: a receipt number that stops the same order from being charged twice if you click "buy" twice. Spot it: a write or side-effecting call (charge, send, create) with no unique key attached to detect a duplicate.
 - **A none-of-these option.** ELI5: an "other, please explain" box on a survey, so people are not forced into a wrong bucket. Spot it: a router or classifier whose set of labels has no fallback label.
 - **Small, non-overlapping tool set.** ELI5: a toolbox with one screwdriver, not five slightly different ones you'd have to think to pick between. Spot it: two or more tools whose descriptions could both plausibly handle the same request.
+
+Worked examples in the catalog: `hub-build-code-harness` has most of this list present and commented line by line (typed tools, a sandbox, an approval hook). `hub-database-memory-agent` is the spot-the-gap read: its router parses the model's tool choice with `eval()` instead of a checked JSON parse, the first item on this list, missing in a project people actually copy. Both are good practice for the learner before they audit their own code.
 
 ### Loop
 
@@ -84,6 +88,8 @@ Use this when running `/vibe-to-fde:gaps`. Every item gets a one-line ELI5 and a
 - **Output filtering.** ELI5: a bouncer checking what's leaving the building, not just what's coming in. Spot it: is model output checked for things like leaked secrets or disallowed content before it's returned.
 - **Sandboxing for generated code.** ELI5: letting a new hire try their idea in a test kitchen, not the one serving real customers. Spot it: does generated code run in an isolated environment with no access to production data or credentials.
 - **An attack corpus run on every release.** ELI5: hiring someone to try to trick the lock before you sell the safe. Spot it: is there a fixed set of adversarial prompts (injection attempts, jailbreaks, off-topic asks) run automatically before each release.
+- **When no human is present, the environment is the gate.** ELI5: a night-shift warehouse with no supervisor does not leave the forklift keys on the wall; it locks the doors, limits what the badge opens, and keeps the camera running. Spot it: for anything that runs unattended (a scheduled job, a headless server), an approval prompt just hangs, so check whether the build deliberately turned prompts off and moved the protection into least privilege, sandboxing, network lockdown, and an audit log, and whether that trade is written down anywhere. `hub-openclaw-secure-deployment` is a worked example; `hub-parlant-conversational-agent` shows the other honest shape, rules in plain code the model cannot bypass.
+- **Owning a gap in writing.** ELI5: a "wet paint" sign is more useful than a perfect-looking bench. Spot it: does the README or the decisions log name what the build does not yet protect against (for example "no authentication, so any known order id resolves; a production build would scope lookups to the signed-in customer"). `hub-conversational-support-flow` does exactly this in its README, and it is the model for how the learner's own DECISIONS.md should read.
 
 ### Release
 
@@ -93,6 +99,8 @@ Use this when running `/vibe-to-fde:gaps`. Every item gets a one-line ELI5 and a
 - **Version everything.** ELI5: labeling every batch of a recipe with which version of the recipe, and which brand of flour, made it. Spot it: are prompts, tool schemas, model versions, and the retrieval index each independently versioned and tied to the trace of any run that used them.
 
 Credit: several of these checks follow the production framing Bashiri Smith teaches at baswe.ai.
+
+Worked examples: there is no small public project that shows shadow, canary, and rollback end to end, which is itself worth telling the learner. `hub-deploy-agentic-rag` shows the minimum honest first step (a crew behind a private API in one file) and none of the gates above, so it makes a good "what would you add before real users" exercise. `hub-eval-and-observability` and `hub-simple-rag-workflow` show the golden-set half: a fixed question set scored with separate retrieval and answer metrics.
 
 ## The RAG evaluation cycle
 

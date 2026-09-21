@@ -57,7 +57,7 @@ If an answer shows a gap, teach that gap right there, then ask again. Don't move
 
 Ask these one at a time, per COACH.md Rule 5. Don't move to the next question until you've gotten an answer or a genuine "I don't know, let's figure it out together."
 
-1. What problem in your own life or work costs you, or someone you know, real hours every week?
+1. What problem in your own life or work costs you, or someone you know, real hours every week? (If they are stuck for candidates, `github-ai-engineering-hub` lists ninety small projects by difficulty; use it as a menu of shapes, never as a source of clones. The shaping-the-build rule still holds: a candidate has to be stated as a problem for a named person, or it is a demo.)
 2. Which of the earlier phases lit you up most, the gaps audit, the systems project, or the RAG project, and which one felt weakest? (This points at both what to lean into and what this capstone should deliberately practice.)
 3. What target companies or roles are you aiming at, and what do their job posts actually ask for? Invite them to paste one if they have it.
 4. Is there real data you can legally use?

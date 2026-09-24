@@ -730,10 +730,38 @@ header.top .title-row{display:flex; align-items:center; flex-wrap:wrap; gap:4px;
 }
 .interviews{margin-top:28px; padding-top:18px; border-top:1px solid var(--border);}
 .interviews h2{font-size:18px; margin:0 0 8px;}
-.interview-row{padding:10px 0; border-bottom:1px solid var(--border);}
-.interview-row:last-of-type{border-bottom:none;}
-.interview-revisit{margin:4px 0 0; color:var(--muted); font-size:13px;}
-.interview-revisit-list{margin:2px 0 0 18px; font-size:13.5px;}
+.interviews-intro{margin:0 0 14px; font-size:14.5px; color:var(--muted);}
+.interview-card{background:var(--card-bg); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin:0 0 12px;}
+.interview-head{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;}
+.interview-date{color:var(--muted); font-size:13px;}
+.pill.pill-gate{background:var(--accent); color:#fff;}
+.pill.pill-drill{background:var(--pill-bg); color:var(--pill-text);}
+.qdots{display:flex; gap:8px; margin:6px 0 4px;}
+.qdot{display:inline-block; width:14px; height:14px; border-radius:50%; background:var(--status-none); vertical-align:middle;}
+.qdot-own{background:var(--status-complete);}
+.qdot-second_try{background:var(--status-progress);}
+.qdot-missed{background:transparent; border:2px solid var(--status-none); box-sizing:border-box;}
+.qdot-legend{font-size:12.5px; color:var(--muted); margin:6px 0 14px;}
+.qdot-legend .qdot{width:11px; height:11px; margin:0 4px 0 10px;}
+.qdot-legend .qdot:first-child{margin-left:0;}
+.interview-reading{margin:0 0 8px; font-size:14.5px;}
+.interview-next{background:var(--pill-bg); border-radius:8px; padding:10px 12px; margin:8px 0;}
+.interview-next p{margin:0 0 8px;}
+.interview-pass{color:var(--status-complete); font-weight:600; margin:6px 0;}
+.interview-revisit{margin:8px 0 0; color:var(--muted); font-size:13px;}
+.interview-revisit-list{margin:4px 0 0 18px; font-size:13.5px;}
+.interview-revisit-list li{margin:4px 0;}
+.revisit-advice{color:var(--muted);}
+.copy-btn-small{font-size:12px; padding:2px 8px; margin-left:6px;}
+.jump-link{font-weight:600;}
+.gate-strip-label{margin:0 0 4px; font-size:12.5px; text-transform:uppercase; letter-spacing:.03em; color:var(--muted);}
+.gate-strip{list-style:none; display:flex; flex-wrap:wrap; gap:6px 18px; padding:0; margin:0 0 16px; font-size:13.5px;}
+.gate-strip li{display:flex; align-items:center; gap:6px;}
+.gate-dot{width:10px; height:10px; border-radius:50%; background:var(--status-none);}
+.gate-strip li[data-gate="passed"] .gate-dot{background:var(--status-complete);}
+.gate-strip li[data-gate="open"] .gate-dot{background:var(--status-progress);}
+.interview-drill{margin-top:10px;}
+.interview-drill p{margin:0 0 8px; font-size:14px;}
 .rhythm-col-note{
   padding:12px 14px; font-size:13.5px; color:var(--muted); border-top:1px solid var(--border);
   background:var(--pill-bg);
@@ -1616,6 +1644,23 @@ BASE_JS = r"""
   wireAskCoachButtons(document);
   hydrateGapMiniMaps(document);
 
+  // ---- Portfolio tab: interview practice jump links ----
+  document.querySelectorAll(".jump-link[data-jump-component]").forEach(function(a){
+    a.addEventListener("click", function(ev){
+      ev.preventDefault();
+      goToComponent(a.getAttribute("data-jump-component"));
+      window.scrollTo(0, 0);
+    });
+  });
+  document.querySelectorAll(".jump-link[data-jump-gap]").forEach(function(a){
+    a.addEventListener("click", function(ev){
+      ev.preventDefault();
+      showTab("gaps");
+      var card = document.querySelector('.gap-card[data-gap-id="' + a.getAttribute("data-jump-gap") + '"]');
+      if (card){ card.setAttribute("open", ""); card.scrollIntoView({behavior: "smooth", block: "start"}); }
+    });
+  });
+
   // ---- Lessons tab: dismissible first-visit note about the rhythm ----
   (function setupLessonsIntroNote(){
     var note = document.getElementById("lessons-intro-note");
@@ -1909,7 +1954,7 @@ def render_gap_card(g: dict) -> str:
 
     open_attr = "" if is_fixed else " open"
     return (
-        f'<details class="gap-card"{open_attr}><summary>{header}</summary>'
+        f'<details class="gap-card" data-gap-id="{esc(g.get("gap_id", ""))}"{open_attr}><summary>{header}</summary>'
         f'<div class="gap-body">{body}</div></details>'
     )
 
@@ -1945,44 +1990,163 @@ def render_gaps_tab(gaps_data: dict, build_id: str) -> str:
     return "".join(out)
 
 
-def render_interviews(progress: dict) -> str:
-    """The last few mock-interview sessions recorded by /vibe-to-fde:interview
-    and the phase gates, read from progress.json's `interviews` array."""
+PHASE_NAMES = {
+    "analyze": "Breakdown", "gaps": "Gaps", "portfolio": "Portfolio",
+    "system-design": "Project 1, system design", "hybrid-rag": "Project 2, hybrid RAG", "capstone": "Project 3, capstone",
+}
+PHASE_RERUN = {
+    "analyze": "/vibe-to-fde:analyze", "gaps": "/vibe-to-fde:gaps",
+    "system-design": "/vibe-to-fde:project system-design", "hybrid-rag": "/vibe-to-fde:project hybrid-rag", "capstone": "/vibe-to-fde:project capstone",
+}
+
+
+def _where_link(where: str, names: dict, tour_index: dict) -> str:
+    """Turn an interviewer 'where' value into a human label, linked to the
+    card on this page when it is a component or gap id."""
+    where = str(where or "")
+    if where.startswith("fundamentals:"):
+        section = where.split(":", 1)[1].strip() or "fundamentals"
+        return f'the {esc(section)} refresher (ask the coach: <code>/vibe-to-fde:explain {esc(section)}</code>)'
+    if where.startswith("topic:"):
+        return f'the two-minute topic "{esc(where.split(":", 1)[1].strip())}"'
+    if where in names:
+        kind, label = names[where]
+        if kind == "component":
+            n = tour_index.get(where)
+            card = f"card {n}, " if n else ""
+            return f'<a href="#" class="jump-link" data-jump-component="{esc(where)}">{card}{esc(label)}</a>'
+        return f'<a href="#" class="jump-link" data-jump-gap="{esc(where)}">the gap "{esc(label)}"</a>'
+    return esc(where) if where else "the coach"
+
+
+def render_interviews(progress: dict, data: dict = None, gaps_data: dict = None, build_id: str = "") -> str:
+    """The interview practice block on the Portfolio tab: what a gate and a
+    drill are, one card per session with a dot per question, a plain next
+    step for a gate that has not passed, jump links to the cards to revisit,
+    and a strip of which phase gates are cleared."""
     sessions = (progress or {}).get("interviews") or []
-    copy_text = "/vibe-to-fde:interview"
+    names = {}
+    tour_index = {}
+    if data:
+        for c in data.get("components", []):
+            names[c.get("component_id", "")] = ("component", c.get("name", c.get("component_id", "")))
+        for i, cid in enumerate(data.get("summary", {}).get("tour_order") or [], start=1):
+            tour_index[cid] = i
+    if gaps_data:
+        for g in gaps_data.get("gaps", []):
+            names[g.get("gap_id", "")] = ("gap", g.get("title", g.get("gap_id", "")))
+
+    intro = (
+        '<p class="interviews-intro">Short interviews the coach runs two ways: a <strong>gate</strong> at the end of each phase '
+        '(three to five questions; the phase counts as done once it passes) and a <strong>drill</strong> whenever you ask for one. '
+        'Nothing is graded. Each one shows what to go back to.</p>'
+    )
     if not sessions:
         return (
-            '<section class="interviews"><h2>Interview practice</h2>'
-            "<p>No sessions yet. <code>/vibe-to-fde:interview</code> runs a mock interview anytime, built from your own builds and the questions you have been asking the coach.</p>"
-            f'<button class="copy-btn" data-copy="{copy_text}">Copy command</button></section>'
+            '<section class="interviews"><h2>Interview practice</h2>' + intro +
+            '<div class="interview-empty"><p>No sessions yet. The first gate runs when you finish the Breakdown cards. '
+            'To practice before that, ask for a drill:</p>'
+            '<button class="copy-btn" data-copy="/vibe-to-fde:interview">Copy the drill command</button></div></section>'
         )
-    rows = []
+
+    cards = []
     for s in list(sessions)[-5:][::-1]:
-        mode = "Gate" if s.get("mode") == "gate" else "Drill"
-        phase = f" ({esc(str(s['phase']))})" if s.get("phase") else ""
-        passed = ""
-        if s.get("mode") == "gate":
-            passed = " Passed." if s.get("passed") else " Not yet passed."
-        revisit = s.get("revisit") or []
-        revisit_html = ""
-        if revisit:
-            items = "".join(f"<li>{esc(str(r))}</li>" for r in revisit)
-            revisit_html = f'<p class="interview-revisit">Revisit:</p><ul class="interview-revisit-list">{items}</ul>'
-        rows.append(
-            '<div class="interview-row">'
-            f'<p><strong>{esc(str(s.get("date", "")))}</strong>, {mode}{phase}. '
-            f'{esc(str(s.get("answered_without_help", 0)))} of {esc(str(s.get("asked", 0)))} answered without help.{passed}</p>'
-            f"{revisit_html}</div>"
+        is_gate = s.get("mode") == "gate"
+        phase = str(s.get("phase") or "")
+        phase_name = PHASE_NAMES.get(phase, phase.replace("-", " ").title() if phase else "")
+        kind_label = f"Gate: {phase_name}" if is_gate else ("Drill" + (f", {esc(', '.join(s.get('topics') or [])[:60])}" if s.get("topics") else ""))
+        pill_class = "pill pill-gate" if is_gate else "pill pill-drill"
+        date = str(s.get("date", ""))
+
+        questions = s.get("questions") or []
+        asked = int(s.get("asked") or len(questions) or 0)
+        own = int(s.get("answered_without_help") or sum(1 for q in questions if q.get("result") == "own"))
+        second = sum(1 for q in questions if q.get("result") == "second_try")
+        missed = sum(1 for q in questions if q.get("result") == "missed")
+        if not questions and asked:
+            questions = [{"result": "own"}] * own + [{"result": "second_try"}] * max(asked - own, 0)
+            second = max(asked - own, 0)
+        dots = "".join(
+            f'<span class="qdot qdot-{esc(str(q.get("result", "unknown")))}" title="{esc(str(q.get("topic", "")))}"></span>'
+            for q in questions
         )
+        parts = [f"You answered {own} of {asked} on your own"]
+        if second:
+            parts.append(f"{second} needed a second try")
+        if missed:
+            parts.append(f"{missed} did not land yet")
+        reading = "; ".join(parts) + "."
+
+        next_html = ""
+        if is_gate:
+            if s.get("passed"):
+                next_html = f'<p class="interview-pass">Gate passed. {esc(phase_name)} counts as done.</p>'
+            else:
+                revisit = s.get("revisit") or []
+                first = revisit[0] if revisit else None
+                target = _where_link(first.get("where") if isinstance(first, dict) else str(first).split(":")[-1].strip(), names, tour_index) if first else "the cards the coach named"
+                rerun = PHASE_RERUN.get(phase, "/vibe-to-fde:next")
+                next_html = (
+                    f'<div class="interview-next"><p><strong>Next step.</strong> Reread {target}, then tell the coach you are ready '
+                    f'and it will run the questions again.</p>'
+                    f'<button class="copy-btn" data-copy="{esc(rerun)} {esc(build_id)}">Copy the rerun command</button></div>'
+                )
+
+        revisit_items = []
+        for r in s.get("revisit") or []:
+            if isinstance(r, dict):
+                where = r.get("where", "")
+                topic = r.get("topic", "")
+                advice = r.get("advice", "")
+            else:
+                text = str(r)
+                topic, where = (text.split(":", 1) + [""])[:2] if ":" in text else (text, "")
+                topic, where, advice = topic.strip(), where.strip(), ""
+            link = _where_link(where, names, tour_index)
+            drill_term = (topic or where).strip()
+            drill = f'<button class="copy-btn copy-btn-small" data-copy="/vibe-to-fde:interview {esc(drill_term)}">Drill this</button>' if drill_term else ""
+            advice_html = f' <span class="revisit-advice">{esc(advice)}</span>' if advice else ""
+            revisit_items.append(f'<li><strong>{esc(topic)}</strong>, see {link}.{advice_html} {drill}</li>')
+        revisit_html = f'<p class="interview-revisit">Come back to:</p><ul class="interview-revisit-list">{"".join(revisit_items)}</ul>' if revisit_items else ""
+
+        cards.append(
+            '<div class="interview-card">'
+            f'<div class="interview-head"><span class="{pill_class}">{kind_label}</span><span class="interview-date">{esc(date)}</span></div>'
+            f'<div class="qdots" aria-label="{esc(reading)}">{dots}</div>'
+            f'<p class="interview-reading">{esc(reading)}</p>'
+            f'{next_html}{revisit_html}</div>'
+        )
+
+    # Gate strip: which phase gates are cleared, from all sessions.
+    gate_state = {}
+    for s in sessions:
+        if s.get("mode") == "gate" and s.get("phase"):
+            prev = gate_state.get(s["phase"])
+            gate_state[s["phase"]] = bool(s.get("passed")) or bool(prev)
+    strip_items = []
+    for key in ["analyze", "gaps", "system-design", "hybrid-rag", "capstone"]:
+        if key in gate_state:
+            st = "passed" if gate_state[key] else "open"
+        else:
+            st = "none"
+        label = {"passed": "passed", "open": "not yet", "none": "not run"}[st]
+        strip_items.append(f'<li data-gate="{st}"><span class="gate-dot"></span><span>{esc(PHASE_NAMES[key])}: {label}</span></li>')
+    strip_html = '<p class="gate-strip-label">Gates</p><ul class="gate-strip">' + "".join(strip_items) + "</ul>"
+
+    legend = (
+        '<p class="qdot-legend"><span class="qdot qdot-own"></span> answered on your own '
+        '<span class="qdot qdot-second_try"></span> took a second try '
+        '<span class="qdot qdot-missed"></span> did not land yet</p>'
+    )
     return (
-        '<section class="interviews"><h2>Interview practice</h2>' + "".join(rows) +
-        f'<p><code>/vibe-to-fde:interview &lt;term&gt;</code> drills one topic.</p>'
-        f'<button class="copy-btn" data-copy="{copy_text}">Copy command</button></section>'
+        '<section class="interviews"><h2>Interview practice</h2>' + intro + strip_html + "".join(cards) + legend +
+        '<div class="interview-drill"><p>Practice anytime. A drill pulls questions from your own code and from the things you have been asking the coach.</p>'
+        '<button class="copy-btn" data-copy="/vibe-to-fde:interview">Copy the drill command</button></div></section>'
     )
 
 
-def render_portfolio_tab(portfolio_files: list, build_id: str, progress: dict = None) -> str:
-    interviews_html = render_interviews(progress)
+def render_portfolio_tab(portfolio_files: list, build_id: str, progress: dict = None, data: dict = None, gaps_data: dict = None) -> str:
+    interviews_html = render_interviews(progress, data, gaps_data, build_id)
     if not portfolio_files:
         copy_text = f"/vibe-to-fde:portfolio {esc(build_id)}"
         return (
@@ -2036,7 +2200,7 @@ def render_html(
     overview_html = render_overview(data)
     map_html = render_map_tab(data["components"], data.get("edges", []))
     gaps_html = render_gaps_tab(gaps_data, build.get("id", ""))
-    portfolio_html = render_portfolio_tab(portfolio_files, build.get("id", ""), progress)
+    portfolio_html = render_portfolio_tab(portfolio_files, build.get("id", ""), progress, data, gaps_data)
     terms_html = render_terms_tab(terms)
     tabs_html = render_tabs(bool(gaps_data))
     phase_strip_html = render_phase_strip(phases)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- The Interview practice block on the Portfolio tab now speaks plainly: one line explaining gates and drills; a gate strip showing which phase gates are passed, not yet, or not run; one card per session with a dot per question (green answered on your own, amber took a second try, hollow did not land yet) and a one-sentence reading; for a gate that has not passed, a labeled next step that names the card to reread (linked, jumps to it on this page) and a copy button for the rerun command; a "Come back to" list with real card titles, jump links, the interviewer's one-line advice, and a "Drill this" button per topic. The interviewer now records per-question results and structured revisit items so the hub has the data.
+
 ## 1.4.0
 
 - New `/vibe-to-fde:interview` command and `interviewer` subagent (strongest model, since judging an answer is the one place a wrong call misleads the learner). A mock FDE interview that runs anytime, one question per turn, built from four sources: the learner's own analyzed builds (file and line), the questions they have been asking the coach and tutor (a new log at `.fde/questions.jsonl`, written by the scribe from explain, the card tours, and the project stages), the two-minute topics, and a new data science fundamentals refresher. Design questions are judged against the four answer rules; recall questions get a plain right-or-teach loop. Sessions are recorded in `progress.json` and shown on the hub's Portfolio tab.

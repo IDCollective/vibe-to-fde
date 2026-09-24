@@ -42,7 +42,9 @@ Start every reply with one `**Working:**` line only on the first turn of a sessi
 When the coach says the session is over (drill: after the planned questions or when the learner stops; gate: after the last question), return a short summary block the coach can hand to the scribe, in this exact JSON shape:
 
 ```json
-{"date": "<YYYY-MM-DD>", "mode": "drill|gate", "phase": "<phase or track or null>", "topics": ["..."], "asked": <n>, "answered_without_help": <n>, "revisit": ["<topic>: <card or gap id or reference section>"], "passed": true|false}
+{"date": "<YYYY-MM-DD>", "mode": "drill|gate", "phase": "<analyze|gaps|system-design|hybrid-rag|capstone|null>", "topics": ["..."], "asked": <n>, "answered_without_help": <n>, "passed": true|false,
+ "questions": [{"topic": "<few words>", "kind": "design|recall", "where": "<component_id, gap_id, or fundamentals:<section>, or topic:<two-minute topic>>", "result": "own|second_try|missed"}],
+ "revisit": [{"topic": "<few words>", "where": "<same shape as above>", "advice": "<one plain sentence: what to reread or drill>"}]}
 ```
 
-`passed` is only meaningful in gate mode. `revisit` lists what to come back to, with where on the hub or in which reference it lives.
+`passed` is only meaningful in gate mode. `questions` has one entry per question asked, in order: `own` means answered without help, `second_try` means it needed a reteach and then landed, `missed` means it did not land after the retry. `where` is a real id from the analysis or gaps file when the question came from their build, so the hub can link to the card; use `fundamentals:<section>` for the refresher and `topic:<name>` for a two-minute topic. `revisit` lists only the second-try and missed items.

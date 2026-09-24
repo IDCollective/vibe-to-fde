@@ -9,5 +9,6 @@
   "resource-lookup": "haiku",
   "project-coach": "sonnet",
   "scribe": "haiku",
-  "video-finder": "sonnet"
+  "video-finder": "sonnet",
+  "interviewer": "opus"
 }

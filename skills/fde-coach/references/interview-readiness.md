@@ -78,7 +78,7 @@ For each: one ELI5 line, then the probing follow-up an interviewer would likely 
 
 **Agent architectures.** ELI5: the different shapes a "does things on its own" system can take, from a simple relay race to a full project team. Follow-up: "Why did you pick this architecture over a simpler one?"
 
-**Multi-agent systems.** ELI5: a general contractor with specialist subcontractors, instead of one person trying to do every trade. Follow-up: "What did splitting into multiple agents actually buy you over one agent with more tools?"
+**Multi-agent systems.** ELI5: a general contractor with specialist subcontractors, instead of one person trying to do every trade. Follow-up: "What did splitting into multiple agents actually buy you over one agent with more tools? And what happens when your verifier and your worker agree on the wrong answer, how would you even find out?"
 
 **Tool and function calling.** ELI5: giving the model a set of buttons it can press instead of just letting it talk. Follow-up: "What happens if the model calls a tool with a malformed argument, and who catches that?"
 
@@ -92,7 +92,15 @@ For each: one ELI5 line, then the probing follow-up an interviewer would likely 
 
 **Observability and tracing.** ELI5: a flight recorder for every request, so you can replay what happened when something goes wrong. Follow-up: "Walk me through what you'd look at first when a user reports a bad answer."
 
-**Model drift.** ELI5: the ground shifting slowly under your feet, the world changes but the model's training didn't. Follow-up: "How would you detect that your model's performance had quietly degraded?"
+**Model drift.** ELI5: the ground shifting slowly under your feet, the world changes but the model's training didn't. This is the same worry as classical dataset drift, wearing an LLM's clothes: the inputs a model sees shift away from what it was built or tuned on, and the tools for catching it are the same ones, watching for feature distribution shift, a PSI or KS test flagging that the incoming data no longer looks like the training data, and a retraining trigger that fires before quality quietly slides. Follow-up: "How would you detect that your model's performance had quietly degraded?"
+
+**Choosing an evaluation metric for classification.** ELI5: picking the ruler that actually measures what a wrong answer costs you, not just the one everyone reaches for by default. Follow-up: "Your classes are 99-to-1 imbalanced. Why is accuracy lying to you, and what would you report instead?"
+
+**Data leakage in a pipeline.** ELI5: grading yourself with the answer key still sitting in the room. Follow-up: "Walk me through one place leakage sneaks into a pipeline that a plain train/test split wouldn't catch."
+
+**Fine-tuning versus RAG versus a bigger prompt.** ELI5: teaching a new employee everything starting on day one, versus hiring someone who already knows the trade and just handing them your company handbook. Follow-up: "What would make you say no to fine-tuning and reach for RAG or a bigger prompt instead?"
+
+**Prompt templates and few-shot behavior.** ELI5: a form letter with blanks to fill in, instead of writing every letter from scratch. Follow-up: "What happens to your output format if you change the order or the number of few-shot examples in your template?"
 
 **Token and cost optimization.** ELI5: not paying for a limousine when a bicycle gets the job done just as well. Follow-up: "Where did most of your cost actually go, and what did you do about it?"
 

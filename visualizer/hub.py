@@ -728,6 +728,12 @@ header.top .title-row{display:flex; align-items:center; flex-wrap:wrap; gap:4px;
   color:#fff; font-size:11.5px; font-weight:700; display:flex; align-items:center;
   justify-content:center; margin-top:1px;
 }
+.interviews{margin-top:28px; padding-top:18px; border-top:1px solid var(--border);}
+.interviews h2{font-size:18px; margin:0 0 8px;}
+.interview-row{padding:10px 0; border-bottom:1px solid var(--border);}
+.interview-row:last-of-type{border-bottom:none;}
+.interview-revisit{margin:4px 0 0; color:var(--muted); font-size:13px;}
+.interview-revisit-list{margin:2px 0 0 18px; font-size:13.5px;}
 .rhythm-col-note{
   padding:12px 14px; font-size:13.5px; color:var(--muted); border-top:1px solid var(--border);
   background:var(--pill-bg);
@@ -1939,20 +1945,57 @@ def render_gaps_tab(gaps_data: dict, build_id: str) -> str:
     return "".join(out)
 
 
-def render_portfolio_tab(portfolio_files: list, build_id: str) -> str:
+def render_interviews(progress: dict) -> str:
+    """The last few mock-interview sessions recorded by /vibe-to-fde:interview
+    and the phase gates, read from progress.json's `interviews` array."""
+    sessions = (progress or {}).get("interviews") or []
+    copy_text = "/vibe-to-fde:interview"
+    if not sessions:
+        return (
+            '<section class="interviews"><h2>Interview practice</h2>'
+            "<p>No sessions yet. <code>/vibe-to-fde:interview</code> runs a mock interview anytime, built from your own builds and the questions you have been asking the coach.</p>"
+            f'<button class="copy-btn" data-copy="{copy_text}">Copy command</button></section>'
+        )
+    rows = []
+    for s in list(sessions)[-5:][::-1]:
+        mode = "Gate" if s.get("mode") == "gate" else "Drill"
+        phase = f" ({esc(str(s['phase']))})" if s.get("phase") else ""
+        passed = ""
+        if s.get("mode") == "gate":
+            passed = " Passed." if s.get("passed") else " Not yet passed."
+        revisit = s.get("revisit") or []
+        revisit_html = ""
+        if revisit:
+            items = "".join(f"<li>{esc(str(r))}</li>" for r in revisit)
+            revisit_html = f'<p class="interview-revisit">Revisit:</p><ul class="interview-revisit-list">{items}</ul>'
+        rows.append(
+            '<div class="interview-row">'
+            f'<p><strong>{esc(str(s.get("date", "")))}</strong>, {mode}{phase}. '
+            f'{esc(str(s.get("answered_without_help", 0)))} of {esc(str(s.get("asked", 0)))} answered without help.{passed}</p>'
+            f"{revisit_html}</div>"
+        )
+    return (
+        '<section class="interviews"><h2>Interview practice</h2>' + "".join(rows) +
+        f'<p><code>/vibe-to-fde:interview &lt;term&gt;</code> drills one topic.</p>'
+        f'<button class="copy-btn" data-copy="{copy_text}">Copy command</button></section>'
+    )
+
+
+def render_portfolio_tab(portfolio_files: list, build_id: str, progress: dict = None) -> str:
+    interviews_html = render_interviews(progress)
     if not portfolio_files:
         copy_text = f"/vibe-to-fde:portfolio {esc(build_id)}"
         return (
             '<div class="empty-note">'
             "<p>No portfolio files found yet. Run <code>/vibe-to-fde:portfolio " + esc(build_id) + "</code> to write them.</p>"
             f'<button class="copy-btn" data-copy="{copy_text}">Copy command</button>'
-            "</div>"
+            "</div>" + interviews_html
         )
     out = []
     for f in portfolio_files:
         title = f["name"][:-3] if f["name"].endswith(".md") else f["name"]
         out.append(f'<div class="portfolio-doc"><h2 class="doc-title">{esc(title)}</h2>{f["html"]}</div>')
-    return "".join(out)
+    return "".join(out) + interviews_html
 
 
 def render_terms_tab(terms: list) -> str:
@@ -1972,6 +2015,7 @@ def render_html(
     portfolio_files: list,
     terms: list,
     timestamp: str,
+    progress: dict = None,
 ) -> str:
     build = data["build"]
     build_name = build.get("name", build.get("id", "Build"))
@@ -1992,7 +2036,7 @@ def render_html(
     overview_html = render_overview(data)
     map_html = render_map_tab(data["components"], data.get("edges", []))
     gaps_html = render_gaps_tab(gaps_data, build.get("id", ""))
-    portfolio_html = render_portfolio_tab(portfolio_files, build.get("id", ""))
+    portfolio_html = render_portfolio_tab(portfolio_files, build.get("id", ""), progress)
     terms_html = render_terms_tab(terms)
     tabs_html = render_tabs(bool(gaps_data))
     phase_strip_html = render_phase_strip(phases)
@@ -2114,7 +2158,7 @@ def main() -> None:
 
     timestamp = data.get("generated_at", "")
 
-    html_out = render_html(data, gaps_data, phases, portfolio_files, terms, timestamp)
+    html_out = render_html(data, gaps_data, phases, portfolio_files, terms, timestamp, progress)
 
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)

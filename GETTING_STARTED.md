@@ -26,6 +26,10 @@ You'll have two things open during a session, and they work together. The termin
 
 The rhythm is the same, card after card: you read the card on the page, you answer its Check yourself question in the terminal, the coach replies and names the next card, you click Next. The page remembers which card you're on, and `/vibe-to-fde:next` remembers which phase you're in, so you can stop and come back without losing your place.
 
+### If you would rather work inside your code editor
+
+You do not have to use a bare terminal. Claude Code also runs inside VS Code and Cursor as an extension, in a side panel next to your files, and many people find that easier to read and type in. Everything in this guide works the same there: the plugin installs the same way, the commands are the same, and the learning page still opens in your browser. Open the folder of your build in the editor, open the Claude Code panel, and type `/vibe-to-fde:start`. The only difference is where the conversation appears. If you start in the terminal and switch to the editor later, nothing is lost; your progress lives in files inside your build folder, not in the window.
+
 ## The one idea to understand
 
 Claude Code works inside whichever folder you open it in. So before you type `claude`, you need your terminal to be sitting inside your build's folder, the same folder where your code lives.
@@ -68,6 +72,7 @@ Expect one question at a time. The only thing it truly needs is where your code 
 - `/vibe-to-fde:portfolio <build>`, turns all of that into documents you could show an interviewer.
 - `/vibe-to-fde:explain <thing>`, explains any single term or piece of the map further, anytime.
 - `/vibe-to-fde:next`, always safe to run, tells you exactly what to do next if you ever lose track.
+- `/vibe-to-fde:interview`, anytime, a mock interview built from your own builds and the questions you have been asking the coach. Add `fundamentals` for Python, statistics, ML, and SQL, or a single term to drill one topic.
 
 ## Where your files show up
 

@@ -22,7 +22,7 @@ How to use this: when a term below is about to come up in a lesson, look it up h
 
 **loop**: like tasting a soup, adding salt, tasting again, until it's right. The repeated cycle of a model acting, observing the result, and deciding whether to act again. Bridge: similar to an iterative optimization loop, except the "gradient" is the model's own judgment of the last result, not a computed loss.
 
-**agent loop**: like a chef's routine of tasting the soup, thinking about what's missing, adding an ingredient, and tasting again, done in the same order every single time. The specific four-beat cycle many agent frameworks build on: perceive (take in the current state and any new input), reason (decide what to do about it), act (call a tool or produce output), reflect (check what happened and decide whether to loop again). Bridge: think of it as one pass through a forward-backward-update cycle, except the "update" is a judgment call the model makes about its own last action, not a computed gradient.
+**agent loop**: like a chef's routine of tasting the soup, thinking about what's missing, adding an ingredient, and tasting again, done in the same order every single time. The specific four-beat cycle many agent frameworks build on: perceive (take in the current state and any new input), reason (decide what to do about it), act (call a tool or produce output), reflect (check what happened and decide whether to loop again). Bridge: think of it as one pass through a forward-backward-update cycle, except the "update" is a judgment call the model makes about its own last action, not a computed gradient. A mature loop inserts a check between act and reflect, not just after: it verifies the tool's result instead of trusting every result as automatically true, the same discipline the field calls a verified agent.
 
 **loop engineering**: like setting the rules for a game of twenty questions before it starts, what counts as winning, and how many questions you're allowed before you have to stop guessing. Deciding, before an agent loop runs, what "done" looks like (a goal and success criteria) and the hard rules that force it to stop even if it isn't done: a maximum number of iterations, a time or dollar budget, a check for "we're not getting anywhere" (no-progress detection), and a validation pass before the result ships. Bridge: this is early stopping and a validation set, applied to an agent's actions instead of a training run's epochs.
 
@@ -48,7 +48,7 @@ How to use this: when a term below is about to come up in a lesson, look it up h
 
 **subagent**: like a specialist a general contractor calls in, an electrician who does one thing well and reports back. A separate agent, with its own prompt, tools, and often its own loop, invoked by another agent to handle a specific part of a task. Bridge: closer to a specialized model in a stacked ensemble than to a helper function, it has its own "judgment," not just its own code path.
 
-**handoff**: like a relay racer passing the baton, the receiving runner now owns the race, not the one who passed it. The moment control (and usually context) passes from one agent or component to another, with the receiver now responsible for what happens next.
+**handoff**: like a relay racer passing the baton, the receiving runner now owns the race, not the one who passed it. The moment control (and usually context) passes from one agent or component to another, with the receiver now responsible for what happens next. What actually needs to cross with the baton is the goal, the facts gathered so far, and whatever access the new owner needs, not the whole conversation. And a chain of handoffs needs the same code-enforced ceiling a tool-call loop already needs, a hard cap on how many times a task can be passed along before it's forced to stop or escalate to a person, a relay with a fixed number of legs, not one that can keep adding runners forever.
 
 **state**: like the current score in a game, the one number both players need to see to know what's happening. The data that persists and changes across steps of a process, distinct from any single input or output.
 
@@ -76,9 +76,9 @@ How to use this: when a term below is about to come up in a lesson, look it up h
 
 **loop detection**: like noticing you've circled the same block three times and finally admitting you're lost instead of driving a fourth lap. Code that watches an agent's actions for a repeating pattern, the same tool call, the same failed answer, and forces a stop or a different strategy instead of letting it spin.
 
-**rate limit**: like a bouncer who only lets in twenty people an hour no matter how many are in line. A cap on how many requests a client is allowed to make to a service in a given time window.
+**rate limit**: like a bouncer who only lets in twenty people an hour no matter how many are in line. A cap on how many requests a client is allowed to make to a service in a given time window. A common way to implement one is a token bucket: it refills at a steady rate, and each request spends one token, so a short burst of requests is fine as long as the bucket has tokens saved up, unlike a hard per-second counter that cuts a burst off immediately.
 
-**fallback**: like a backup generator that kicks in when the power goes out. An alternate path taken when the primary one fails, a cheaper model, a cached answer, a default value, so the whole system doesn't go down with it.
+**fallback**: like a backup generator that kicks in when the power goes out. An alternate path taken when the primary one fails, a cheaper model, a cached answer, a default value, so the whole system doesn't go down with it. Worth keeping separate from model routing, which looks similar in code but solves the opposite problem: routing swaps to a different model on purpose, for capability, because the request needs more than the cheap model can give; a fallback swaps because the primary is down or too slow, for availability, and would gladly have kept using it if it were working. Use the wrong word for the wrong reason and an interviewer will hear it.
 
 **graceful degradation**: like a restaurant running out of the special and still serving you a good meal off the rest of the menu, instead of closing for the night. A system continuing to provide reduced but still useful service when part of it fails, rather than failing completely.
 
@@ -110,7 +110,7 @@ How to use this: when a term below is about to come up in a lesson, look it up h
 
 **p95**: like saying "19 out of 20 customers got their food within this time" instead of just quoting the average, which one very slow order could hide. The value below which 95 percent of measurements fall, used because averages hide bad tail experiences that a max or mean would either hide or overweight.
 
-**cost per task**: like knowing not just how much a meal costs to make, but how much it costs per customer served, so you know if the restaurant is actually profitable. The total spend (model tokens, API calls, infrastructure) divided by the number of times a task is completed, used to judge whether a build is economically viable at scale.
+**cost per task**: like knowing not just how much a meal costs to make, but how much it costs per customer served, so you know if the restaurant is actually profitable. The total spend (model tokens, API calls, infrastructure) divided by the number of times a task is completed, used to judge whether a build is economically viable at scale. In a system with more than one tenant, track and cap this per team or customer too, not only in aggregate, since one noisy caller can otherwise burn through the whole shared budget without anyone noticing until the bill arrives.
 
 ## Retrieval
 

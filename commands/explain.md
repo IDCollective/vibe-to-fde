@@ -21,6 +21,7 @@ Search in this order, stopping at the first match:
 1. **Their own analysis.** Grep `<root>/.fde/analysis/*.json` for a `component_id` or `name` matching the argument (case-insensitive, tolerate hyphens/underscores/spaces). If found, this is the primary source: it has file:line evidence, the pattern, and the build it belongs to.
 2. **The field glossary.** Check `${CLAUDE_PLUGIN_ROOT}/skills/fde-field-glossary/SKILL.md` for the term.
 3. **The pattern taxonomy.** Check `${CLAUDE_PLUGIN_ROOT}/skills/agent-design-patterns/SKILL.md` for the term (it may be a pattern name like "ReAct" or "orchestrator-workers", or a related word like "gate" or "reflection").
+4. **The data science fundamentals.** Check `${CLAUDE_PLUGIN_ROOT}/skills/fde-coach/references/data-science-fundamentals.md` for Python, data analysis, classical ML, statistics, and SQL terms (a p-value, a window function, bagging). These are refreshers, so the tutor keeps them short and connects them to FDE work.
 
 Pass whatever you found (or didn't) to the `tutor` subagent, along with:
 - the raw argument
@@ -43,6 +44,10 @@ Tell the tutor to structure its answer as:
 If the term isn't found anywhere in the plugin's skills or the learner's analysis, the tutor may use WebSearch to look it up, and must say plainly when it is doing so and when it is guessing rather than citing a solid source. Never present a guess as settled fact.
 
 Relay the tutor's answer to the learner as-is in the terminal; don't compress it. This is the one place a longer explanation in the terminal is fine, per COACH.md Rule 13.
+
+## Log the question
+
+Every explain request is a signal about what the learner is unsure of, and the interviewer uses that signal. After relaying the answer, delegate to the `scribe` subagent (job `log-question`) with the build id (or `none`), the matched component or gap id (or `none`), the term, the learner's request verbatim, and source `explain`. Fold this into the same scribe delegation as the hub note below when both apply, so it stays one folded step.
 
 ## Carry the answer onto the hub
 

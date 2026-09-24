@@ -29,6 +29,10 @@ Five documents. Each has one job. None of them repeat each other; if you find th
 
 The front door. One paragraph on the problem, one on who it is for, one on what it does. Then: an architecture summary that includes the interview sentence (the one line the learner could say out loud to describe the whole system), how to run it, how it is tested or evaluated with real numbers, known limitations, what you would do next, and a link to the decision log. A reader who stops after the README should already know whether this is worth their next ten minutes.
 
+For a RAG build specifically, "I built retrieval-augmented generation" is not an evidence-backed claim, it is a label. Name the things that actually separate a credible build from the single-document chatbot every bootcamp produces: what the hybrid search actually combines (BM25 and vector, fused how), how the chunk size was chosen and what changed when another size was tried, and how a citation gets checked before it ships. Each of those is a sentence with a number or a file behind it, not an adjective.
+
+For a multi-agent build, the README should answer, with a number, why the split beat one agent with more tools, not just show an architecture diagram and assert that splitting the work was the sophisticated choice.
+
 ### ARCHITECTURE.md
 
 The map. A Mermaid diagram of the actual components and how they connect, generated from the build's own analysis JSON, not drawn free-hand. Under the diagram, the component table in field terms (the same table shape as `templates/BREAKDOWN.md`'s components-at-a-glance table). Then the edges written out in prose, grouped by what they actually do: communicate, delegate, execute, share context. Then external services, each with how it handles credentials. Then a short, honest "why no LLM here" or "why this pattern" section: the one paragraph that answers the trade-off question before an interviewer has to ask it.
@@ -70,3 +74,7 @@ Run this as the knowledge check at the end of `/vibe-to-fde:portfolio`. Each lin
 ## Writing tone
 
 First person. Plain words over impressive ones. Specific over vague. Past tense for what was actually done ("I added a retry with exponential backoff after a flaky network call failed about 1 in 20 runs"), present tense for what the system does now ("the notifier writes a plain-text file to `outbox/` for every drop that clears the threshold"). No em dashes, anywhere, in any of the five documents. No hype words. Every sentence should survive the question "how do you know that?"
+
+If the build is mostly infrastructure with a thin AI-facing surface, a gateway, a queue, an observability layer, lead with the systems skill being demonstrated, then bring in the AI context second. "I built the rate-limiting and failover layer every multi-provider LLM app eventually needs" beats "I used AI to build infrastructure": the first names a real skill, the second buries it.
+
+Credit: the project archetypes and framing lines in this file draw on Bashiri Smith's portfolio-project cards (credited in the resource catalog), paraphrased.

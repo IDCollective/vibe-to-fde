@@ -29,6 +29,10 @@ An open-book exam only helps if the student flips to the right page. That is the
 7. **Assemble prompt**, putting the chosen chunks into the model's context with the query, breaks when instructions and retrieved data are jumbled with no clear labels.
 8. **Generate plus post-checks**, the model answers and something verifies it, breaks when nothing checks that the answer is actually grounded in what was retrieved.
 
+### Three ways to answer a question, and why this track picks one
+
+This track builds one specific shape, but it is worth knowing the other two exist, so the choice reads as a choice instead of the only option anyone thought of. In plain words: **two-step retrieve-then-answer** is what this track builds, the system always looks things up first, then answers, in that fixed order, like always checking the manual before answering a customer's question. **Agentic retrieval** is the same idea but the model decides for itself, per question, whether to look anything up at all, and can go looking again if the first search came up short, the way a person might just answer from memory for an easy question but flip open the manual for a hard one. **Lookup instead of retrieval** is for questions that were never a search problem in the first place: "what's my order status" or "how many tickets did we close last week" has one exact right answer sitting in a database or behind an API, and no amount of chunking and reranking beats just querying it directly; `hub-rag-sql-router` is the worked example, a router that sends a question to SQL or to document search depending on which one it actually is. Knowing which of the three a question needs, before building, is itself part of the job.
+
 ### ELI5: hybrid search
 
 Picture a librarian who is good at two different things. Ask her what you mean, "something about returning a broken item," and she can find books about that idea even if none of them use those exact words, because she understands meaning. Ask her for "part number 4471-B" and she can go straight to it because she also knows how to search on exact text. A hybrid search system does both: dense vector search, which matches by meaning, and BM25, an exact-term keyword search, running side by side. Their two ranked lists get merged by reciprocal rank fusion (RRF), a simple piece of math that rewards a chunk for showing up near the top of either list, so neither kind of match gets buried by the other.
@@ -149,6 +153,7 @@ Every step below should take 30 to 120 minutes. ELI5 the concept before the lear
 10. **One deliberate failure step.** Corrupt the index, or swap in a mismatched embedding model, and watch the evals from step 3 onward actually catch it. If nothing catches it, that's the most important finding in this whole build.
 11. **Numbers step.** Pull every metric from the spec's numbers field into one table: recall at 5, MRR, groundedness rate, citation validity, abstention rate, false-refusal rate, p95 latency, cost per query.
 12. **"What I'd do next" paragraph.** One honest paragraph: what's still weak, what a real production version would need that this one skips, and why.
+13. **Stretch: wrap it as a service.** Wrap the pipeline in a small FastAPI service (`fastapi-docs` is already a plugin reference, from the system-design track) with one `/ask` endpoint, and a Dockerfile so `docker run` is the one command. This is what makes the portfolio credibility checklist's "deployed or runnable with one command" item (`skills/portfolio-format/SKILL.md`) trivially true, instead of leaving a reader to piece together which script to run in what order.
 
 ## Close
 

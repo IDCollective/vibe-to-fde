@@ -61,7 +61,7 @@ Field definition: Several LLM calls in a fixed sequence, where each call's outpu
 
 Signatures: two or more LLM calls in sequence in the same function or pipeline; output of call N appears in the prompt of call N+1; optional programmatic "gate" checks between steps.
 
-Usually lacks: gates between steps (check step 1 before paying for step 2), per-step evals, cost tracking.
+Usually lacks: gates between steps (check step 1 before paying for step 2), per-step evals, cost tracking. Without a gate, an early mistake doesn't stay local, it flows silently into every later stage's input and compounds; one bad first draft followed by three unchecked revision passes ends up worse than a single carefully checked pass would have.
 
 Confidence: `high` when the sequence is visible in one file; `medium` when calls are split across modules and the data flow has to be traced.
 
@@ -75,13 +75,15 @@ Field definition: An LLM (or a classifier) reads the input and picks which of se
 
 Signatures: an LLM call whose output is matched against a small set of labels, then a `dict` lookup, `match`, or `if/elif` chain selecting a handler; sometimes a cheap model picks and an expensive model executes.
 
-Usually lacks: a fallback route for "none of the above," logging of routing decisions, an eval of routing accuracy.
+Usually lacks: a fallback route for "none of the above," logging of routing decisions, an eval of routing accuracy, built specifically from mixed or ambiguous requests, not just clean single-intent ones, since routing usually looks fine right up until a request straddles two routes.
 
 Confidence: `high` when the label-to-handler mapping is explicit.
 
 See it in real code: `hub-conversational-support-flow` in the resource catalog; a router model classifies each message into one of four routes, one of which is a plain database lookup with no model, and the router and the conversation run on two different models (the model-routing sub-case).
 
 **Sub-case: model routing.** Like a call center sending simple questions to a junior rep and only pulling in a senior specialist when the junior rep is stuck, this is the same P3 pattern applied specifically to choosing which *model* handles a request, not just which handler or prompt. Signatures: a mapping from task type or a confidence score to model names (`{"simple": "small-model", "complex": "large-model"}`); a cheap model tried first, with escalation to a more expensive model when its confidence is low or it declines to answer; a fallback provider or model swapped in on an API error rather than on the content of the request. FDE lesson: this is one of the cheapest credibility wins a learner can show in an interview, it demonstrates cost-awareness without needing a single line of extra model capability, and interviewers notice when a candidate thought about spend before being asked.
+
+**Sub-case: parallelization.** Like asking three friends the same question and going with whatever most of them say, instead of trusting whichever one answers first. Two different shapes fall under this name, and it's worth keeping them apart: sectioning splits one big job into independent parts that run at the same time and get combined at the end; self-consistency runs the identical prompt several times and takes the most common answer, used when a single call's output is unreliable enough that agreement across tries is worth paying for. Both trade more tokens for either speed (sectioning) or confidence (self-consistency). Usually lacks: an actual measurement that voting improves the eval score over a single call, most builds add self-consistency on a hunch and never check whether it moved the number at all.
 
 ### P4. react-tool-loop
 
@@ -91,7 +93,7 @@ Field definition: The model reasons about what to do, calls a tool (function, AP
 
 Signatures: an LLM call with `tools=` or a function-calling schema; a `while` or `for` loop that checks `stop_reason == "tool_use"` (or `finish_reason == "tool_calls"`), executes the tool, appends a `tool_result`, and calls again; a max-iteration cap (or, often, none).
 
-Usually lacks: a hard iteration cap, a token or cost budget, tool error handling, tool-result size limits, tracing of each turn, an eval that checks the final answer rather than "it ran."
+Usually lacks: a hard iteration cap, a token or cost budget, tool error handling, tool-result size limits (pagination, so a large result comes back in pages instead of one blob that blows the context budget), tracing of each turn, an eval that checks the final answer rather than "it ran."
 
 Confidence: `high` when the loop and tool schema are both found; `medium` when a framework (LangGraph, Agent SDK, CrewAI) hides the loop and only the tool definitions are visible.
 
@@ -133,7 +135,7 @@ Field definition: The model's output is checked by something deterministic (a te
 
 Signatures: `pydantic` or JSON-schema validation of model output with retry on `ValidationError`; running generated code or SQL and checking for errors; unit tests invoked after generation; `assert` or rule checks feeding error messages back into the next prompt.
 
-Usually lacks: a retry cap, logging of what failed and why, distinguishing "model was wrong" from "checker was wrong."
+Usually lacks: a retry cap, logging of what failed and why, distinguishing "model was wrong" from "checker was wrong," and a check for correlated failure, whether the verifier and the thing it's verifying share the same underlying model or the same blind spot, so agreement between them isn't actually independent evidence.
 
 Confidence: `high` when the validator and the retry loop are both visible; `medium` when validation exists but the retry path is unclear.
 
@@ -143,11 +145,11 @@ See it in real code: `hub-context-engineering-workflow` in the resource catalog;
 
 ELI5: A junior employee who can draft the email but must get a manager's OK before sending it.
 
-Field definition: Certain actions require a check against a policy (allow-list, role, dollar threshold, content filter) or an explicit human approval before they execute. The model proposes; the gate disposes. Often called human-in-the-loop (HITL) when a person is the gate.
+Field definition: Certain actions require a check against a policy (allow-list, role, dollar threshold, content filter) or an explicit human approval before they execute. The model proposes; the gate disposes. Often called human-in-the-loop (HITL) when a person is the gate. An approval is scoped to the exact action shown, not to "whatever the model does next," so if the action changes between the approval and the execution, even slightly, the gate has to ask again rather than treat the earlier yes as covering it.
 
 Signatures: a pause or callback before "dangerous" tools (send, delete, pay, deploy); an `approved` flag, a queue, a Slack/email approval message, a `permission` check; a policy table; a "dry run" mode; database-enforced rules the agent cannot bypass.
 
-Usually lacks: a written list of which actions are gated and why, an audit log of approvals, a timeout when nobody approves, tests that prove the gate cannot be skipped, a gate that re-checks at execution time, audit evidence that the authority was still valid when the action ran.
+Usually lacks: a written list of which actions are gated and why, an audit log of approvals, a timeout when nobody approves, tests that prove the gate cannot be skipped, a gate that re-checks at execution time, audit evidence that the authority was still valid when the action ran, and a dry-run mode for any tool with a side effect, one that shows exactly what the action would do without doing it, so a nervous first production run (or a learner) can see the blast radius before committing.
 
 Confidence: `high` when a gate is explicit; `low` when "approval" is just a printed prompt the code ignores.
 
@@ -161,11 +163,15 @@ See it in real code: `hub-build-code-harness` in the resource catalog; `code_har
 
 ELI5: A general contractor who hires a plumber, an electrician, and a painter, tells each what to do, and assembles the house.
 
-Field definition: A central agent breaks the task down and delegates subtasks to specialized agents (workers), each with its own prompt, tools, or model, then combines results. Anthropic's multi-agent research system is the canonical write-up. Distinct from P5 because workers are themselves agents with their own loops, and the orchestrator often decides delegation dynamically.
+Field definition: A central agent breaks the task down and delegates subtasks to specialized agents (workers), each with its own prompt, tools, or model, then combines results. Anthropic's multi-agent research system is the canonical write-up. Distinct from P5 because workers are themselves agents with their own loops, and the orchestrator often decides delegation dynamically. A delegation, end to end, moves through the same five beats every time: a task with a named owner, scoped context (only what that worker needs to see), bounded work (a clear stop), a typed result handed back, and a verify-and-merge step before the orchestrator trusts it. The trade-off to say out loud before building one: this adapts far better to a task that can't be planned in one shot, at the cost of more model calls and a system that's harder to reason about than a fixed chain.
 
 Signatures: multiple agent definitions (classes, prompt files, `Agent(...)` objects, subagent `.md` files); one of them spawns or calls the others; results are merged; shared state (a dict, a database row, a message bus); frameworks like the Claude Agent SDK, LangGraph, CrewAI, AutoGen.
 
-Usually lacks: a clear contract for what each worker returns, cost visibility across agents, a way to know which worker failed, evals per worker, and a reason why multiple agents beat one agent with more tools.
+Usually lacks: a clear contract for what each worker returns, cost visibility across agents, a way to know which worker failed, evals per worker, and an actual comparison against a single agent on the same golden set, not just a reason why multiple agents beat one agent with more tools, most multi-agent builds assume the split helps and never run the one-agent version to check. Also usually lacks: a check for whether the orchestrator itself has become the bottleneck, every worker's result funneling through one agent that now has to read, judge, and merge all of it; and a check for duplicate work, two workers quietly covering the same ground because the split wasn't as clean as it looked on paper.
+
+When it helps, beyond the task splitting naturally into distinct domains: the combined reading material for the whole task would blow one context's budget even though any single part fits comfortably, or different parts genuinely need different permissions (one worker needs write access to a database, another only needs to read a webpage), so keeping them as separate agents keeps each one's scope narrow.
+
+A short task brief, written for the worker before it starts, keeps a delegation honest: the objective, which tools it has, the exact shape of the result it must hand back, its budget (tokens, dollars, or time), and what's explicitly out of scope for it to touch.
 
 Confidence: `high` when two or more agents and the delegation call are visible.
 
@@ -177,7 +183,7 @@ ELI5: A waiter who remembers you like your coffee black, even weeks later.
 
 Field definition: The agent reads from and writes to persistent state across runs: conversation history in a database, a vector store of past interactions, a scratchpad file, user preferences. Any pattern above can be memory-backed; it is a modifier, not a standalone pattern. RAG (retrieval-augmented generation) over documents is a cousin; classify document retrieval separately as `retrieval` in the orchestration map.
 
-Signatures: reads and writes to a store keyed by user or session before and after LLM calls; vector DB clients (`chromadb`, `pinecone`, `pgvector`, `qdrant`, `faiss`); a `memory` module; summarization of old turns.
+Signatures: reads and writes to a store keyed by user or session before and after LLM calls; vector DB clients (`chromadb`, `pinecone`, `pgvector`, `qdrant`, `faiss`); a `memory` module; summarization of old turns. A checkpointer is a fourth storage shape worth telling apart from the rest: it saves enough of a loop's own state to resume a run after a crash or a restart, which is a different job from remembering a past conversation.
 
 Usually lacks: memory hygiene (what gets forgotten and when), a way to inspect what the agent remembers, privacy handling, tests for memory corruption.
 
@@ -189,7 +195,7 @@ See it in real code: `hub-zep-memory-assistant` in the resource catalog; `agent.
 
 These are composable control patterns, not mutually exclusive agent types, a single build can use several at once, layered rather than swapped out for each other. A typical production stack, read bottom to top, looks like: a request comes in, hits routing or a policy check, optionally passes through a planner, reaches an executor that calls tools, optionally loops through reflection, passes a verifier or policy gate, and only then takes its final action. All of that sits on top of state and memory, observability and evals, identity and permissions, guardrails, and human escalation, the supporting layers that make the stack trustworthy rather than just functional.
 
-Real builds stack these. A typical vibe-coded "agent" is P4 (ReAct loop) with a bit of P10 (memory) and no P7 (verification). A mature FDE build is often P9 (orchestrator) whose workers are P4, with P7 on every output that matters and P8 on every action that costs money. Report the stack per component, and then describe the whole in one sentence the learner could say in an interview.
+Real builds stack these. A typical vibe-coded "agent" is P4 (ReAct loop) with a bit of P10 (memory) and no P7 (verification). A mature FDE build is often P9 (orchestrator) whose workers are P4, with P7 on every output that matters and P8 on every action that costs money. When both a deterministic check and a model critique are options for the same output, prefer P7's test over P6's opinion wherever the task allows it: a critic can be talked around, a compiler cannot. Report the stack per component, and then describe the whole in one sentence the learner could say in an interview.
 
 ## Output contract
 
@@ -214,3 +220,5 @@ The classifier writes, per component, into `.fde/analysis/<build>.json`:
 ```
 
 The full schema lives in `skills/orchestration-mapping/references/analysis-schema.json`.
+
+Several of the checks in this section paraphrase ideas from codingmermaid.ai's agent cheat-sheet cards (credited in the resource catalog); nothing is reproduced.

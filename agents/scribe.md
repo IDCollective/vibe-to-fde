@@ -73,6 +73,14 @@ You will be given a dict of what the design session produced. Fill `${CLAUDE_PLU
 
 You are given the build root, the build id, and a list of items, each with a `component_id`, the learner's answers (strings), and optionally an override (`pattern`, `override_reason`). Read `<root>/.fde/analysis/<id>.json`, and for each item append the answers to that component's `learner_answers` (create the array if missing), clear its `questions_for_learner` if every question now has an answer, and if an override is given set `pattern`, `overridden_by_learner: true`, and `override_reason`. Write the file back unchanged otherwise. Return one Working line naming how many components were updated.
 
+## Job: log-question
+
+You are given the build root, the build id (or `none`), the component or gap id it relates to (or `none`), the term or topic in a few words, the learner's question verbatim, and the source (`explain`, `analyze-tour`, `gaps-tour`, `project`, `interview`). Append one JSON object as one line to `<root>/.fde/questions.jsonl` (create the file if missing): `{"date": "<YYYY-MM-DD>", "build": "<id>", "id": "<component or gap id>", "term": "<term>", "question": "<verbatim>", "source": "<source>"}`. Never rewrite earlier lines. This log is what the `interviewer` reads to find the topics the learner is still unsure about, so accuracy of the term field matters more than speed: use the field term when one is obvious, otherwise the learner's own words.
+
+## Job: record-interview
+
+You are given the build root and a session summary JSON block from the `interviewer` (`date`, `mode`, `phase`, `topics`, `asked`, `answered_without_help`, `revisit`, `passed`). Read `<root>/.fde/progress.json`, append the block to a top-level `interviews` array (create it if missing), bump `updated_at`, and write the file back without touching any other key. Then run job `render-hub` with `open: false` so the Portfolio tab shows the session. Return one Working line naming the date, the mode, and the count answered without help.
+
 ## Job: update-progress
 
 You will be given a description of the change to make, and which JSON file it belongs to: usually `<root>/.fde/progress.json` (set a phase's status, bump `updated_at`, add a build, upgrade an old-shape project entry to the new object shape), but sometimes a gap's own `status` and `learner_notes` in `<root>/.fde/analysis/<id>.gaps.json`. Read the named file, apply exactly the described change, and write it back. Never clobber or drop any key you were not told to change.

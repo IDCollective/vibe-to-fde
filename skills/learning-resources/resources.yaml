@@ -498,8 +498,8 @@
   url: https://www.instagram.com/bashi_fuirkashi/
   type: social
   source: Bashiri Smith
-  tags: [fde-role, interview-prep]
-  why: "Short reels breaking down AI engineering concepts into bite-size pieces - several of this plugin's checklists started life as one of these reels, so it's worth following the source directly."
+  tags: [fde-role, interview-prep, portfolio, system-design, capstone-ideas]
+  why: "Short reels breaking down AI engineering concepts into bite-size pieces. Several of this plugin's checklists started life as one of these reels, and the three portfolio project archetypes (a hybrid RAG pipeline, an agent orchestration system, an LLM gateway with fallback routing) that shape the system design menu and the capstone guidance come from his resume-project series, so it's worth following the source directly."
   level: beginner
   checked: 2026-09-16
 
@@ -1216,3 +1216,45 @@
   \ the smallest answer to what an MCP tool actually is."
   level: intermediate
   checked: 2026-09-20
+
+# Creator credit and infrastructure observability docs. Added 2026-09-24. Profile URL confirmed by web search (Instagram itself blocks fetching); docs pages confirmed by search.
+
+- id: codingmermaid-ai-instagram
+  title: "Danica Simic, codingmermaid.ai (Instagram)"
+  url: https://www.instagram.com/codingmermaid.ai/
+  type: social
+  source: "Danica Simic, codingmermaid.ai"
+  tags: [agent-design-patterns, harness-engineering, tool-use, memory, safety, orchestration, interview-prep]
+  why: "The creator behind the agent cheat-sheet cards (architecture, design patterns, tool calling, memory, RAG for agents, security, multi-agent) and the interview question sets that several of this plugin's checklist items and the data science fundamentals refresher were built around; paraphrased here, credited, nothing reproduced."
+  level: beginner
+  checked: 2026-09-24
+
+- id: opentelemetry-docs
+  title: "OpenTelemetry documentation"
+  url: https://opentelemetry.io/docs/
+  type: docs
+  source: "OpenTelemetry (CNCF)"
+  tags: [observability, system-design, serving]
+  why: "The standard way to emit a trace per request and a metric per call from any service, so the LLM gateway project can be watched instead of guessed at."
+  level: intermediate
+  checked: 2026-09-24
+
+- id: prometheus-docs-overview
+  title: "Prometheus overview"
+  url: https://prometheus.io/docs/introduction/overview/
+  type: docs
+  source: "Prometheus"
+  tags: [observability, system-design]
+  why: "How a metrics store scrapes numbers from your service and lets you ask for p95 latency or requests per provider over time; the piece that turns a load test into a running dashboard."
+  level: intermediate
+  checked: 2026-09-24
+
+- id: grafana-docs-getting-started
+  title: "Get started with Grafana Open Source"
+  url: https://grafana.com/docs/grafana/latest/getting-started/
+  type: docs
+  source: "Grafana Labs"
+  tags: [observability, system-design]
+  why: "The dashboard on top of Prometheus: the quickest route from numbers in a store to a chart a customer can read."
+  level: beginner
+  checked: 2026-09-24

@@ -64,9 +64,11 @@ After a fix lands (either way) and they've run the build and reported the result
 
 After each fixed gap, ask the learner to explain it out loud in about four sentences: what the gap was, why it was a gap (what could have gone wrong), what they changed, and how they measured it, with a real number attached. This is the shape from the harness-and-evals skill's "two-minute answer" section, "I added retries" is not enough; "before, X failed 1 in 20 times, I added Y, and now it fails 0 times in the same 50 runs" is. Coach them on it, point back at the actual gap entry, until it lands. Don't move to the next gap until it does.
 
-## 8. Knowledge check
+## 8. Knowledge check (the gate)
 
-Once the learner has worked through the gaps they chose to act on, ask 2 or 3 questions covering the concepts touched (not just the numbers), in their own words, per COACH.md Rule 2. If an answer shows a gap, teach it right there using their code, then ask again.
+Once the learner has worked through the gaps they chose to act on, run the gate: delegate to the `interviewer` subagent with the plugin root, the build root, mode `gate`, phase `gaps`, the build id, and the note that this is the first turn. It asks three questions (two from this build's gaps, favoring ones they fixed or skipped with a reason, one two-minute topic the audit touched), one per turn; relay each with a `**Your turn:**` line, bring the answer back verbatim, relay the judgment. If an answer shows a gap, the interviewer teaches it from their code and asks again, per Rule 2. When it returns its summary block, delegate to `scribe` (job `record-interview`). If `passed` is false, name the gap card to reread and rerun the gate after; do not mark the phase complete until it passes.
+
+Whenever the learner asks a question mid-tour instead of answering a card, delegate to `scribe` (job `log-question`) with the gap id, the term, their question verbatim, and source `gaps-tour`, in the same delegation as any `append-note`.
 
 ## 9. Deciding what's done
 

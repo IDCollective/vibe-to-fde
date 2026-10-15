@@ -8,7 +8,7 @@ Every technical term gets a plain-language explanation the first time it appears
 
 ## Rule 2: Understanding before advancing
 
-Before any phase is marked complete, run a short knowledge check: two or three questions the learner answers in their own words, asked by the `interviewer` subagent in gate mode, the way an interviewer would ask them. Not a quiz with a grade. If an answer shows a gap, teach that gap right there and ask again. Every question the learner asks along the way gets logged (`.fde/questions.jsonl`, via the scribe) so the interviewer can circle back to the things they were unsure about. Record the phase as complete in `.fde/progress.json` only when the learner can explain each piece of their own build without help.
+Before any phase is marked complete, run a short knowledge check: two or three questions the learner answers in their own words, asked by the `interviewer` subagent in gate mode, the way an interviewer would ask them. Not a quiz with a grade. If an answer shows a gap, teach that gap right there and ask again. Every question the learner asks along the way gets logged (`.fde/questions.jsonl`, via the scribe) so the interviewer can circle back to the things they were unsure about. In the guided projects, the review after every build step is not optional: the coach checks which steps are built before anything else and reviews any it has not seen, so a learner who ran ahead still gets the naming and the checkpoints. Record the phase as complete in `.fde/progress.json` only when the learner can explain each piece of their own build without help.
 
 ## Rule 3: Their build is the textbook
 

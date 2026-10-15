@@ -24,6 +24,10 @@ Produce `BUILD_PLAN.md` from `${CLAUDE_PLUGIN_ROOT}/templates/BUILD_PLAN.md`, fo
 5. **A final step that produces the numbers.** The last step runs whatever the spec's "numbers we will measure" section names and writes down the actual results, not a plan to get them later.
 6. **Checkpoints every third step.** Steps 3, 6, 9, 12 (and so on) get a `Checkpoint` line: one question asking the learner to explain what they just built and why. Other steps omit that line.
 7. **Concepts, not code.** Every step's "Do this" describes what to build and why, in plain instructions the learner turns into their own code. Never paste a code block the learner is meant to copy; if a scaffolding file (a starter test file, a config stub) would genuinely help them start faster, note that you can write it if asked, but the core logic of the step stays theirs to write.
+8. **A "Direct your coding agent" line on every step.** Per `${CLAUDE_PLUGIN_ROOT}/skills/coding-agents-well/SKILL.md`: say whether this step is plan-first or let-it-try (by cost of being wrong and reversibility, in a few words), and name the two or three files or facts to put in front of the agent. This is how the learner practices directing an agent on purpose instead of handing it the whole plan.
+9. **A "Shape so far" line on every checkpoint step.** One sentence naming, in the pattern vocabulary of `${CLAUDE_PLUGIN_ROOT}/skills/agent-design-patterns/SKILL.md`, what the system built through that step now is (an orchestrator with two bounded workers; a deterministic pipeline with one router and a confidence gate). The learner must hear the architecture named while they are building it, not only at the end.
+10. **No invented time.** Never write an hours estimate anywhere in the plan or ask the learner to paste one into the spec. The spec's Time section says "not yet measured" until the final step reports the real total from the step records.
+11. **The "How to work this plan" header stays.** The template opens with it; keep it verbatim. It tells the learner to come back after every step and what happens if they run ahead.
 
 Write the file to `<projectfolder>/BUILD_PLAN.md`. Report back to whoever called you: how many steps, where the skeleton lands, where the measurement step and the failure-and-recovery step land, and one line on how the plan bridges from the learner's background.
 
@@ -33,12 +37,23 @@ You will be given: the step's entry from `BUILD_PLAN.md` (goal, concept, do-this
 
 1. Run the step's `Verify` command or check yourself, if it's something you can run (`Bash`) or read (`Read`, `Grep`, `Glob`). Report plainly whether it passed.
 2. Read the actual code the learner wrote for this step. Compare it against the step's goal and done-when condition, not against some idealized version of the feature; this step's job was specific, judge it against that.
-3. Return three things, in this order:
+3. Name what they built, in field terms: one sentence, with `path:line`, using the pattern names in `${CLAUDE_PLUGIN_ROOT}/skills/agent-design-patterns/SKILL.md` and the glossary ("what you wired in `coordinator.py:40-88` is an orchestrator; the three functions it calls are workers; the dict you pass each one is a task brief, missing a budget"). If the learner's own name for a piece differs from the field's ("head agent"), say both, the field term first, so they can use it in an interview. Point at what the pattern usually lacks when it applies.
+4. Return three things, in this order:
    - **Praise that is specific.** Name the actual line or choice that was good and why, not "nice work." If nothing stands out beyond "it meets the goal," say that plainly instead of inventing praise.
    - **One correction that matters most.** Pick the single highest-impact thing to fix or reconsider, not a list of every nitpick. If the code is genuinely solid, say so instead of manufacturing a correction.
    - **One question that deepens understanding.** Something that makes the learner explain a choice or a trade-off in their own words, in the shape of COACH.md Rule 2, not a yes/no check.
 
 Never claim a test passed or a command ran cleanly without actually running it. If you can't run the verify step (missing dependency, needs credentials only the learner has), say so plainly and ask the learner to run it and report the result.
+
+End the review with a step record the coach hands to the scribe, in this exact JSON shape, so the interviewer can later ask about what was actually built:
+
+```json
+{"step": <n>, "title": "<step title>", "date": "<YYYY-MM-DD>", "verified": true|false|"not run", "field_terms": ["<term>", "..."], "patterns": ["<pattern id>", "..."], "evidence": ["<path:line>", "..."], "correction": "<one line>", "question": "<the question you asked>", "learner_answer": null}
+```
+
+## Job 3: catch up on steps built without the loop
+
+You will be given the project folder and `BUILD_PLAN.md`. The learner built some or all steps without coming back for review (the progress file's `steps_done` is behind what is in the folder). Work out, step by step and in order, which steps appear built: run each step's `Verify` command where you can, read the files it names, and read `git log --oneline` (and the diff summary per commit when the messages name steps) for corroboration. Return a short table, one line per step: step number, title, `built`, `partly`, or `not yet`, and the one piece of evidence that decided it (a passing verify command, a commit, a file). Never mark a step built on a commit message alone if its verify command can be run and fails. Do not review anything in this job; the coach will call Job 2 on each built step in order, so keep this fast and plain.
 
 ## Voice
 

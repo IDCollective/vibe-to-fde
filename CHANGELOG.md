@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.2
+
+- The guided-project build loop now catches up instead of waiting. Every time the build stage starts with a plan present, the project-coach (new Job 3) works out which steps are already built from their Verify commands, the files, and the git log, and the coach reviews any unreviewed step in order, one per turn, with the checkpoints, instead of asking the learner to rebuild anything. A learner who ran ahead through the whole plan still gets every review.
+- Each step review now names what was built in field terms with a path and line (the pattern names from the taxonomy, with the learner's own word beside the field term when they differ, "head agent" next to orchestrator), and returns a step record (field terms, patterns, evidence, correction, question, the learner's answer) that the scribe appends to `projects.<track>.step_log` in progress. The interviewer reads that log as a source of design questions.
+- Build plan template: a "How to work this plan" header (one step, come back, say done; what happens if you run ahead), a "Direct your coding agent" line on every step (plan first or let it try, what to put in front of it), and a "Shape so far" line on every checkpoint step naming the architecture built so far. The template no longer invents an hours estimate; the spec's Time section reads "not yet measured" until the final step reports the real total. The "your coding agent writes the code" wording is gone; the learner writes it with their agent and the coach reviews each step.
+- The project folder gets a pointer file `.fde/project.json` so `/vibe-to-fde:project` and `/vibe-to-fde:next` find the right progress file when run from inside the project. The session-start hook prints a one-line note whenever a BUILD_PLAN.md is in the folder.
+- New eval case `project-catchup` with a fixture where two of three steps were built without review.
+
 ## 1.4.1
 
 - The Interview practice block on the Portfolio tab now speaks plainly: one line explaining gates and drills; a gate strip showing which phase gates are passed, not yet, or not run; one card per session with a dot per question (green answered on your own, amber took a second try, hollow did not land yet) and a one-sentence reading; for a gate that has not passed, a labeled next step that names the card to reread (linked, jumps to it on this page) and a copy button for the rerun command; a "Come back to" list with real card titles, jump links, the interviewer's one-line advice, and a "Drill this" button per topic. The interviewer now records per-question results and structured revisit items so the hub has the data.

@@ -24,6 +24,8 @@ Every case here spends real tokens against a real model, and the four
 then the walkthrough and knowledge check), so a full run of this suite
 takes minutes, not seconds. Budget for it; do not run it in a tight loop.
 
+`project-catchup` runs the guided-project build stage against a fixture where the learner built two of three steps without coming back for review; it checks that the coach detects the built steps, reviews them in order instead of asking for a rebuild, names the code in field terms, and records the step in progress.
+
 ## Which cases are cheap
 
 Cheap, fast, good for a quick sanity check after any edit to a command or

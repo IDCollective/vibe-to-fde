@@ -78,6 +78,8 @@ a decision and not an oversight. -->
 <!-- Claude Code, Cursor, another IDE, the language(s), any framework the
 learner already committed to. -->
 
-## Estimated time
+## Time
 
-{{estimated_time}}
+{{time_note}}
+
+<!-- Never an invented number. Before the build: "Not yet measured; actual time per step is recorded during the build." After the final step: the measured total, from the step records. -->

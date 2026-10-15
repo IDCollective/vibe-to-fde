@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/COACH.md\"; if [ -f .fde/progress.json ]; then echo; echo '--- Current learner progress (.fde/progress.json) ---'; cat .fde/progress.json; fi",
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/COACH.md\"; if [ -f .fde/progress.json ]; then echo; echo '--- Current learner progress (.fde/progress.json) ---'; cat .fde/progress.json; fi; if [ -f .fde/project.json ]; then echo; echo '--- This folder is a guided project (.fde/project.json) ---'; cat .fde/project.json; fi; if [ -f BUILD_PLAN.md ]; then echo; echo '--- Coach note: BUILD_PLAN.md is in this folder. If steps have been built since the coach last reviewed one, run /vibe-to-fde:project <track>; the coach will work out which steps are built and review them in order. ---'; fi",
             "timeout": 5
           }
         ]

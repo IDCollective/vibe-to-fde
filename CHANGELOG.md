@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.3
+
+- Capstone track: three more named archetypes with their weekend-sized cuts (a regression detector for an LLM feature, a failure forensics tool for a multi-step pipeline, text to SQL with guardrails), and two more as one-line mentions with their cut (self-healing documentation, output arbitration with the correlated-failure lesson). System design: a cost router named as a sibling of the LLM gateway option. All paraphrased from Bashiri Smith's resume-project series, one credit line.
+
 ## 1.4.2
 
 - The guided-project build loop now catches up instead of waiting. Every time the build stage starts with a plan present, the project-coach (new Job 3) works out which steps are already built from their Verify commands, the files, and the git log, and the coach reviews any unreviewed step in order, one per turn, with the checkpoints, instead of asking the learner to rebuild anything. A learner who ran ahead through the whole plan still gets every review.

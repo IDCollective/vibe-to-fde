@@ -1703,13 +1703,17 @@ def render_phase_strip(phases: list) -> str:
     return f'<ul class="phase-strip">{items}</ul>'
 
 
-def render_tabs(has_gaps: bool) -> str:
+def render_tabs(has_gaps: bool, has_review: bool = False) -> str:
     tabs = [
         ("welcome", "Welcome"),
         ("overview", "Overview"),
         ("map", "Map"),
         ("lessons", "Lessons"),
         ("gaps", "Gaps"),
+    ]
+    if has_review:
+        tabs.append(("review", "Review"))
+    tabs += [
         ("portfolio", "Portfolio"),
         ("terms", "Terms"),
     ]
@@ -2180,6 +2184,7 @@ def render_html(
     terms: list,
     timestamp: str,
     progress: dict = None,
+    review_html: str = "",
 ) -> str:
     build = data["build"]
     build_name = build.get("name", build.get("id", "Build"))
@@ -2202,7 +2207,8 @@ def render_html(
     gaps_html = render_gaps_tab(gaps_data, build.get("id", ""))
     portfolio_html = render_portfolio_tab(portfolio_files, build.get("id", ""), progress, data, gaps_data)
     terms_html = render_terms_tab(terms)
-    tabs_html = render_tabs(bool(gaps_data))
+    tabs_html = render_tabs(bool(gaps_data), bool(review_html))
+    review_section = f'<section id="panel-review" class="tabpanel"><div class="portfolio-doc review-doc">{review_html}</div></section>' if review_html else ""
     phase_strip_html = render_phase_strip(phases)
 
     return f"""<!DOCTYPE html>
@@ -2238,6 +2244,7 @@ def render_html(
     <div id="lesson-card-host"></div>
   </section>
   <section id="panel-gaps" class="tabpanel">{gaps_html}</section>
+  {review_section}
   <section id="panel-portfolio" class="tabpanel">{portfolio_html}</section>
   <section id="panel-terms" class="tabpanel"><h2>Terms</h2>{terms_html}</section>
 </main>
@@ -2260,6 +2267,7 @@ def main() -> None:
     parser.add_argument("--gaps", help="Optional path to <id>.gaps.json")
     parser.add_argument("--progress", help="Optional path to .fde/progress.json")
     parser.add_argument("--resources", help="Optional path to skills/learning-resources/resources.yaml")
+    parser.add_argument("--review", help="Optional path to docs/<id>/REVIEW.md, rendered as a Review tab")
     parser.add_argument("--portfolio-dir", help="Optional path to a directory with README.md, ARCHITECTURE.md, DECISIONS.md, EVALS.md, DEMO.md")
     parser.add_argument("--open", action="store_true", help="Open the finished hub in the default browser")
     args = parser.parse_args()
@@ -2322,7 +2330,12 @@ def main() -> None:
 
     timestamp = data.get("generated_at", "")
 
-    html_out = render_html(data, gaps_data, phases, portfolio_files, terms, timestamp, progress)
+    review_html = ""
+    if args.review:
+        review_path = Path(args.review)
+        if review_path.exists():
+            review_html = markdown_to_html(review_path.read_text())
+    html_out = render_html(data, gaps_data, phases, portfolio_files, terms, timestamp, progress, review_html)
 
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)

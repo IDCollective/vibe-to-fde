@@ -72,6 +72,7 @@ Expect one question at a time. The only thing it truly needs is where your code 
 - `/vibe-to-fde:portfolio <build>`, turns all of that into documents you could show an interviewer.
 - `/vibe-to-fde:explain <thing>`, explains any single term or piece of the map further, anytime.
 - `/vibe-to-fde:next`, always safe to run, tells you exactly what to do next if you ever lose track.
+- `/vibe-to-fde:review`, anytime, from the folder of anything you built, including things you built at work with what the coach taught you: a whole-project review of what you made and what to change, then an open conversation about it. One caution: the folder it reads is sent to Anthropic's API like any Claude Code session, so for employer code check the policy first, or say `describe` and review from a written description instead.
 - `/vibe-to-fde:interview`, anytime, a mock interview built from your own builds and the questions you have been asking the coach. Add `fundamentals` for Python, statistics, ML, and SQL, or a single term to drill one topic.
 
 ## Where your files show up

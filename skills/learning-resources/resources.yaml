@@ -1329,3 +1329,54 @@
   why: "A simpler way to teach a model human preferences that skips the separate reward model and reinforcement learning step."
   level: advanced
   checked: 2026-10-26
+
+# Fine-tuning, a first experiment. From a post by thesherrycode.ai (Instagram); added 2026-10-26, each URL confirmed.
+- id: deeplearning-ai-finetuning-llms
+  title: "Finetuning Large Language Models"
+  url: https://www.deeplearning.ai/courses/finetuning-large-language-models
+  type: article
+  source: DeepLearning.AI (Sharon Zhou)
+  tags: [fine-tuning, llm-foundations]
+  why: "A short free course that explains when fine-tuning a model is worth it, how to prepare your data, and how to check whether the trained model did better."
+  level: intermediate
+  checked: 2026-10-26
+
+- id: huggingface-smol-course
+  title: "smol-course: A course on aligning smol models"
+  url: https://github.com/huggingface/smol-course
+  type: github
+  source: Hugging Face
+  tags: [fine-tuning]
+  why: "A hands-on course that walks you through fine-tuning a small model step by step, so you can run a real experiment without big hardware."
+  level: intermediate
+  checked: 2026-10-26
+
+- id: unsloth-notebooks
+  title: "Unsloth notebooks (Fine-tuning and RL notebooks)"
+  url: https://github.com/unslothai/notebooks
+  type: github
+  source: Unsloth AI
+  tags: [fine-tuning]
+  why: "Ready-to-run notebooks that fine-tune a model start to finish, which you can copy and swap your own small dataset into."
+  level: intermediate
+  checked: 2026-10-26
+
+- id: huggingface-trl-sfttrainer
+  title: "SFT Trainer (TRL documentation)"
+  url: https://huggingface.co/docs/trl/main/en/sft_trainer
+  type: docs
+  source: Hugging Face
+  tags: [fine-tuning]
+  why: "The official guide to the tool that does the actual teaching step of fine-tuning, where a model learns from example question and answer pairs."
+  level: intermediate
+  checked: 2026-10-26
+
+- id: github-llms-from-scratch
+  title: "LLMs-from-scratch (code for Build a Large Language Model (From Scratch))"
+  url: https://github.com/rasbt/LLMs-from-scratch
+  type: github
+  source: Sebastian Raschka (rasbt)
+  tags: [fine-tuning, llm-foundations]
+  why: "The official code for Raschka's book; chapters 6 and 7 build fine-tuning by hand so you can see what is happening inside the model."
+  level: intermediate
+  checked: 2026-10-26

@@ -55,6 +55,9 @@ Why an FDE cares: it is why fine-tuning became affordable, and it frames the rea
 Where it lives in this plugin: the fine-tuning trade-off in the fine-tuning versus RAG versus prompting topic, and the `huggingface-peft-docs` learning resource.
 One line for an interview: "LoRA trains small adapter matrices on top of frozen weights, so fine-tuning is cheap, but I would try prompting and retrieval first and fine-tune only when behavior or style needs to change."
 
+**If you ever run a first fine-tuning experiment**
+A first fine-tune should answer one question: did the model get better at your task. Hold a test set out of training, run the same inputs through the model before and after, compare the outputs on that held-out set, and write down the regressions next to the improvements. The rule comes from a post by thesherrycode.ai on Instagram. Reading order: `deeplearning-ai-finetuning-llms` for when and why, then `huggingface-smol-course` for a guided run, then a notebook from `unsloth-notebooks` (with `huggingface-trl-sfttrainer` for the training step), then chapters 6 and 7 of `github-llms-from-scratch` for what is happening inside.
+
 **Direct Preference Optimization: Your Language Model is Secretly a Reward Model**, Rafailov et al., 2023, arXiv:2305.18290
 In plain words: it is training a chef by showing pairs of dishes and saying "this one is better," with no separate food critic to hire and no long tasting-panel process.
 The paper replaces the separate reward model and the reinforcement learning step of RLHF with a direct classification-style loss on preference pairs (a preferred answer and a rejected one). It reaches the same goal of aligning a model to human preferences with a simpler, more stable training run.

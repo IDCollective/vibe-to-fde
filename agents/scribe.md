@@ -42,14 +42,15 @@ You will be given the plugin root, the build root, the build id, and whether to 
 Check which optional inputs exist before building the command:
 - `<root>/.fde/analysis/<id>.gaps.json` (pass `--gaps` only if it exists)
 - a portfolio directory for this build, if one was given to you (pass `--portfolio-dir <dir>` only if it exists)
+- `<root>/docs/<id>/REVIEW.md` (pass `--review <that path>` only if it exists; it renders as a Review tab)
 
 Run:
 
 ```
-python3 "${CLAUDE_PLUGIN_ROOT}/visualizer/hub.py" "<root>/.fde/analysis/<id>.json" -o "<root>/docs/<id>/index.html" --gaps "<root>/.fde/analysis/<id>.gaps.json" --progress "<root>/.fde/progress.json" --resources "${CLAUDE_PLUGIN_ROOT}/skills/learning-resources/resources.yaml" --portfolio-dir "<dir>"
+python3 "${CLAUDE_PLUGIN_ROOT}/visualizer/hub.py" "<root>/.fde/analysis/<id>.json" -o "<root>/docs/<id>/index.html" --gaps "<root>/.fde/analysis/<id>.gaps.json" --progress "<root>/.fde/progress.json" --resources "${CLAUDE_PLUGIN_ROOT}/skills/learning-resources/resources.yaml" --portfolio-dir "<dir>" --review "<root>/docs/<id>/REVIEW.md"
 ```
 
-with `<root>` and `<id>` substituted, the `--gaps` and `--portfolio-dir` flags dropped when their files do not exist, and `--open` appended only when told to open. Report back a `**Working:**` line naming the hub's path and whether it opened.
+with `<root>` and `<id>` substituted, the `--gaps`, `--portfolio-dir`, and `--review` flags dropped when their files do not exist, and `--open` appended only when told to open. Report back a `**Working:**` line naming the hub's path and whether it opened.
 
 ## Job: append-note
 
@@ -80,6 +81,10 @@ You are given the build root, the build id (or `none`), the component or gap id 
 ## Job: record-interview
 
 You are given the build root and a session summary JSON block from the `interviewer` (`date`, `mode`, `phase`, `topics`, `asked`, `answered_without_help`, `revisit`, `passed`). Read `<root>/.fde/progress.json`, append the block to a top-level `interviews` array (create it if missing), bump `updated_at`, and write the file back without touching any other key. Then run job `render-hub` with `open: false` so the Portfolio tab shows the session. Return one Working line naming the date, the mode, and the count answered without help.
+
+## Job: record-review
+
+You are given the build root and the `design-reviewer`'s JSON block (`id`, `date`, `shape`, `patterns`, `top_changes`, `retrieval`, `questions`, and later `answers`). Read `<root>/.fde/progress.json`, append the block to a top-level `reviews` array (create it if missing; if a block with the same `id` and `date` exists, replace it), bump `updated_at`, and write the file back without touching any other key. Return one Working line naming the date and the number of top changes.
 
 ## Job: update-progress
 

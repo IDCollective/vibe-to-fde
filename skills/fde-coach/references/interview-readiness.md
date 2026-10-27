@@ -98,7 +98,7 @@ For each: one ELI5 line, then the probing follow-up an interviewer would likely 
 
 **Data leakage in a pipeline.** ELI5: grading yourself with the answer key still sitting in the room. Follow-up: "Walk me through one place leakage sneaks into a pipeline that a plain train/test split wouldn't catch."
 
-**Fine-tuning versus RAG versus a bigger prompt.** ELI5: teaching a new employee everything starting on day one, versus hiring someone who already knows the trade and just handing them your company handbook. Follow-up: "What would make you say no to fine-tuning and reach for RAG or a bigger prompt instead?"
+**Fine-tuning versus RAG versus a bigger prompt.** ELI5: teaching a new employee everything starting on day one, versus hiring someone who already knows the trade and just handing them your company handbook. Follow-up: "What would make you say no to fine-tuning and reach for RAG or a bigger prompt instead, and if you did fine-tune, how would you prove it helped (held-out test set, before and after outputs, regressions recorded)?"
 
 **Prompt templates and few-shot behavior.** ELI5: a form letter with blanks to fill in, instead of writing every letter from scratch. Follow-up: "What happens to your output format if you change the order or the number of few-shot examples in your template?"
 

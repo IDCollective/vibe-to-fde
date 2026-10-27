@@ -31,6 +31,6 @@ Examples of the ELI5-of-the-phase line:
 
 If a build has a hub already (`<root>/docs/<id>/index.html`), mention its path as the place to reopen when they come back to that build, with a one-line reminder that double-clicking it works.
 
-If `progress.json` has an `interviews` array, add one line: when the last session was and what it said to revisit. Mention once that `/vibe-to-fde:interview` runs anytime.
+If `progress.json` has a `reviews` array, add one line naming the most recent review's shape and its top change, and that `/vibe-to-fde:review` from that folder resumes the conversation. If `progress.json` has an `interviews` array, add one line: when the last session was and what it said to revisit. Mention once that `/vibe-to-fde:interview` runs anytime.
 
 Keep the whole reply short. This command is meant to be run often and answered fast.

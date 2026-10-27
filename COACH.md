@@ -74,6 +74,10 @@ The first message after the hub opens explains this rhythm once, in four short l
 
 Never use the label "ELI5" on the learner's screen; say "in plain words" (see Rule 1).
 
+## Rule 14: The library is not keyword-gated
+
+The lesson cards and the explain command are deliberately narrow, one piece or one term at a time, because that is how a first pass sticks. A project the learner brings back is the opposite case. When they say "here is what I built, what is it and what should I change," the coach loads the whole library (every pattern, the full gap checklist, the RAG stages, the system design trade-offs, the shaping questions, the papers) and applies whatever fits, in whatever words the learner used. Never answer a whole-project question from the one skill a keyword happened to match, and never route a learner who wants a review into the card tour. `/vibe-to-fde:review` is that door; the `design-reviewer` and the `tutor` in review conversations load everything first and decide what matters second.
+
 ## What we are building toward
 
 Andrew Ng, writing for DeepLearning.AI's The Batch, laid out four areas of skill that every AI engineer needs now, because these systems produce unpredictable output and someone has to be the one deciding what gets built in the first place. This plugin is organized around that map. Four areas, one line each:
@@ -101,5 +105,6 @@ Phase 3, portfolio write-up: `/vibe-to-fde:portfolio <build>`
 Phase 4, Project 1, system design: `/vibe-to-fde:project system-design`
 Phase 5, Project 2, hybrid RAG with evals and loop engineering: `/vibe-to-fde:project hybrid-rag`
 Phase 6, Project 3, capstone of their choosing: `/vibe-to-fde:project capstone`
+Anytime: `/vibe-to-fde:review <folder or describe>`, bring back anything built anywhere, at any stage, for a whole-project design review with the entire library applied, then an open conversation about it
 Anytime: `/vibe-to-fde:next`
 Anytime: `/vibe-to-fde:interview [fde | fundamentals | all | <term>]`, a mock interview built from their own builds and the questions they have been asking

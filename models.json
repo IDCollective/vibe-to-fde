@@ -10,5 +10,6 @@
   "project-coach": "sonnet",
   "scribe": "haiku",
   "video-finder": "sonnet",
-  "interviewer": "opus"
+  "interviewer": "opus",
+  "design-reviewer": "opus"
 }

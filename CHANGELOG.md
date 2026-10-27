@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0
+
+- New `/vibe-to-fde:review <folder or describe>`, the open door: bring back anything built anywhere, at any stage, and a new `design-reviewer` subagent (strongest model) reads the project with the entire library loaded at once and writes `docs/<id>/REVIEW.md`: what you built in field terms and as a graph, what is already right, what to change ranked by impact (each with the field term, the trade-off, where it comes from, and how to measure it), the retrieval pipeline stage by stage when the project retrieves, the system design trade-offs, three shaping questions, two sentences for a manager, reading, and questions back. The hub gets a Review tab. The conversation then stays open: any question in any words, logged for the interviewer, and chosen changes can become a short build plan that runs through the same per-step review loop.
+- New COACH.md Rule 14: the library is not keyword-gated. In any conversation about a reviewed project, the tutor loads every skill before answering. The interviewer reads reviews as a source of questions. `/vibe-to-fde:next` reports the latest review.
+- A plain two-sentence caution about employer code in the review command and the getting-started guide, with `describe` mode (review from a written description plus shareable files) as the alternative.
+- Fine-tuning, a first experiment: five verified resources (the DeepLearning.AI short course, Hugging Face's smol course and TRL SFTTrainer docs, Unsloth's notebooks, Sebastian Raschka's LLMs From Scratch repo) and the rule that the experiment answers one question (did the model get better at your task: hold out a test set, compare before and after, record regressions beside improvements), credited to thesherrycode.ai; the fine-tuning two-minute topic now asks how they would prove it helped.
+
 ## 1.5.0
 
 - New `skills/fde-coach/references/foundational-papers.md`: the eight papers behind most of the plugin's vocabulary (Attention Is All You Need, InstructGPT, Chain of Thought, RAG, ReAct, Lost in the Middle, LoRA, DPO), each in one breath: plain words, why an FDE cares, where it lives in this plugin, and one line for an interview. Every arXiv page fetched to confirm title, author, and year. The tutor loads it for "where does this come from" and named-paper questions; explain looks there fifth. Seven paper entries added to the catalog, credited to Bashiri Smith's series.

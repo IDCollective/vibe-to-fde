@@ -148,6 +148,27 @@ Two rules the schema enforces that are easy to get lazy about:
 1. **One edge per direction.** If A reads from B's state and B also gets triggered by A, that's two separate edge objects, one with `relation: "reads"` (or whichever fits) from A to B, and one with `relation: "triggers"` from A to B or B to A, whichever direction is true. Never merge two different relations into one edge object, and never describe a two-way relationship with a single edge, write both directions out.
 2. **Payload is always plain language.** The `payload` field is never a type signature, a variable name, or a schema. Write what a person would say out loud: "a list of product URLs," "the model's draft reply," "one row: today's price for each retailer." If you can't describe the payload in one plain sentence, you probably haven't traced the edge closely enough yet, go back and look at the actual data, not just the function signature.
 
+## Reading a build as a graph
+
+Think of a subway map. Stations are where things happen, the lines between them decide where a train can go next, and the passengers' luggage rides along the whole way. A build reads the same way. **Nodes** do the work, **edges** decide what runs next, and **shared state** carries everything between them.
+
+There are six kinds of node, and each maps to something already in this plugin:
+
+- **LLM node:** a model call that reads state and writes something back, such as a classification or a draft.
+- **Tool node:** ordinary code or an API call, with no model deciding anything inside it.
+- **Human node:** the run stops and waits for a person. This is the approval gate, pattern P8 (policy-approval-gated).
+- **Router node:** the next step is picked from something in state, such as the intent a classifier wrote. This is pattern P3 (router).
+- **Eval node:** a check that scores the output. With a retry edge sending the work back below a threshold, it is pattern P6 (reflection-critique) when the checker is a model's opinion, or P7 (verified-agent) when it is a test.
+- **Checkpoint node:** the state is saved so a crashed run can resume. This is the checkpoint item in the Loop checklist in `skills/harness-and-evals`.
+
+The key sentence is: prompts suggest, edges enforce. A rule that only exists in a prompt is a request, and the model may ignore it. A rule that exists as an edge, meaning the code will not reach the next node until a condition holds, is a guarantee.
+
+Worked example, a support ticket. A model node classifies the ticket and writes the intent into shared state. A router node reads that intent and picks a branch. On the refund branch, a tool node checks the refund policy, then a human node pauses the run until a person approves, and only then does a tool node issue the refund. The edge from the human node to the refund tool is what makes approval a guarantee: no approval, no refund, whatever the model says. On the question branch, two tool nodes search the docs and past tickets in parallel, and a model node drafts a reply that merges both. An eval node scores the draft, and if the score is below the threshold (say 0.85) a retry edge sends it back to the drafting node. Otherwise the run ends. The shared state holds the intent, the gathered context, the review result, and the final outcome, and a checkpoint saves it along the way.
+
+The plugin's own map (`visualizer/generate.py`, `visualizer/hub.py`) draws exactly this: boxes are nodes, arrows are edges. The learner should be able to point at any arrow on their map and say whether it is enforced in code or only hoped for in a prompt. Bridge from data science: an edge in code is like a validation step in a pipeline that raises an error, and an edge in a prompt is like a comment in a notebook asking people to please check the data.
+
+The graph reading, the four-group harness picture, and the loop-with-memory framing paraphrase three cheat-sheet cards by Ram (techwith.ram, credited in the resource catalog); nothing is reproduced.
+
 ## Workflow
 
 1. Start from the component list already produced by the classifier (using `skills/agent-design-patterns`).

@@ -72,6 +72,8 @@ Bridge from data science: it is parallelizing a pipeline. You split by rows that
 
 Check question: which two tasks in your next build plan could run in parallel without sharing a file, and which pair could not? Say why.
 
+One more idea ties the lessons together: design the loop instead of prompting every step. It is like setting a thermostat rather than standing at the radiator turning the dial. Give the agent a goal it can check on its own (the tests are green), a cap (ten laps or thirty minutes, whichever comes first), and a progress file it updates at the end of every lap, then let it run. The field calls the progress file, the per-lap commit, and the fresh start each lap **memory between laps**. Make a commit per lap a habit, because a bad lap then costs you one undo instead of an afternoon. The loop underneath is the one described under loop engineering in `skills/harness-and-evals`.
+
 ## Before each build stage: the short version
 
 When `/vibe-to-fde:project` reaches its build stage, the coach delivers this skill as one short conversation before step 1, not as five separate lectures. The shape:
@@ -99,7 +101,7 @@ Also relevant from elsewhere in the catalog: `anthropic-effective-context-engine
 
 ## Terms this skill adds to the glossary
 
-context window, context engineering, instructions file (CLAUDE.md, rules file), plan mode, review discipline, parallel sessions. Each is defined ELI5 in `skills/fde-field-glossary/SKILL.md`; use those wordings the first time a term appears.
+context window, context engineering, instructions file (CLAUDE.md, rules file), plan mode, review discipline, parallel sessions, memory between laps. Each is defined ELI5 in `skills/fde-field-glossary/SKILL.md`; use those wordings the first time a term appears.
 
 ## Interview questions this skill prepares for
 

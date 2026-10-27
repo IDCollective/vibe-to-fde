@@ -30,11 +30,17 @@ ELI5: A safety harness on a construction worker. It does not stop them from doin
 
 Unit of work: one gather, act, verify pass. The model calls tools and, sometimes, subagents. Before the answer goes back to the user, a verifier, a test suite, a schema check, or a judge model, checks the work. If the check fails, the harness retries with fresh context rather than piling more confusion onto the old one.
 
+Picture a workshop. The model is the craftsperson, and the harness is everything else in the room, in four groups. The rulebook on the wall is the guides: the system prompt, the conventions file, the hard limits. What is laid out on the bench is the context: memory of past jobs, the right reference documents, the files the work touches today. Which tools are unlocked is the tools group: the list of things the craftsperson may pick up, a safe corner to try risky cuts, and a rule to ask first before the dangerous ones. The inspector at the door is the sensors: tests and evals that say whether it worked, format and lint checks on what comes out, a log of every step, and a way to send the work back with notes. Swap in a better harness and keep the same craftsperson, and you get a better agent. That is why most "the model is dumb" complaints are really harness complaints: the rulebook was vague, the bench was cluttered, or nobody was at the door.
+
 ### Loop engineering
 
 ELI5: A thermostat. It does not run forever; it has a target temperature and it knows when to stop.
 
 Unit of work: one loop. Before the loop starts, the goal and the success criteria are written down in code, not left as a vibe the model is supposed to infer. The harness runs, then a set of stopping rules gets checked: has it hit a hard cap on iterations, has it used up its token, dollar, or time budget, is it making no progress (the same call and the same arguments repeating), or has validation already passed. Only after that check does the loop decide it is done, or add the results to the context and go again.
+
+In plain words, one lap has five beats: look at where things stand and what errors came back (observe), plan the next move (reason), make the edit or run the tool (act), run the tests or evals (check), and then ask whether the goal is met, stopping if so and going around again if not (decide). The shift is from prompting every step yourself to designing the loop once. Three stop conditions are the minimum: the goal is met (all tests green), a cap on laps and minutes (say ten laps or thirty minutes), and a hard token budget. A loop missing any of the three can run forever or cost too much.
+
+Memory between laps is its own idea, and it is easy to skip. Think of a relay race where each runner is handed a baton and a note, not the previous runner's whole day. The baton here is three things: a progress file that records what is done and what is next, a commit for every lap so any lap can be undone, and a fresh context at the start of each lap so the loop does not drag its own confusion forward. The progress file carries the facts, and the fresh context drops the clutter. This is the same loop a coding agent runs on your repo, which is why `skills/coding-agents-well` cares about it.
 
 Credit: this four-layer framing is adapted from a widely shared card by @realaization.
 

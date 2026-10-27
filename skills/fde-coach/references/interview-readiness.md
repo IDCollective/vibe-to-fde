@@ -108,6 +108,8 @@ For each: one ELI5 line, then the probing follow-up an interviewer would likely 
 
 **Working with coding agents.** ELI5: directing a very fast contractor who can only see what you hand them. Follow-up: "What do you put in the agent's context before you start, when do you ask it for a plan first, and what do you check before you trust what it wrote?"
 
+**Reading an agent as a graph.** ELI5: reading a subway map, where stations do the work, the lines decide where to go next, and the luggage rides along. Follow-up: "Pick one arrow in your system: is it enforced in code or only described in the prompt, and what happens when the model ignores it?"
+
 **Deciding what to build.** ELI5: finding the problem under the request before choosing a solution. Follow-up: "Tell me about a time the right answer was smaller than what was asked for, or was no LLM at all, and how you knew."
 
 **Prompt injection defense.** ELI5: not following instructions that were smuggled into a note you were just supposed to read. Follow-up: "Show me a specific input that could hijack your system, and how you'd stop it."

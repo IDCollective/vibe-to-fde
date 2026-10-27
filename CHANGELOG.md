@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- New `skills/fde-coach/references/foundational-papers.md`: the eight papers behind most of the plugin's vocabulary (Attention Is All You Need, InstructGPT, Chain of Thought, RAG, ReAct, Lost in the Middle, LoRA, DPO), each in one breath: plain words, why an FDE cares, where it lives in this plugin, and one line for an interview. Every arXiv page fetched to confirm title, author, and year. The tutor loads it for "where does this come from" and named-paper questions; explain looks there fifth. Seven paper entries added to the catalog, credited to Bashiri Smith's series.
+- Three cheat-sheet cards by Ram (techwith.ram) folded in, paraphrased and credited: the four-group harness picture (guides, context, tools, sensors; same model, better harness, better agent) in the harness layer; the five-beat loop with three minimum stop conditions and "memory between laps" (a progress file, a commit per lap, fresh context each lap) in the loop layer and the coding-agents skill; and a new "Reading a build as a graph" section in orchestration-mapping (nodes do the work, edges decide what runs next, shared state carries everything; six node kinds mapped to the patterns; prompts suggest, edges enforce; a support-ticket example), tied to the plugin's own map so the learner can say which arrows are enforced in code and which only live in a prompt.
+- Glossary: graph engineering, memory between laps, prompts suggest edges enforce. Interview readiness: "Reading an agent as a graph" two-minute topic.
+
 ## 1.4.3
 
 - Capstone track: three more named archetypes with their weekend-sized cuts (a regression detector for an LLM feature, a failure forensics tool for a multi-step pipeline, text to SQL with guardrails), and two more as one-line mentions with their cut (self-healing documentation, output arbitration with the correlated-failure lesson). System design: a cost router named as a sibling of the LLM gateway option. All paraphrased from Bashiri Smith's resume-project series, one credit line.

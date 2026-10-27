@@ -512,8 +512,8 @@
   url: https://www.instagram.com/techwith.ram/
   type: social
   source: Ramakrushna
-  tags: [orchestration]
-  why: "The creator behind this plugin's orchestration card - short posts on how you get multiple AI agents to actually coordinate on a bigger job instead of tripping over each other."
+  tags: [orchestration, harness-engineering, loop-engineering]
+  why: "The creator behind this plugin's orchestration card, and behind the harness, loop, and graph cards it paraphrases - short posts on how you get multiple AI agents to actually coordinate on a bigger job instead of tripping over each other."
   level: beginner
   checked: 2026-09-16
 
@@ -1258,3 +1258,74 @@
   why: "The dashboard on top of Prometheus: the quickest route from numbers in a store to a chart a customer can read."
   level: beginner
   checked: 2026-09-24
+
+# Foundational papers, from Bashiri Smith's 'papers every AI engineer should read' series (bashiri-smith-instagram); added 2026-10-26, each arXiv page fetched.
+- id: paper-attention-is-all-you-need
+  title: "Attention Is All You Need"
+  url: https://arxiv.org/abs/1706.03762
+  type: paper
+  source: "Vaswani et al. (arXiv)"
+  tags: [llm-foundations, foundational-papers, interview-prep]
+  why: "The paper that introduced the transformer, the design under every modern language model, and the reason the context window is a limited budget."
+  level: advanced
+  checked: 2026-10-26
+
+- id: paper-rag-lewis-2020
+  title: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+  url: https://arxiv.org/abs/2005.11401
+  type: paper
+  source: "Lewis et al. (arXiv)"
+  tags: [hybrid-rag, foundational-papers, interview-prep]
+  why: "The original 'open-book exam' idea: look up relevant passages first, then write the answer from them."
+  level: intermediate
+  checked: 2026-10-26
+
+- id: paper-lora
+  title: "LoRA: Low-Rank Adaptation of Large Language Models"
+  url: https://arxiv.org/abs/2106.09685
+  type: paper
+  source: "Hu et al. (arXiv)"
+  tags: [fine-tuning, foundational-papers, interview-prep]
+  why: "How a model can be adapted by training a small add-on instead of rebuilding the whole thing, which is why fine-tuning became affordable."
+  level: advanced
+  checked: 2026-10-26
+
+- id: paper-chain-of-thought
+  title: "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models"
+  url: https://arxiv.org/abs/2201.11903
+  type: paper
+  source: "Wei et al. (arXiv)"
+  tags: [prompt-engineering, foundational-papers, interview-prep]
+  why: "Shows that asking a model to write out its steps before answering makes it more accurate on multi-step problems."
+  level: intermediate
+  checked: 2026-10-26
+
+- id: paper-instructgpt
+  title: "Training language models to follow instructions with human feedback"
+  url: https://arxiv.org/abs/2203.02155
+  type: paper
+  source: "Ouyang et al. (arXiv)"
+  tags: [llm-foundations, fine-tuning, foundational-papers, interview-prep]
+  why: "The recipe, using human feedback on answers, that turned raw text predictors into assistants that follow instructions."
+  level: intermediate
+  checked: 2026-10-26
+
+- id: paper-lost-in-the-middle
+  title: "Lost in the Middle: How Language Models Use Long Contexts"
+  url: https://arxiv.org/abs/2307.03172
+  type: paper
+  source: "Liu et al. (arXiv, published in TACL)"
+  tags: [harness-engineering, llm-foundations, foundational-papers, interview-prep]
+  why: "Shows that models use information at the start and end of a long input best and lose it in the middle, which is why context order and size matter."
+  level: intermediate
+  checked: 2026-10-26
+
+- id: paper-dpo
+  title: "Direct Preference Optimization: Your Language Model is Secretly a Reward Model"
+  url: https://arxiv.org/abs/2305.18290
+  type: paper
+  source: "Rafailov et al. (arXiv)"
+  tags: [fine-tuning, foundational-papers, interview-prep]
+  why: "A simpler way to teach a model human preferences that skips the separate reward model and reinforcement learning step."
+  level: advanced
+  checked: 2026-10-26

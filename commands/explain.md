@@ -22,6 +22,7 @@ Search in this order, stopping at the first match:
 2. **The field glossary.** Check `${CLAUDE_PLUGIN_ROOT}/skills/fde-field-glossary/SKILL.md` for the term.
 3. **The pattern taxonomy.** Check `${CLAUDE_PLUGIN_ROOT}/skills/agent-design-patterns/SKILL.md` for the term (it may be a pattern name like "ReAct" or "orchestrator-workers", or a related word like "gate" or "reflection").
 4. **The data science fundamentals.** Check `${CLAUDE_PLUGIN_ROOT}/skills/fde-coach/references/data-science-fundamentals.md` for Python, data analysis, classical ML, statistics, and SQL terms (a p-value, a window function, bagging). These are refreshers, so the tutor keeps them short and connects them to FDE work.
+5. **The foundational papers.** Check `${CLAUDE_PLUGIN_ROOT}/skills/fde-coach/references/foundational-papers.md` for terms that come from a named paper (attention, RLHF, LoRA, DPO, chain of thought, RAG, ReAct, lost in the middle) and for questions about where a technique comes from. The tutor teaches from the matching entry and ends on its interview line.
 
 Pass whatever you found (or didn't) to the `tutor` subagent, along with:
 - the raw argument

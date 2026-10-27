@@ -1331,8 +1331,8 @@ BASE_JS = r"""
     var html = "";
     html += "<p class=\"breadcrumb\">" + neighborsLabel(currentIndex) + "</p>";
     html += "<div class=\"card\">";
-    html += "<div class=\"mini-map-slot\" data-component-id=\"" + esc(id) + "\"></div>";
     html += "<p class=\"card-label\">Card " + (currentIndex + 1) + " of " + n + "</p>";
+    html += "<div class=\"mini-map-slot\" data-component-id=\"" + esc(id) + "\"></div>";
     html += "<h3>" + esc(c.name) + "</h3>";
 
     html += "<section><h4>Where this lives</h4>";
